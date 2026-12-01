@@ -6,6 +6,7 @@ export type HubSpotProperty = {
   label: string;
   type?: string;
   fieldType?: string;
+  modificationMetadata?: { readOnlyValue?: boolean };
   options?: Array<{ label: string; value: string; hidden?: boolean }>;
 };
 export type StageMap = Map<string, {

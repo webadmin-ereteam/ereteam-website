@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import type { SparkBreakdownEntry, SparkData, SparkRecord, SparkSourceState } from "@/lib/spark/types";
+import { hygieneIssueProperties, resolvedHygieneGroups, type HygieneProperty, type HygieneResolution } from "@/lib/spark/hygiene";
 import SparkChatWidget from "./SparkChatWidget";
 import styles from "./spark.module.css";
 
@@ -134,23 +135,16 @@ const normalizeHygiene = (groups: SparkData["hygiene"]) => {
       : [...result, { ...check, description: "Bu kontrolün sonucu için Spark verisini yenileyin.", records: [] }]
   ), visibleGroups);
 };
-type EditableProperty = "country" | "vendor_name" | "revenue_type" | "ereteam_domain" | "hs_invoice_status";
-type HygieneResolution = EditableProperty | "invoice-without-deal";
 type RecordValueMode = "amount" | "weighted" | "forecast";
 type DealOption = { id: string; name: string; date?: string };
-type EditableCatalog = Record<NonNullable<SparkRecord["objectType"]>, Record<EditableProperty, {
+type EditableField = {
   label: string;
+  kind: "enum" | "date" | "number";
   multiple: boolean;
   options: Array<{ label: string; value: string }>;
-}>>;
-const issueProperties: Record<string, EditableProperty> = {
-  "Ülke eksik": "country",
-  "Vendor eksik": "vendor_name",
-  "Revenue type eksik": "revenue_type",
-  "Ereteam domain eksik": "ereteam_domain",
-  "Invoice status Paid değil": "hs_invoice_status",
 };
-const editablePropertyFor = (row: SparkRecord) => row.issues?.map((issue) => issueProperties[issue]).find(Boolean);
+type EditableCatalog = Record<NonNullable<SparkRecord["objectType"]>, Partial<Record<HygieneProperty, EditableField>>>;
+const editablePropertyFor = (row: SparkRecord) => row.issues?.map((issue) => hygieneIssueProperties[issue]).find(Boolean);
 type RecordSortKey = "name" | "objectType" | "stage" | "dealType" | "date" | "ageDays" | "amount" | "weightedAmount" | "contribution" | "owner" | "issues";
 type RecordSort = { key: RecordSortKey; direction: "asc" | "desc" } | null;
 const recordContribution = (row: SparkRecord, mode: RecordValueMode) => {
@@ -194,31 +188,55 @@ function OpenRecordsButton({
   );
 }
 
-function EnumEditor({
+function HygieneEditor({
   catalog,
   saving,
   onSave,
+  currency,
+  unavailable,
 }: {
-  catalog?: EditableCatalog["Deal"][EditableProperty];
+  catalog?: EditableField;
   saving: boolean;
   onSave: (values: string[]) => void;
+  currency?: string;
+  unavailable?: string;
 }) {
   const [values, setValues] = useState<string[]>([]);
+  if (unavailable) return <span className={styles.editorStatus}>{unavailable}</span>;
   if (!catalog) return <span className={styles.editorStatus}>Seçenekler yükleniyor</span>;
+  if (catalog.kind === "number" && !currency) return <span className={styles.editorStatus}>Para birimi yükleniyor</span>;
+  const valid = catalog.kind === "date" ? Boolean(values[0] && values[0] >= dataFileDate())
+    : catalog.kind === "number" ? Boolean(values[0]?.trim() && Number.isFinite(Number(values[0])) && Number(values[0]) !== 0)
+    : values.length > 0;
   return (
-    <div className={styles.enumEditor}>
-      <select
+    <form className={styles.enumEditor} onSubmit={(event) => { event.preventDefault(); if (valid && !saving) onSave(values); }}>
+      {catalog.kind === "date" || catalog.kind === "number" ? (
+        <label className={styles.valueEditor}>
+          <span>{catalog.label}{currency ? ` (${currency})` : ""}</span>
+          <input
+            type={catalog.kind}
+            value={values[0] ?? ""}
+            onChange={(event) => setValues([event.target.value])}
+            min={catalog.kind === "date" ? dataFileDate() : undefined}
+            step={catalog.kind === "number" ? "any" : undefined}
+            aria-label={`${catalog.label}${currency ? ` (${currency})` : ""}`}
+            required
+            disabled={saving}
+          />
+        </label>
+      ) : <select
         multiple={catalog.multiple}
         size={catalog.multiple ? Math.min(Math.max(catalog.options.length, 2), 4) : undefined}
         value={catalog.multiple ? values : values[0] ?? ""}
         onChange={(event) => setValues(Array.from(event.currentTarget.selectedOptions, (option) => option.value).filter(Boolean))}
         aria-label={catalog.label}
+        disabled={saving}
       >
         {!catalog.multiple ? <option value="">Seçin</option> : null}
         {catalog.options.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}
-      </select>
-      <button type="button" disabled={saving || !values.length} onClick={() => onSave(values)}>{saving ? "Kaydediliyor" : "Kaydet"}</button>
-    </div>
+      </select>}
+      <button type="submit" disabled={saving || !valid}>{saving ? "Kaydediliyor" : "Kaydet"}</button>
+    </form>
   );
 }
 
@@ -248,6 +266,8 @@ function RecordTable({
   const property = allowEditing && editableRows.length ? editablePropertyFor(editableRows[0]) : undefined;
   const directPaidFix = property === "hs_invoice_status";
   const [catalogs, setCatalogs] = useState<EditableCatalog | null>(null);
+  const [amountCurrencies, setAmountCurrencies] = useState<Record<string, string | undefined>>({});
+  const amountIds = property === "amount" ? editableRows.map((row) => row.id).sort().join(",") : "";
   const [dealOptions, setDealOptions] = useState<DealOption[] | null>(null);
   const [linkTarget, setLinkTarget] = useState<SparkRecord | null>(null);
   const [dealId, setDealId] = useState("");
@@ -271,6 +291,28 @@ function RecordTable({
   }, [property, directPaidFix]);
 
   useEffect(() => {
+    if (!amountIds) return;
+    const controller = new AbortController();
+    const ids = amountIds.split(",");
+    const load = async () => {
+      const currencies: Record<string, string | undefined> = {};
+      for (let index = 0; index < ids.length; index += 50) {
+        const batch = ids.slice(index, index + 50);
+        const response = await fetch(`/api/spark/hygiene?resource=deal-amounts&ids=${batch.join(",")}`, { signal: controller.signal });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Deal para birimleri alınamadı.");
+        batch.forEach((id) => { currencies[id] = undefined; });
+        result.records.forEach((record: { id: string; currency?: string }) => { currencies[record.id] = record.currency; });
+      }
+      setAmountCurrencies(currencies);
+    };
+    load().catch((error) => {
+      if (error instanceof Error && error.name !== "AbortError") setMessage(error.message);
+    });
+    return () => controller.abort();
+  }, [amountIds]);
+
+  useEffect(() => {
     if (!dealLinkRows.length) return;
     const controller = new AbortController();
     fetch("/api/spark/hygiene?resource=deals", { signal: controller.signal })
@@ -290,8 +332,8 @@ function RecordTable({
     setLinkTarget((current) => current && rows.some((row) => row.url === current.url) ? current : null);
   }, [rows]);
 
-  const save = async (records: SparkRecord[], values: string[], key: string) => {
-    if (!property || !records.length || records.some((row) => !row.objectType)) return;
+  const save = async (records: SparkRecord[], values: string[], key: string, currency?: string) => {
+    if (saving || !property || !records.length || records.some((row) => !row.objectType)) return;
     setSaving(key);
     setMessage("");
     try {
@@ -302,6 +344,7 @@ function RecordTable({
           records: records.map((row) => ({ objectType: row.objectType, id: row.id })),
           property,
           values,
+          ...(property === "amount" ? { currency } : {}),
         }),
       });
       const result = await response.json();
@@ -341,15 +384,23 @@ function RecordTable({
 
   const selectedRows = editableRows.filter((row) => selected.has(row.url));
   const selectedTypes = Array.from(new Set(selectedRows.map((row) => row.objectType).filter(Boolean))) as Array<NonNullable<SparkRecord["objectType"]>>;
-  const bulkCatalog = property && selectedTypes.length && catalogs
+  const firstCatalog = property && selectedTypes.length ? catalogs?.[selectedTypes[0]]?.[property] : undefined;
+  const bulkCatalog = property && firstCatalog
     ? {
-        ...catalogs[selectedTypes[0]][property],
-        options: catalogs[selectedTypes[0]][property].options.filter((option) =>
-          selectedTypes.every((type) => catalogs[type][property].options.some((candidate) => candidate.value === option.value)),
+        ...firstCatalog,
+        options: firstCatalog.options.filter((option) =>
+          selectedTypes.every((type) => catalogs?.[type]?.[property]?.options.some((candidate) => candidate.value === option.value)),
         ),
-        multiple: selectedTypes.every((type) => catalogs[type][property].multiple),
+        multiple: selectedTypes.every((type) => catalogs?.[type]?.[property]?.multiple),
       }
     : undefined;
+  const selectedCurrencies = Array.from(new Set(selectedRows.map((row) => amountCurrencies[row.id])));
+  const bulkCurrency = selectedCurrencies.length === 1 ? selectedCurrencies[0] : undefined;
+  const bulkCurrencyIssue = property === "amount" && selectedCurrencies.length > 1
+    ? "Toplu tutar güncellemesi için aynı para birimindeki kayıtları seçin."
+    : property === "amount" && selectedRows.some((row) => row.id in amountCurrencies && !amountCurrencies[row.id])
+      ? "Para birimi eksik veya Deal bulunamadı. HubSpot kaydını kontrol edin."
+      : undefined;
   const sortableHeader = (key: RecordSortKey, label: string) => {
     const active = sort?.key === key;
     const numeric = ["date", "ageDays", "amount", "weightedAmount", "contribution"].includes(key);
@@ -382,18 +433,18 @@ function RecordTable({
               <button type="button" disabled={!dealId || saving === linkTarget.url} onClick={linkDeal}>{saving === linkTarget.url ? "Bağlanıyor" : "Deal'e bağla"}</button>
             </div>
           ) : null}
-          {message ? <b className={styles.editorStatus}>{message}</b> : null}
+          {message ? <b className={styles.editorStatus} role="status">{message}</b> : null}
         </div>
       ) : null}
       {property ? (
         <div className={styles.bulkEditor}>
-          <label><input type="checkbox" checked={editableRows.length > 0 && selected.size === Math.min(editableRows.length, 50)} onChange={(event) => setSelected(event.target.checked ? new Set(editableRows.slice(0, 50).map((row) => row.url)) : new Set())} /> {editableRows.length > 50 ? "İlk 50'yi seç" : "Tümünü seç"}</label>
+          <label><input type="checkbox" disabled={Boolean(saving)} checked={editableRows.length > 0 && editableRows.slice(0, 50).every((row) => selected.has(row.url))} onChange={(event) => setSelected(event.target.checked ? new Set(editableRows.slice(0, 50).map((row) => row.url)) : new Set())} /> {editableRows.length > 50 ? "İlk 50'yi seç" : "Tümünü seç"}</label>
           <span>{selectedRows.length} / 50 kayıt seçili</span>
           {selectedRows.length ? (directPaidFix
-            ? <div className={styles.enumEditor}><button type="button" disabled={saving === "bulk"} onClick={() => save(selectedRows, ["paid"], "bulk")}>{saving === "bulk" ? "Kaydediliyor" : "Seçilenleri Paid yap"}</button></div>
-            : <EnumEditor catalog={bulkCatalog} saving={saving === "bulk"} onSave={(values) => save(selectedRows, values, "bulk")} />
+            ? <div className={styles.enumEditor}><button type="button" disabled={Boolean(saving)} onClick={() => save(selectedRows, ["paid"], "bulk")}>{saving === "bulk" ? "Kaydediliyor" : "Seçilenleri Paid yap"}</button></div>
+            : <HygieneEditor key={`${property}:${bulkCurrency ?? ""}`} catalog={bulkCatalog} currency={bulkCurrency} unavailable={bulkCurrencyIssue} saving={Boolean(saving)} onSave={(values) => save(selectedRows, values, "bulk", bulkCurrency)} />
           ) : <small>Toplu güncellemek için kayıt seçin.</small>}
-          {message ? <b className={styles.editorStatus}>{message}</b> : null}
+          {message ? <b className={styles.editorStatus} role="status">{message}</b> : null}
         </div>
       ) : null}
       <table>
@@ -416,7 +467,7 @@ function RecordTable({
         <tbody>
           {rows.map((row) => (
             <tr key={row.url} className={row.carryover ? styles.carryover : ""}>
-              {property ? <td><input type="checkbox" checked={selected.has(row.url)} disabled={!selected.has(row.url) && selected.size >= 50} onChange={(event) => setSelected((current) => { const next = new Set(current); if (event.target.checked && next.size < 50) next.add(row.url); else if (!event.target.checked) next.delete(row.url); return next; })} aria-label={`${row.name} kaydını seç`} /></td> : null}
+              {property ? <td><input type="checkbox" checked={selected.has(row.url)} disabled={Boolean(saving) || (!selected.has(row.url) && selected.size >= 50)} onChange={(event) => setSelected((current) => { const next = new Set(current); if (event.target.checked && next.size < 50) next.add(row.url); else if (!event.target.checked) next.delete(row.url); return next; })} aria-label={`${row.name} kaydını seç`} /></td> : null}
               <td><a href={row.url} target="_blank" rel="noreferrer">{row.name}<ArrowUpRight size={12} /></a></td>
               {showObjectType ? <td><span className={styles.objectPill}>{row.objectType || "-"}</span></td> : null}
               {showStage ? <td><span className={styles.stagePill}>{row.stage || "-"}</span></td> : null}
@@ -431,10 +482,10 @@ function RecordTable({
                 <td>
                   <span className={styles.issueLabel}>{row.issues?.join(", ") || "-"}</span>
                   {property && row.objectType ? (directPaidFix
-                    ? <div className={styles.enumEditor}><button type="button" disabled={saving === row.url} onClick={() => save([row], ["paid"], row.url)}>{saving === row.url ? "Kaydediliyor" : "Paid yap"}</button></div>
-                    : <EnumEditor catalog={catalogs?.[row.objectType][property]} saving={saving === row.url} onSave={(values) => save([row], values, row.url)} />
+                    ? <div className={styles.enumEditor}><button type="button" disabled={Boolean(saving)} onClick={() => save([row], ["paid"], row.url)}>{saving === row.url ? "Kaydediliyor" : "Paid yap"}</button></div>
+                    : <HygieneEditor key={`${property}:${amountCurrencies[row.id] ?? ""}`} catalog={catalogs?.[row.objectType]?.[property]} currency={property === "amount" ? amountCurrencies[row.id] : undefined} unavailable={property === "amount" && row.id in amountCurrencies && !amountCurrencies[row.id] ? "Dealın para birimi eksik veya kayıt bulunamadı." : undefined} saving={Boolean(saving)} onSave={(values) => save([row], values, row.url, amountCurrencies[row.id])} />
                   ) : null}
-                  {row.objectType === "Invoice" && row.issues?.includes("Deal bağlantısı eksik") ? (
+                  {allowEditing && row.objectType === "Invoice" && row.issues?.includes("Deal bağlantısı eksik") ? (
                     <div className={styles.enumEditor}><button type="button" disabled={saving === row.url} onClick={() => { setLinkTarget(row); setDealId(""); }}>Deal bağla</button></div>
                   ) : null}
                 </td>
@@ -844,13 +895,12 @@ export default function Dashboard({
   }, []);
   const handleRecordsUpdated = (updatedRows: SparkRecord[], resolution: HygieneResolution) => {
     const urls = new Set(updatedRows.map((row) => row.url));
-    const groupKey = resolution === "invoice-without-deal"
-      ? resolution
-      : resolution === "hs_invoice_status" ? "invoice-status-not-paid" : `missing-${resolution}`;
-    setHygiene((groups) => groups.map((group) => group.key === groupKey
+    const groupKeys = resolvedHygieneGroups(resolution);
+    setHygiene((groups) => groups.map((group) => groupKeys.includes(group.key)
       ? { ...group, records: group.records.filter((row) => !urls.has(row.url)) }
       : group));
     setDetail((current) => current ? { ...current, rows: current.rows.filter((row) => !urls.has(row.url)) } : null);
+    setRefreshMessage("HubSpot güncellendi. Rapor toplamlarını güncellemek için Veriyi yenile'yi kullanın.");
   };
 
   const refreshDashboard = async () => {
@@ -1071,7 +1121,7 @@ export default function Dashboard({
           <article className={styles.weeklyCard}>
             <div className={styles.cardTitle}><span>{isCurrent ? "Bugün + son 7 gün" : isPlanning ? `Bugün + son 7 günde eklenen ${year} planı` : "Snapshot günü + önceki 7 gün"} · Pipeline hareketi · Yalnız New Business</span><small>{formatDate(data.periodStart)} – {formatDate(data.periodEnd)}</small></div>
             <div className={styles.weeklyMetrics}>
-              <OpenRecordsButton rows={overviewWeeklyNew} label="Bugün + son 7 günde açılan fırsatlar" onOpen={openRecords}><span>Yeni pipeline</span><b>{privateMoney(overviewWeeklyNewPipeline, privacyMode)}</b><small>{privateCount(overviewWeeklyNew.length, privacyMode)} fırsat</small></OpenRecordsButton>
+              <OpenRecordsButton rows={overviewWeeklyNew} label="Bugün + son 7 günde açılan fırsatlar" onOpen={openRecords}><span>Yeni pipeline</span><b>{privateMoney(overviewWeeklyNewPipeline, privacyMode)}</b><small>{privateCount(overviewWeeklyNew.length, privacyMode)} fırsat{data.weeklyMovementScope === "all-close-years" ? " · tüm kapanış yılları" : ""}</small></OpenRecordsButton>
               <OpenRecordsButton rows={overviewWeeklyWon} label="Bugün + son 7 günde kazanılan fırsatlar" onOpen={openRecords}><span>Won pipeline</span><b>{privateMoney(won, privacyMode)}</b><small>{privateCount(overviewWeeklyWon.length, privacyMode)} fırsat</small></OpenRecordsButton>
               <OpenRecordsButton rows={overviewWeeklyLost} label="Bugün + son 7 günde kaybedilen fırsatlar" onOpen={openRecords}><span>Lost pipeline</span><b>{privateMoney(lost, privacyMode)}</b><small>{privateCount(overviewWeeklyLost.length, privacyMode)} fırsat</small></OpenRecordsButton>
             </div>

@@ -60,14 +60,19 @@ export async function collectSparkData(
   const orderRows = yearOpenOrders.map((row) => orderRecord(row, ownerMap));
   const monthInvoices = invoiceRows.filter((row) => isReportingMonth(row.date, year, month));
   const monthOrders = orderRows.filter((row) => isReportingMonth(row.date, year, month));
-  const weeklyNewDeals = yearOpenDeals
-    .filter((deal) => isNewBusiness(deal) && isBetween(deal.properties.createdate, start, end))
+  // Live movement follows event dates, independently of the annual close-date pipeline.
+  // A planning-year view still shows only movement belonging to that year's plan.
+  const weeklyDeals = year === current.year
+    ? deals
+    : deals.filter((deal) => isReportingYear(deal.properties.closedate, year));
+  const weeklyNewDeals = weeklyDeals
+    .filter((deal) => isNewBusiness(deal) && hubspotDealState(deal, dealStages) === "open" && isBetween(deal.properties.createdate, start, end))
     .map((row) => toDealRecord(row, { dateProperty: "createdate" }));
-  const weeklyWon = deals
-    .filter((deal) => isNewBusiness(deal) && isWon(deal) && isReportingYear(deal.properties.closedate, year) && isBetween(deal.properties.closedate, start, end))
+  const weeklyWon = weeklyDeals
+    .filter((deal) => isNewBusiness(deal) && isWon(deal) && isBetween(deal.properties.closedate, start, end))
     .map((row) => toDealRecord(row, { dateProperty: "closedate" }));
-  const weeklyLost = deals
-    .filter((deal) => isNewBusiness(deal) && isLost(deal) && isReportingYear(deal.properties.closedate, year) && isBetween(deal.properties.closedate, start, end))
+  const weeklyLost = weeklyDeals
+    .filter((deal) => isNewBusiness(deal) && isLost(deal) && isBetween(deal.properties.closedate, start, end))
     .map((row) => toDealRecord(row, { dateProperty: "closedate" }));
   const currentMonthOpenDeals = yearOpenDeals
     .filter((deal) => isReportingMonth(deal.properties.closedate, year, month))
@@ -276,6 +281,7 @@ export async function collectSparkData(
     weightedForecast: yearOpenDeals.reduce((total, deal) => total + weightedAmount(deal), 0),
     yearWeightedPipeline: yearOpenDeals.reduce((total, deal) => total + weightedAmount(deal), 0),
     activeDeals: yearOpenDeals.length,
+    weeklyMovementScope: year === current.year ? "all-close-years" : "report-year",
     weeklyNewPipeline: sum(weeklyNewDeals), weeklyNewDeals, weeklyWon, weeklyLost, currentMonthOpenDeals,
     monthInvoices, monthOrders, monthlyInvoiceTrend, monthlyPerformance, stageFunnel, revenueBreakdowns, hygiene,
     newBusiness: {

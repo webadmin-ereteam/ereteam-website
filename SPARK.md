@@ -11,7 +11,7 @@ this file; do not use `PRESALES.md` as Spark documentation.
 - `/spark/login` — shared internal login
 - `/api/cron/spark` — Vercel Cron endpoint
 - `/api/spark/refresh` — Spark-session-protected manual refresh
-- `/api/spark/hygiene` — Spark-session-protected CRM enum catalog and allowlisted record updates
+- `/api/spark/hygiene` — Spark-session-protected CRM editors, active owners, native deal currencies and allowlisted record updates
 - `/api/spark/chat` — Spark-session-protected, salt-okunur canlı HubSpot veri asistanı
 - `/api/spark/amplemarket/webhook` — legacy authenticated Amplemarket meeting receiver; not used by the dashboard
 
@@ -412,9 +412,11 @@ The technical order-date property name is never rendered in the UI.
   only the exact live cancelled status value; orders require reporting-year
   `hs_processed_date` and Open stage metadata; pipeline deals require reporting-year
   `closedate` and Open state, excluding Won and Lost. Explicit Won/Lost and Closed Won
-  New Business sections may use their named closed state. The missing-close-date CRM
-  hygiene card is the sole date-scope exception because those Open deals have no date
-  to test. Do not recreate looser local variants of these populations.
+  New Business sections may use their named closed state. Live weekly movement is
+  a separate event-date population as defined below; it must not inherit the annual
+  pipeline's close-year filter. The missing-close-date CRM hygiene card also includes
+  Open deals without a date to test. Do not recreate looser local variants of the
+  annual populations.
 - Target coverage is reporting-year non-cancelled invoices plus reporting-year open orders, divided by
   the annual `Lisans + Servis` target. Changing either target variable requires
   a redeploy before it affects Spark.
@@ -436,12 +438,18 @@ The technical order-date property name is never rendered in the UI.
   from its column header. Text uses Turkish alphabetical ordering; dates, age and
   amounts use chronological or numeric ordering. The active direction is visible in
   the header, and Excel export preserves the filtered, sorted row order.
-- Weekly new deals have `dealtype = newbusiness`, are currently Open, have `closedate`
-  in the reporting year, and have `createdate` in the rolling window covering the
-  current Istanbul day plus the seven preceding calendar days (`Bugün + son 7 gün`).
-  Weekly Won/Lost records use the same New Business filter, their explicit state, and
-  a reporting-year `closedate` in that same window. The card title visibly states this
-  scope, and its amounts, counts, and drill-downs all use these filtered populations.
+- Live weekly new deals have `dealtype = newbusiness`, are currently Open, and have
+  `createdate` in the rolling window covering the current Istanbul day plus the seven
+  preceding calendar days (`Bugün + son 7 gün`), through `generatedAt`. Their planned
+  `closedate` may belong to any year or be missing. For example, a deal created in
+  November 2026 with a February 2027 close date belongs in live weekly new pipeline,
+  while its annual pipeline amount belongs only in the 2027 plan. Live weekly Won/Lost
+  records use the same New Business filter, their explicit current state, and `closedate`
+  in that same rolling window, including the previous December when the window crosses
+  New Year. The planning-year view additionally restricts all weekly populations to
+  that plan's close year. New snapshots persist `weeklyMovementScope`; only snapshots
+  marked `all-close-years` show `tüm kapanış yılları` on the new-pipeline card, so older
+  frozen archives are not relabeled. Amounts, counts, and drill-downs use the same rows.
 - The 12-month operating table shows all reporting-year non-cancelled invoices, reporting-year open orders, active
   close-date pipeline and HubSpot projected weighted pipeline for every month in
   the reporting year. By default, completed months are condensed into one YTD row
@@ -474,8 +482,20 @@ The technical order-date property name is never rendered in the UI.
   created before either Invoice check show the relevant card as awaiting a data refresh rather
   than implying a zero result. Manual-refresh failures surface the server error message
   in the header so missing source configuration is diagnosable.
-- CRM-hygiene detail dialogs can write only `country`, `vendor_name`, `revenue_type`,
-  `ereteam_domain`, and Invoice-only `hs_invoice_status = paid`. Values are validated against the live enum catalog before the
+- All ten CRM-hygiene checks have correction controls in their record-detail dialog.
+  In addition to `country`, `vendor_name`, `revenue_type`, `ereteam_domain`,
+  Invoice-only `hs_invoice_status = paid`, and Invoice-to-Deal linking, Deal editors
+  support `closedate`, `hubspot_owner_id`, and native `amount`. Overdue and missing
+  close dates use a date picker restricted to today or later; the server validates
+  real calendar dates and writes midnight in Europe/Istanbul, preserving the selected
+  reporting year. Owner choices come from the live non-archived owner directory and
+  are validated again before writing. Amount entry shows the deal's live
+  `deal_currency_code`, accepts finite nonzero amounts (including negative adjustments),
+  and writes only `amount`; never write the computed USD `amount_in_home_currency`.
+  The server verifies each deal's currency before and after amount updates, and bulk
+  amount updates require every selected record to have the same explicit currency.
+  Invalid, mixed-currency, missing-record, and read-only-property writes fail closed.
+  Classification values are validated against the live enum catalog before the
   HubSpot update. Users can update one record or select up to 50 records for one bulk
   update. Non-Paid Invoice rows expose direct `Paid yap` and `Seçilenleri Paid yap`
   actions rather than a general status selector. Invoice rows with no Deal association
@@ -484,6 +504,14 @@ The technical order-date property name is never rendered in the UI.
   only enum options common to every selected object type. Successful writes immediately
   remove the corrected records from the current browser's hygiene card and dialog; the
   shared dashboard snapshot is fully reconciled by the next manual or scheduled refresh.
+  Correcting a close date clears that record from both date-issue groups. Owner and
+  amount updates clear their respective checks; unrelated issues remain. A success
+  notice tells the user to refresh the report totals. Archived views expose no editor
+  or association action. Every write is verified by reading the property or association
+  back before the client removes the issue. No live CRM record is modified merely to
+  test these editors; mocked route tests and browser tests with fixtures do not prove
+  a production write. Existing Deal write and owner read scopes cover the new controls;
+  no broader CRM access is needed.
   The HubSpot private app therefore
   requires `crm.objects.deals.write`, `crm.objects.invoices.write`, and
   `crm.objects.orders.write` in addition to the existing read scopes.

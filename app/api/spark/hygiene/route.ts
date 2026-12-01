@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { verifySessionToken } from "@/lib/presales/session";
 import { getClientIp, rateLimit } from "@/lib/rateLimit";
+import { editableHygieneProperties } from "@/lib/spark/hygiene";
+import { reportDateKey } from "@/lib/spark/time";
 import {
   associateHubSpotInvoiceToDeal,
   fetchHubSpotAssociations,
   fetchHubSpotObjects,
   fetchHubSpotObjectsByIds,
+  fetchHubSpotOwners,
   fetchHubSpotPropertyCatalog,
   updateHubSpotObjectPropertiesBatch,
 } from "@/lib/spark/hubspot";
@@ -19,14 +22,15 @@ const objectTypes = {
   Invoice: "invoices",
   Order: "orders",
 } as const;
-const editableProperties = ["country", "vendor_name", "revenue_type", "ereteam_domain", "hs_invoice_status"] as const;
+const dealOnlyProperties = new Set(["closedate", "hubspot_owner_id", "amount"]);
 const updateSchema = z.object({
   records: z.array(z.object({
     objectType: z.enum(["Deal", "Invoice", "Order"]),
     id: z.string().regex(/^\d+$/).max(30),
   })).min(1).max(50),
-  property: z.enum(editableProperties),
+  property: z.enum(editableHygieneProperties),
   values: z.array(z.string().trim().min(1).max(200)).min(1).max(20),
+  currency: z.string().regex(/^[A-Z]{3}$/).optional(),
 });
 const associationSchema = z.object({
   invoiceId: z.string().regex(/^\d+$/).max(30),
@@ -37,13 +41,19 @@ async function authorized(request: NextRequest) {
   return verifySessionToken(request.cookies.get(SPARK_SESSION_COOKIE)?.value, "spark");
 }
 
-function editableCatalog(catalog: Awaited<ReturnType<typeof fetchHubSpotPropertyCatalog>>) {
-  return Object.fromEntries(editableProperties.map((name) => {
+function editableCatalog(catalog: Awaited<ReturnType<typeof fetchHubSpotPropertyCatalog>>, objectType: keyof typeof objectTypes, owners = new Map<string, string>()) {
+  return Object.fromEntries(editableHygieneProperties
+    .filter((name) => objectType === "Deal" || !dealOnlyProperties.has(name))
+    .filter((name) => objectType === "Invoice" || name !== "hs_invoice_status")
+    .map((name) => {
     const property = catalog.find((item) => item.name === name);
     return [name, {
-      label: property?.label ?? name,
+      label: name === "closedate" ? "Kapanış tarihi" : name === "hubspot_owner_id" ? "Owner" : name === "amount" ? "Tutar" : property?.label ?? name,
+      kind: name === "closedate" ? "date" : name === "amount" ? "number" : "enum",
       multiple: property?.fieldType === "checkbox",
-      options: property?.options
+      options: name === "hubspot_owner_id"
+        ? Array.from(owners, ([value, label]) => ({ label, value })).sort((a, b) => a.label.localeCompare(b.label, "tr-TR"))
+        : property?.options
         ?.filter((option) => !option.hidden)
         .filter((option) => name !== "hs_invoice_status" || option.value === "paid")
         .map(({ label, value }) => ({ label, value })) ?? [],
@@ -72,16 +82,24 @@ export async function GET(request: NextRequest) {
           .sort((left, right) => (right.date || "").localeCompare(left.date || "") || left.name.localeCompare(right.name, "tr-TR")),
       });
     }
-    const [deals, invoices, orders] = await Promise.all([
+    if (request.nextUrl.searchParams.get("resource") === "deal-amounts") {
+      const ids = z.array(z.string().regex(/^\d+$/).max(30)).min(1).max(50)
+        .safeParse(request.nextUrl.searchParams.get("ids")?.split(","));
+      if (!ids.success) return NextResponse.json({ error: "Geçersiz Deal listesi." }, { status: 400 });
+      const records = await fetchHubSpotObjectsByIds("deals", ids.data, ["deal_currency_code"]);
+      return NextResponse.json({ records: records.map((row) => ({ id: row.id, currency: row.properties.deal_currency_code })) });
+    }
+    const [deals, invoices, orders, owners] = await Promise.all([
       fetchHubSpotPropertyCatalog("deals"),
       fetchHubSpotPropertyCatalog("invoices"),
       fetchHubSpotPropertyCatalog("orders"),
+      fetchHubSpotOwners(),
     ]);
     return NextResponse.json({
       objects: {
-        Deal: editableCatalog(deals),
-        Invoice: editableCatalog(invoices),
-        Order: editableCatalog(orders),
+        Deal: editableCatalog(deals, "Deal", owners),
+        Invoice: editableCatalog(invoices, "Invoice"),
+        Order: editableCatalog(orders, "Order"),
       },
     });
   } catch (error) {
@@ -144,6 +162,30 @@ export async function PATCH(request: NextRequest) {
     if (!parsed.success) return NextResponse.json({ error: "Geçersiz güncelleme." }, { status: 400 });
 
     const uniqueObjectTypes = Array.from(new Set(parsed.data.records.map((record) => record.objectType)));
+    const { property: propertyName, values } = parsed.data;
+    if (dealOnlyProperties.has(propertyName) && (uniqueObjectTypes.length !== 1 || uniqueObjectTypes[0] !== "Deal" || values.length !== 1)) {
+      return NextResponse.json({ error: "Kapanış tarihi, owner ve tutar yalnız Deal kayıtlarında tek değerle güncellenebilir." }, { status: 400 });
+    }
+    let normalizedValue = values[0];
+    if (propertyName === "closedate") {
+      const date = new Date(`${normalizedValue}T00:00:00+03:00`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(normalizedValue) || !Number.isFinite(date.getTime()) || reportDateKey(date) !== normalizedValue || normalizedValue < reportDateKey(new Date())) {
+        return NextResponse.json({ error: "Kapanış tarihi bugün veya sonrası için geçerli bir tarih olmalı." }, { status: 400 });
+      }
+      normalizedValue = date.toISOString();
+    }
+    if (propertyName === "amount") {
+      if (!/^-?\d+(\.\d+)?$/.test(normalizedValue) || !Number.isFinite(Number(normalizedValue)) || Number(normalizedValue) === 0 || !parsed.data.currency) {
+        return NextResponse.json({ error: "Sıfırdan farklı geçerli bir tutar ve dealın para birimini belirtin." }, { status: 400 });
+      }
+      normalizedValue = String(Number(normalizedValue));
+      const ids = parsed.data.records.map((record) => record.id);
+      const deals = await fetchHubSpotObjectsByIds("deals", ids, ["deal_currency_code"]);
+      const byId = new Map(deals.map((row) => [row.id, row.properties.deal_currency_code]));
+      if (ids.some((id) => byId.get(id) !== parsed.data.currency)) {
+        return NextResponse.json({ error: "Deal bulunamadı veya para birimi değişti. Aynı para birimindeki kayıtları seçip yeniden deneyin." }, { status: 409 });
+      }
+    }
     if (parsed.data.property === "hs_invoice_status" && (uniqueObjectTypes.length !== 1 || uniqueObjectTypes[0] !== "Invoice" || parsed.data.values.length !== 1 || parsed.data.values[0] !== "paid")) {
       return NextResponse.json({ error: "Invoice status yalnız Invoice kayıtlarında Paid olarak güncellenebilir." }, { status: 400 });
     }
@@ -151,8 +193,19 @@ export async function PATCH(request: NextRequest) {
       objectType,
       await fetchHubSpotPropertyCatalog(objectTypes[objectType]),
     ] as const)));
+    const owners = propertyName === "hubspot_owner_id" ? await fetchHubSpotOwners() : undefined;
     for (const objectType of uniqueObjectTypes) {
       const property = catalogs.get(objectType)?.find((item) => item.name === parsed.data.property);
+      if (property?.modificationMetadata?.readOnlyValue) {
+        return NextResponse.json({ error: `${property.label} HubSpot'ta salt okunur.` }, { status: 400 });
+      }
+      if (dealOnlyProperties.has(propertyName)) {
+        const valid = propertyName === "closedate" ? property?.type === "datetime"
+          : propertyName === "amount" ? property?.type === "number"
+          : Boolean(property && owners?.has(normalizedValue));
+        if (!valid) return NextResponse.json({ error: "Alan veya seçilen owner HubSpot kataloğunda bulunamadı." }, { status: 400 });
+        continue;
+      }
       const allowedValues = new Set(property?.options?.filter((option) => !option.hidden).map((option) => option.value) ?? []);
       if (!property || !allowedValues.size || parsed.data.values.some((value) => !allowedValues.has(value))) {
         return NextResponse.json({ error: `${objectType} için seçilen değer HubSpot kataloğunda bulunamadı.` }, { status: 400 });
@@ -164,7 +217,8 @@ export async function PATCH(request: NextRequest) {
 
     await Promise.all(uniqueObjectTypes.map(async (objectType) => {
       const property = catalogs.get(objectType)?.find((item) => item.name === parsed.data.property);
-      const value = property?.fieldType === "checkbox" ? parsed.data.values.join(";") : parsed.data.values[0];
+      const value = dealOnlyProperties.has(propertyName) ? normalizedValue
+        : property?.fieldType === "checkbox" ? values.join(";") : values[0];
       await updateHubSpotObjectPropertiesBatch(
         objectTypes[objectType],
         parsed.data.records
@@ -172,11 +226,16 @@ export async function PATCH(request: NextRequest) {
           .map((record) => ({ id: record.id, properties: { [parsed.data.property]: value } })),
       );
       const ids = parsed.data.records.filter((record) => record.objectType === objectType).map((record) => record.id);
-      const verified = await fetchHubSpotObjectsByIds(objectTypes[objectType], ids, [parsed.data.property]);
+      const verified = await fetchHubSpotObjectsByIds(objectTypes[objectType], ids, propertyName === "amount" ? ["amount", "deal_currency_code"] : [propertyName]);
       const byId = new Map(verified.map((row) => [row.id, row.properties[parsed.data.property]]));
+      if (propertyName === "amount" && ids.some((id) => verified.find((row) => row.id === id)?.properties.deal_currency_code !== parsed.data.currency)) {
+        throw new Error("Tutar güncellendi ancak para birimi doğrulanamadı. Veriyi yenileyip HubSpot kaydını kontrol edin.");
+      }
       const expected = new Set(parsed.data.values);
       if (ids.some((id) => {
         const actual = byId.get(id);
+        if (propertyName === "amount") return !actual?.trim() || Number(actual) !== Number(value);
+        if (propertyName === "closedate") return (actual && /^\d+$/.test(actual) ? Number(actual) : Date.parse(actual ?? "")) !== Date.parse(value);
         if (property?.fieldType !== "checkbox") return actual !== value;
         const tokens = new Set((actual ?? "").split(";").map((item) => item.trim()).filter(Boolean));
         return tokens.size !== expected.size || [...expected].some((item) => !tokens.has(item));

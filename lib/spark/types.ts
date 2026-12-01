@@ -78,6 +78,7 @@ export type SparkData = {
   weightedForecast: number;
   yearWeightedPipeline: number;
   activeDeals: number;
+  weeklyMovementScope?: "all-close-years" | "report-year";
   weeklyNewPipeline: number;
   weeklyNewDeals: SparkRecord[];
   weeklyWon: SparkRecord[];

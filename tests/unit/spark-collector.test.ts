@@ -62,3 +62,73 @@ it("scopes next-year planning to Istanbul boundaries and surfaces missing target
   expect([data.ytdInvoice, data.pipeline, data.yearWeightedPipeline, data.activeDeals]).toEqual([500, 500, 50, 1]);
   expect(sourceState.hubspot.ok).toBe(true); expect(sourceState.budget.ok).toBe(false); expect(data.target).toBe(0);
 });
+
+it("counts newly opened deals across close years without changing annual pipeline populations", async () => {
+  const hubspot = fixture();
+  hubspot.deals = [
+    row("pa", { dealstage: "open", dealtype: "newbusiness", createdate: "2026-12-01T12:16:37.535Z", closedate: "2026-12-31T12:16:06.471Z", amount_in_home_currency: "50000", hs_projected_amount_in_home_currency: "5000" }),
+    row("service", { dealstage: "open", dealtype: "newbusiness", createdate: "2026-11-30T14:00:23.054Z", closedate: "2026-12-11T11:04:16.498Z", amount_in_home_currency: "6750", hs_projected_amount_in_home_currency: "4725" }),
+    row("next-year", { dealstage: "open", dealtype: "newbusiness", createdate: "2026-11-30T13:22:34.109Z", closedate: "2027-02-28T14:06:46.201Z", amount_in_home_currency: "20000", hs_projected_amount_in_home_currency: "2000" }),
+  ];
+  const generatedAt = new Date("2026-12-01T13:00:00Z");
+  const { data } = await collectSparkData(generatedAt, { hubspot });
+  expect(data.weeklyMovementScope).toBe("all-close-years");
+  expect(data.weeklyNewDeals.map(r => r.id)).toEqual(["pa", "service", "next-year"]);
+  expect(data.weeklyNewPipeline).toBe(76750);
+  expect(data.weeklyNewPipeline).toBe(data.weeklyNewDeals.reduce((total, r) => total + r.amount, 0));
+  expect([data.pipeline, data.yearWeightedPipeline, data.activeDeals]).toEqual([56750, 9725, 2]);
+  expect(data.monthlyPerformance.flatMap(m => m.deals).map(r => r.id)).toEqual(["pa", "service"]);
+  expect(data.stageFunnel.flatMap(s => s.records).map(r => r.id)).toEqual(["pa", "service"]);
+  expect(data.revenueBreakdowns.find(b => b.key === "country")?.entries.flatMap(e => e.deals).map(r => r.id)).toEqual(["pa", "service"]);
+
+  const { data: planning } = await collectSparkData(generatedAt, { reportYear: 2027, hubspot });
+  expect(planning.weeklyMovementScope).toBe("report-year");
+  expect(planning.weeklyNewDeals.map(r => r.id)).toEqual(["next-year"]);
+  expect([planning.weeklyNewPipeline, planning.pipeline, planning.activeDeals]).toEqual([20000, 20000, 1]);
+});
+
+it("uses the full Istanbul creation window and keeps only currently open New Business", async () => {
+  const hubspot = fixture();
+  const properties = { dealstage: "open", dealtype: "newbusiness", amount_in_home_currency: "10" };
+  hubspot.deals = [
+    row("before-window", { ...properties, createdate: "2026-11-23T20:59:59.999Z" }),
+    row("window-start", { ...properties, createdate: "2026-11-23T21:00:00Z" }),
+    row("cutoff", { ...properties, createdate: "2026-12-01T13:00:00Z", closedate: "2025-12-31" }),
+    row("after-cutoff", { ...properties, createdate: "2026-12-01T13:00:00.001Z" }),
+    row("existing", { ...properties, createdate: "2026-11-30", dealtype: "existingbusiness" }),
+    row("unclassified", { ...properties, createdate: "2026-11-30", dealtype: "" }),
+    row("won", { ...properties, createdate: "2026-11-30", dealstage: "won" }),
+    row("lost", { ...properties, createdate: "2026-11-30", dealstage: "lost" }),
+    row("closed-flag", { ...properties, createdate: "2026-11-30", hs_is_closed: "true" }),
+  ];
+  const { data } = await collectSparkData(new Date("2026-12-01T13:00:00Z"), { hubspot });
+  expect(data.weeklyNewDeals.map(r => r.id)).toEqual(["window-start", "cutoff"]);
+  expect(data.weeklyNewDeals.map(r => r.date)).toEqual(["2026-11-23T21:00:00Z", "2026-12-01T13:00:00Z"]);
+  expect(data.weeklyNewPipeline).toBe(20);
+  expect(data.pipeline).toBe(0);
+  expect(data.hygiene.find(g => g.key === "noCloseDate")?.records.map(r => r.id)).toContain("window-start");
+});
+
+it("retains December events in the live rolling window after the Istanbul year boundary", async () => {
+  const hubspot = fixture();
+  const properties = { dealtype: "newbusiness", amount_in_home_currency: "10" };
+  hubspot.deals = [
+    row("december-created", { ...properties, dealstage: "open", createdate: "2026-12-31T20:59:59Z", closedate: "2028-01-01" }),
+    row("december-won", { ...properties, dealstage: "won", closedate: "2026-12-31T20:59:59Z" }),
+    row("december-lost", { ...properties, dealstage: "lost", closedate: "2026-12-31T20:59:59Z" }),
+    row("january-won", { ...properties, dealstage: "won", closedate: "2026-12-31T21:00:00Z" }),
+    row("older-won", { ...properties, dealstage: "won", closedate: "2026-12-24T20:59:59Z" }),
+    row("future-lost", { ...properties, dealstage: "lost", closedate: "2027-01-01T00:00:00.001Z" }),
+  ];
+  const generatedAt = new Date("2027-01-01T00:00:00Z");
+  const { data } = await collectSparkData(generatedAt, { hubspot });
+  expect(data.weeklyNewDeals.map(r => r.id)).toEqual(["december-created"]);
+  expect(data.weeklyWon.map(r => r.id)).toEqual(["december-won", "january-won"]);
+  expect(data.weeklyLost.map(r => r.id)).toEqual(["december-lost"]);
+  expect(data.pipeline).toBe(0);
+
+  const { data: planning } = await collectSparkData(generatedAt, { reportYear: 2028, hubspot });
+  expect(planning.weeklyNewDeals.map(r => r.id)).toEqual(["december-created"]);
+  expect(planning.weeklyWon).toEqual([]);
+  expect(planning.weeklyLost).toEqual([]);
+});
