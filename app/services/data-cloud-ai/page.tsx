@@ -13,7 +13,7 @@ const serviceAreas = [
     title: "AI-Powered BI & DataOps",
     summary: "Self-service analytics, automated pipelines, governed BI environments",
     content:
-      "We design and implement governed self-service analytics environments that empower business users while maintaining data integrity. Our DataOps practice automates pipeline orchestration, CI/CD for data, and monitors data freshness end-to-end. From semantic layers and certified data marts to Tableau and Cognos dashboards — we build analytics experiences that business users actually adopt.",
+      "We design and implement governed self-service analytics environments that empower business users while maintaining data integrity. Our DataOps practice automates pipeline orchestration, CI/CD for data, and monitors data freshness end-to-end. From semantic layers and curated data marts to Tableau and Cognos dashboards — we build analytics experiences that business users actually adopt.",
     technologies: ["Tableau", "IBM Cognos Analytics", "Power BI", "Alteryx", "dbt", "Prefect"],
     image: "/images/editorial/service-detail/data-bi-dataops.jpg",
   },

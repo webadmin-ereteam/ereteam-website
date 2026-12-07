@@ -38,7 +38,7 @@ const pillars = [
   {
     title: "Business First, Technology Second",
     description:
-      "We start every engagement by understanding the business problem, not by recommending a technology. Our vendor-agnostic approach means we select the right tool for your needs, and our certified expertise across 7+ platforms means we can deliver on that promise.",
+      "We start every engagement by understanding the business problem, not by recommending a technology. Our vendor-agnostic approach means we select the right tool for your needs, and our hands-on experience across 7+ platforms helps us put those choices into practice.",
   },
   {
     title: "Outcomes Over Outputs",
@@ -107,7 +107,7 @@ export default async function CompanyPage() {
                 This singular focus means our consultants develop extraordinary depth.
                 When a client faces a complex data challenge, they get the most
                 experienced specialist available — not a generalist who&apos;s just
-                completed a certification course.
+                completed an introductory course.
               </p>
               <p className="text-text-body leading-relaxed">
                 Headquartered in the United States with delivery operations in Türkiye,

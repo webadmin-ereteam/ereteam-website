@@ -1,13 +1,13 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink, Shield, CheckCircle, Lock, TrendingUp, ArrowRight, Server, AlertTriangle } from "lucide-react";
+import { ExternalLink, Shield, CheckCircle, Lock, TrendingUp, ArrowRight, Server } from "lucide-react";
 import ProductDetailHero from "@/components/detail/ProductDetailHero";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Obserian – Enterprise Data Governance Platform",
   description:
-    "Obserian is an AI-powered data quality and governance platform. Automated validation, lineage tracking, compliance reporting at enterprise scale.",
+    "Obserian is an AI-powered data quality and governance platform. Automated validation, lineage tracking, governance reporting at enterprise scale.",
   path: "/products/obserian",
   image: "/images/editorial/product-obserian-v2.png",
   keywords: ["AI data quality platform", "enterprise data governance", "automated data lineage", "Obserian"],
@@ -33,10 +33,10 @@ const steps = [
     description: "Assign ownership, enrich with business definitions, and map data lineage end-to-end. Stewards and consumers work from the same catalog — technical and business views unified.",
   },
   {
-    id: "CERTIFY",
+    id: "REPORT",
     color: "bg-[#4a2a72]",
-    title: "Report & Certify",
-    description: "Generate compliance reports for GDPR, BCBS 239, DORA, and internal standards at the push of a button. Certified datasets signal trust to data consumers downstream.",
+    title: "Report & Review",
+    description: "Bring data quality results, ownership details, and lineage into governance reports. Help teams review data issues and document follow-up actions.",
   },
 ];
 
@@ -57,13 +57,13 @@ const capabilities = [
     icon: CheckCircle,
     title: "Business Metadata Management",
     description:
-      "Connect technical data assets to business context with an intuitive data catalog. Business users can find, understand, and trust data through rich business glossaries, ownership tracking, and certified data sets.",
+      "Connect technical data assets to business context with an intuitive data catalog. Business users can find, understand, and trust data through rich business glossaries, ownership tracking, and data quality information.",
   },
   {
     icon: Lock,
-    title: "Compliance & Audit Reporting",
+    title: "Governance & Audit Support",
     description:
-      "Generate automated compliance reports for GDPR, BCBS 239, DORA, and internal data governance standards. Complete audit trails, access controls, and data classification ensure you can demonstrate data governance maturity to regulators.",
+      "Use data quality results, lineage, and ownership information to support internal governance reviews and audit preparation.",
   },
 ];
 
@@ -79,7 +79,7 @@ const comparison = [
   { criterion: "AI Detection", manual: "None", legacy: "Rule-based only", obserian: "Native ML" },
   { criterion: "Data Lineage", manual: "Spreadsheets", legacy: "Partial", obserian: "End-to-end" },
   { criterion: "Business Catalog", manual: "None", legacy: "Complex", obserian: "Built-in" },
-  { criterion: "Compliance Reports", manual: "Manual", legacy: "Limited", obserian: "Automated" },
+  { criterion: "Governance Reports", manual: "Manual", legacy: "Limited", obserian: "Automated" },
   { criterion: "Time to Value", manual: "Never", legacy: "12–18 months", obserian: "4–8 weeks" },
 ];
 
@@ -110,7 +110,7 @@ export default function OberianPage() {
         label="Enterprise Data Governance Platform"
         title="Your data quality problems are invisible."
         highlight="Until they become a crisis."
-        description="Obserian continuously monitors data quality, maps lineage end to end and automates compliance reporting—so the enterprise stays in control at scale."
+        description="Obserian continuously monitors data quality, maps lineage end to end and automates governance reporting—so the enterprise stays in control at scale."
         metrics={metrics}
         image="/images/editorial/product-obserian-v2.png"
         imagePosition="object-center"
@@ -270,29 +270,15 @@ export default function OberianPage() {
               </div>
             ))}
           </div>
-          {/* Security chips */}
           <div className="bg-[#1A1A2E] rounded-2xl p-8">
             <div className="flex items-center gap-2 mb-5">
-              <AlertTriangle size={18} className="text-[#7454A2]" />
-              <p className="text-sm font-semibold text-white">Security &amp; Compliance</p>
+              <Server size={18} className="text-[#7454A2]" />
+              <p className="text-sm font-semibold text-white">Deployment Planning</p>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {[
-                "SOC 2 Type II certified",
-                "ISO 27001 aligned",
-                "GDPR compliant",
-                "TLS 1.3 encryption",
-                "Role-based access (RBAC)",
-                "SSO (SAML / OIDC)",
-                "Full audit logging",
-                "Data residency options",
-              ].map((item) => (
-                <div key={item} className="flex items-center gap-2 bg-white/10 px-4 py-3 rounded-xl border border-white/10 text-sm text-gray-300">
-                  <Lock size={12} className="text-[#7454A2] flex-shrink-0" />
-                  {item}
-                </div>
-              ))}
-            </div>
+            <p className="text-sm text-gray-300 leading-relaxed">
+              Discuss your hosting, access, and data handling requirements with Ereteam
+              to define the scope of your deployment.
+            </p>
           </div>
         </div>
       </section>

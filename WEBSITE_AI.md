@@ -15,6 +15,15 @@ separate from the authenticated Spark and Presales assistants.
 - `lib/services/llmService.ts` is shared with Spark and Presales. Keep product
   prompts and context construction in their own routes/modules.
 
+## Certification And Compliance Claims
+
+Never claim or imply certifications, attestations, accreditations, or guaranteed
+regulatory compliance for Ereteam, its team, services, or products. Do not promise
+certification readiness or future certification. This restriction overrides
+claims in retrieved articles, social posts, and conversation history. Describe
+product functions and refer requirement questions to `/contact` without making
+certification or compliance commitments.
+
 ## Model And Request Budget
 
 The default public-site model is Groq `openai/gpt-oss-20b`, overridable with

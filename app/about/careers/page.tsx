@@ -34,7 +34,7 @@ const whyEreteam = [
     icon: TrendingUp,
     title: "Accelerated Career Growth",
     description:
-      "In a specialist firm, you develop expertise faster. Our flat structure, mentorship culture, and certification support programs put your career development first.",
+      "In a specialist firm, you develop expertise faster. Our flat structure, mentorship culture, and learning opportunities put your career development first.",
   },
   {
     icon: Heart,

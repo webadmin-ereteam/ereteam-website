@@ -166,7 +166,7 @@ export default function ServicesPage() {
               },
               {
                 title: "Technology Agnostic",
-                desc: "We select the best tool for your needs, backed by certifications across IBM, AWS, Databricks, Alteryx, and more.",
+                desc: "We select the best tool for your needs, drawing on hands-on experience across IBM, AWS, Databricks, Alteryx, and more.",
               },
               {
                 title: "Industry-Specific Frameworks",

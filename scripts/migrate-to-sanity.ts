@@ -38,7 +38,7 @@ const teamMembers = [
 const partners = [
   {
     name: "IBM",
-    description: "Over 20 years of deep IBM ecosystem expertise. Certified in Planning Analytics (TM1), Cognos Analytics, InfoSphere DataStage, IBM CDC, and watsonx. EMEA watsonx Agentic AI Academy participant.",
+    description: "Over 20 years of deep IBM ecosystem expertise. Experience with Planning Analytics (TM1), Cognos Analytics, InfoSphere DataStage, IBM CDC, and watsonx. EMEA watsonx Agentic AI Academy participant.",
     areas: ["Financial Performance Management", "Data Integration", "AI & ML", "Business Intelligence"],
     useCases: ["ING Bank full FP&A platform", "Akbank ARGUS reporting", "Ziraat Enterprise AI"],
     order: 1,

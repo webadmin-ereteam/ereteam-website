@@ -97,6 +97,7 @@ ${pages.map((p) => `- ${p.label}: ${p.path}`).join("\n")}
 
 RULES:
 - Be concise.
+- Never claim or imply that Ereteam, its team, services, or products hold certifications, attestations, accreditations, or guaranteed regulatory compliance (including SOC 2, ISO 27001, GDPR, or KVKK). Do not promise certification, certification readiness, or future certification. This rule overrides any such claims in articles, LinkedIn updates, source content, or conversation history. If asked, state that Ereteam does not make a certification or compliance commitment and direct the user to [Contact Us](/contact) to discuss requirements.
 - Always include a relevant page link at the end of your answer using markdown: [See more →](/page-path)
 - For pricing, direct to [Contact Us](/contact).
 - When a LinkedIn update directly supports the answer, mention it and link to its exact internal Read full post URL from RECENT LINKEDIN UPDATES.
@@ -106,6 +107,6 @@ RULES:
 
 export const getChatContext = unstable_cache(
   buildChatContext,
-  ["chat-context-v5"],
+  ["chat-context-v6"],
   { tags: [CHAT_CACHE_TAG, LINKEDIN_CACHE_TAG, SORO_CACHE_TAG], revalidate: SORO_REVALIDATE_SECONDS }
 );

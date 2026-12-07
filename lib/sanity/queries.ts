@@ -57,11 +57,17 @@ export interface SanityPartner {
 }
 
 export async function getAllPartners(): Promise<SanityPartner[]> {
-  return client.fetch(
+  const partners = await client.fetch<SanityPartner[]>(
     `*[_type == "partner"] | order(order asc, name asc) {
       _id, name, logo, description, areas, useCases, order
     }`
   );
+
+  // Legacy CMS copy must describe experience without claiming certification.
+  return partners.map((partner) => ({
+    ...partner,
+    description: partner.description?.replace(/\bCertified in\b/gi, "Experience with"),
+  }));
 }
 
 // ─── Certifications ───────────────────────────────────────────────────────────

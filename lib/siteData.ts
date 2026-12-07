@@ -103,12 +103,12 @@ export const products = [
     href: "/products/obserian",
     externalHref: "https://obserian.com",
     description:
-      "AI-powered data quality and governance platform that automates validation rules, tracks data lineage end-to-end, and provides compliance reporting — all at enterprise scale. Deployed across financial services, pharma, and telecom organizations worldwide.",
+      "AI-powered data quality and governance platform that automates validation rules, tracks data lineage end-to-end, and provides governance reporting — all at enterprise scale. Deployed across financial services, pharma, and telecom organizations worldwide.",
     capabilities: [
       "Automated data quality validation",
       "End-to-end data lineage tracking",
       "Business metadata management",
-      "Compliance & audit reporting",
+      "Governance & audit support",
       "Real-time quality dashboards",
     ],
     deploymentOptions: ["Cloud (AWS, Azure, GCP)", "On-Premise", "Hybrid"],
@@ -119,10 +119,10 @@ export const products = [
     href: "/products/pharmeta",
     externalHref: "https://pharmeta.io",
     description:
-      "AI-powered SKU and product data management platform. Pharmeta solves distributor data chaos — automatically matching, cleaning, and certifying product records across markets so your team works from a single golden record.",
+      "AI-powered SKU and product data management platform. Pharmeta solves distributor data chaos — automatically matching, cleaning, and reviewing product records across markets so your team works from a single golden record.",
     capabilities: [
       "AI-powered SKU matching & harmonization",
-      "Golden record creation & certification",
+      "Golden record creation & approval",
       "Multi-market & multi-distributor support",
       "Automated data quality scoring",
       "Secure by design, enterprise-ready",

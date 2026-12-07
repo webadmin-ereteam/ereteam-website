@@ -27,7 +27,7 @@ const steps = [
     description: "AI engine matches distributor SKUs to your product catalog with confidence scores. Smart matching handles abbreviations, typos, and format variations.",
   },
   {
-    id: "CERTIFY",
+    id: "APPROVE",
     color: "bg-purple-500",
     title: "Approve Golden Records",
     description: "Review AI recommendations and approve golden records with full audit trail. Nothing goes live without your sign-off.",
@@ -51,7 +51,7 @@ const capabilities = [
     icon: CheckCircle,
     title: "Golden Record Management",
     description:
-      "Create and maintain a single source of truth for every product in your catalog. Full audit trail on every change, approval workflow built in, and version history for compliance.",
+      "Create and maintain a single source of truth for every product in your catalog. Full audit trail on every change, approval workflow built in, and version history for internal reviews.",
   },
   {
     icon: Globe,
@@ -61,9 +61,9 @@ const capabilities = [
   },
   {
     icon: Shield,
-    title: "Secure by Design",
+    title: "Managed SaaS Deployment",
     description:
-      "Your data stays yours. Enterprise-grade security and compliance built in from day one. SaaS deployment means no infrastructure to manage — always up to date.",
+      "SaaS deployment reduces the infrastructure your team needs to manage. Discuss access, hosting, and data handling requirements with Ereteam when planning your deployment.",
   },
 ];
 

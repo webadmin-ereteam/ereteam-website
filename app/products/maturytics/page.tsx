@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink, Globe, Target, BarChart2, Map, Award, ArrowRight } from "lucide-react";
+import { ExternalLink, Globe, Target, BarChart2, Map, TrendingUp, ArrowRight } from "lucide-react";
 import ProductDetailHero from "@/components/detail/ProductDetailHero";
 import { createPageMetadata } from "@/lib/seo";
 
@@ -36,7 +36,7 @@ const steps = [
     id: "TRACK",
     color: "bg-[#F15A29]",
     title: "Track Progress Over Time",
-    description: "Run quarterly assessments to measure progress. Certify milestones and demonstrate your data transformation journey to stakeholders, partners, and regulators.",
+    description: "Run quarterly assessments to measure progress. Document milestones and share your data transformation progress with stakeholders.",
   },
 ];
 
@@ -60,10 +60,10 @@ const capabilities = [
       "Maturytics automatically generates a prioritized improvement roadmap based on your assessment results, business priorities, and available investment. Each initiative is sized, sequenced, and mapped to expected business outcomes.",
   },
   {
-    icon: Award,
-    title: "Progress Tracking & Certifications",
+    icon: TrendingUp,
+    title: "Progress Tracking & Reporting",
     description:
-      "Run assessments quarterly to track progress over time. Celebrate milestones with Maturytics maturity certifications — shareable credentials that demonstrate your data transformation progress to stakeholders, partners, and regulators.",
+      "Run assessments quarterly to track progress over time. Compare assessment results, document milestones, and share progress reports with stakeholders to guide the next steps in your data transformation.",
   },
 ];
 
