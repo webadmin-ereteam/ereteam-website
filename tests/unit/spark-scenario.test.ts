@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateScenario, evaluateAllocation, scenarioAvailable, splitScenarioAmount } from "@/lib/spark/scenario";
+import { calculateScenario, evaluateAllocation, scenarioAvailable, splitScenarioAmount, scenarioDealCloseYear, scenarioDealList } from "@/lib/spark/scenario";
 import type { SparkScenarioDeal } from "@/lib/spark/types";
 
 const deal: SparkScenarioDeal = { id: "a", name: "Çok yıllı proje", amount: 300000, committedAmount: 50000, sharedCommitment: false, url: "https://example.com" };
@@ -52,4 +52,29 @@ describe("pipeline win scenarios", () => {
 it("splits even and odd cents without binary rounding drift", () => {
   expect(splitScenarioAmount(.58)).toEqual([.29, .29]);
   expect(splitScenarioAmount(100.03)).toEqual([50.01, 50.02]);
+});
+
+
+it("filters deal close years at the Istanbul boundary and combines search", () => {
+  const rows = [
+    { ...deal, id: "december", date: "2026-12-31T20:59:59Z", name: "Veri Projesi" },
+    { ...deal, id: "january", date: "2026-12-31T21:00:00Z", name: "Veri Yenileme" },
+    { ...deal, id: "undated", date: undefined },
+    { ...deal, id: "invalid", date: "invalid" },
+  ];
+  expect(scenarioDealCloseYear(rows[1].date)).toBe(2027);
+  expect(scenarioDealList(rows, 2026, "date-asc", "VERİ").map(row => row.id)).toEqual(["december"]);
+  expect(scenarioDealList(rows, 2027, "date-asc", "yenileme").map(row => row.id)).toEqual(["january"]);
+  expect(scenarioDealList(rows, "undated", "date-asc", "").map(row => row.id).sort()).toEqual(["invalid", "undated"]);
+});
+
+it("sorts both ways without mutating source rows and always keeps missing dates last", () => {
+  const rows = [
+    { ...deal, id: "missing", date: undefined, name: "Tarihsiz" },
+    { ...deal, id: "late", date: "2026-12-10" },
+    { ...deal, id: "early", date: "2026-01-10" },
+  ];
+  expect(scenarioDealList(rows, "all", "date-asc", "").map(row => row.id)).toEqual(["early", "late", "missing"]);
+  expect(scenarioDealList(rows, "all", "date-desc", "").map(row => row.id)).toEqual(["late", "early", "missing"]);
+  expect(rows.map(row => row.id)).toEqual(["missing", "late", "early"]);
 });

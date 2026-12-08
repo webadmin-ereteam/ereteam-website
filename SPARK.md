@@ -564,6 +564,14 @@ until their association/allocation is resolved. Missing or nonpositive deal amou
 and deals with no remaining balance cannot be selected. Only linked records can be
 reconciled; unassociated invoices/orders cannot be matched automatically.
 
+The deal picker defaults to the selected report close year and ascending close date.
+A close-year selector offers every observed year, the report/next year, all years,
+and undated records. Date sorting supports both directions; missing/invalid dates
+always sort last. Dates and year boundaries use Europe/Istanbul, and each row shows
+its full close date. Search combines with these list controls. Changing the list
+filter/sort never removes selected deals or changes scenario totals; hidden selected
+rows remain editable below and a notice explains that they are outside the list.
+
 Users select multiple deals and explicitly enter additional invoice amounts in the
 report year and up to ten following years. Blank entries never default to full deal
 value. Available additional value is `max(0, deal USD amount - linked all-year

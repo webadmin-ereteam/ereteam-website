@@ -2,15 +2,15 @@
 
 import { useId, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, Check, ChevronDown, ChevronUp, FlaskConical, Plus, RotateCcw, Search, X } from "lucide-react";
-import { calculateScenario, evaluateAllocation, scenarioAvailable, splitScenarioAmount, type ScenarioAllocation, type ScenarioSelection } from "@/lib/spark/scenario";
+import { calculateScenario, evaluateAllocation, scenarioAvailable, scenarioDealCloseYear, scenarioDealList, splitScenarioAmount, type ScenarioAllocation, type ScenarioSelection, type ScenarioDealPeriod, type ScenarioDealSort } from "@/lib/spark/scenario";
 import type { SparkScenarioDeal } from "@/lib/spark/types";
 import styles from "./pipelineScenario.module.css";
 
 const money = (value: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(value);
 const percent = (value: number) => `%${value.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}`;
-const closeYear = (value?: string) => {
+const closeDate = (value?: string) => {
   const date = new Date(value ?? "");
-  return Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat("tr-TR", { year: "numeric", timeZone: "Europe/Istanbul" }).format(date) : "Belirsiz";
+  return Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Istanbul" }).format(date) : "Belirsiz";
 };
 
 export default function PipelineScenario({ deals, year, baseline, target, hidden }: {
@@ -22,14 +22,18 @@ export default function PipelineScenario({ deals, year, baseline, target, hidden
 }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [period, setPeriod] = useState<ScenarioDealPeriod>(year);
+  const [sort, setSort] = useState<ScenarioDealSort>("date-asc");
   const [selections, setSelections] = useState<ScenarioSelection[]>([]);
   const prefix = useId();
   const searchRef = useRef<HTMLInputElement>(null);
   const years = Array.from({ length: 11 }, (_, index) => year + index);
   const result = calculateScenario(deals ?? [], selections, year, baseline, target);
   const selectedIds = new Set(selections.map((selection) => selection.id));
-  const query = search.trim().toLocaleLowerCase("tr-TR");
-  const visibleDeals = (deals ?? []).filter((deal) => `${deal.name} ${deal.owner ?? ""} ${deal.stage ?? ""}`.toLocaleLowerCase("tr-TR").includes(query));
+  const closeYears = [...new Set([year, year + 1, ...(deals ?? []).map((deal) => scenarioDealCloseYear(deal.date)).filter((value): value is number => value !== null)])].sort((a, b) => a - b);
+  const visibleDeals = scenarioDealList(deals ?? [], period, sort, search);
+  const visibleIds = new Set(visibleDeals.map((deal) => deal.id));
+  const hiddenSelections = selections.filter((selection) => !visibleIds.has(selection.id)).length;
   const update = (id: string, allocations: ScenarioAllocation[]) => setSelections((current) => current.map((selection) => selection.id === id ? { ...selection, allocations } : selection));
   const remove = (id: string) => setSelections((current) => current.filter((selection) => selection.id !== id));
   const toggle = (deal: SparkScenarioDeal) => {
@@ -56,7 +60,17 @@ export default function PipelineScenario({ deals, year, baseline, target, hidden
         <div className={styles.mobileResult}><span><small>{year} senaryo toplamı{result.invalid ? " · Geçerli işler" : ""}</small><b>{money(result.total)}</b></span><a href={`${"#"}${prefix}-result`}>Sonucu gör <ArrowDown size={14} aria-hidden /></a></div>
         <div className={styles.layout}>
           <div className={styles.editor}>
-            <div className={styles.stepHead}><h4><span>1</span> İşleri seçin</h4><span>Tüm kapanış yılları</span></div>
+            <div className={styles.stepHead}><h4><span>1</span> İşleri seçin</h4><span>{visibleDeals.length} iş</span></div>
+            <div className={styles.listControls}>
+              <label><span>Kapanış yılı</span><select aria-label="İşlerin kapanış yılı" value={period} onChange={(event) => setPeriod(event.target.value === "all" || event.target.value === "undated" ? event.target.value : Number(event.target.value))}>
+                <option value="all">Tüm yıllar</option>
+                {closeYears.map((option) => <option key={option} value={option}>{option}{option === year ? " · Rapor yılı" : option === year + 1 ? " · Sonraki yıl" : ""}</option>)}
+                <option value="undated">Tarihi olmayanlar</option>
+              </select></label>
+              <label><span>Sıralama</span><select aria-label="İşleri sırala" value={sort} onChange={(event) => setSort(event.target.value as ScenarioDealSort)}>
+                <option value="date-asc">Kapanış · Önce en yakın</option><option value="date-desc">Kapanış · Önce en ileri</option>
+              </select></label>
+            </div>
             <label className={styles.search}><Search size={17} aria-hidden /><input ref={searchRef} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="İş, satış sorumlusu veya stage ara" aria-label="Senaryo için iş ara" />{search ? <button type="button" aria-label="Aramayı temizle" onClick={() => { setSearch(""); searchRef.current?.focus(); }}><X size={15} /></button> : null}</label>
             <div className={styles.dealList} role="group" aria-label="Senaryoya eklenecek açık işler">
               {visibleDeals.length ? visibleDeals.map((deal) => {
@@ -64,11 +78,12 @@ export default function PipelineScenario({ deals, year, baseline, target, hidden
                 const disabled = deal.sharedCommitment || available <= 0 || deal.amount <= 0;
                 return <label key={deal.id} className={`${styles.dealOption} ${selectedIds.has(deal.id) ? styles.selected : ""}`}>
                   <input type="checkbox" checked={selectedIds.has(deal.id)} disabled={disabled && !selectedIds.has(deal.id)} onChange={() => toggle(deal)} />
-                  <span className={styles.dealCopy}><b>{deal.name}</b><small>{deal.owner || "Sorumlu belirtilmemiş"} · {deal.stage} · Kapanış: {closeYear(deal.date)}</small>{disabled ? <small>{deal.sharedCommitment ? "Ortak fatura/order bağlantısı var; dağılımı belirsiz." : "Dağıtılabilecek ek tutar yok."}</small> : null}</span>
+                  <span className={styles.dealCopy}><b>{deal.name}</b><small>{deal.owner || "Sorumlu belirtilmemiş"} · {deal.stage} · Kapanış: {closeDate(deal.date)}</small>{disabled ? <small>{deal.sharedCommitment ? "Ortak fatura/order bağlantısı var; dağılımı belirsiz." : "Dağıtılabilecek ek tutar yok."}</small> : null}</span>
                   <span className={styles.dealAmount}><b>{deal.sharedCommitment ? "Kontrol gerekli" : money(available)}</b><small>{deal.sharedCommitment ? "dağılım belirsiz" : "dağıtılabilir"}</small></span>
                 </label>;
-              }) : <p className={styles.empty}>{query ? "Aramanıza uygun açık iş bulunamadı." : "Açık iş bulunmuyor."}</p>}
+              }) : <p className={styles.empty}>Seçili yıl ve aramaya uygun açık iş bulunamadı. Başka bir yıl veya “Tüm yıllar”ı seçebilirsiniz.</p>}
             </div>
+            {hiddenSelections ? <p className={styles.filterNote}>{hiddenSelections} seçili iş bu listede görünmüyor. Dağılımları aşağıda korunur.</p> : null}
             <div className={styles.stepHead}><h4><span>2</span> Fatura yıllarına dağıtın</h4>{selections.length ? <button type="button" className={styles.textButton} onClick={reset}><RotateCcw size={13} aria-hidden /> Sıfırla</button> : null}</div>
             {!selections.length ? <div className={styles.selectionEmpty}><ArrowUpRight size={23} aria-hidden /><b>Önce bir iş seçin</b><p>Ardından hangi yıl ne kadar ek fatura beklediğinizi girin. Birkaç işi birlikte deneyebilirsiniz.</p></div> : selections.map((selection) => {
               const deal = deals.find((candidate) => candidate.id === selection.id);

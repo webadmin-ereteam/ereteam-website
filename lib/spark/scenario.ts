@@ -2,6 +2,31 @@ import type { SparkScenarioDeal } from "./types";
 
 export type ScenarioAllocation = { year: number; amount: string };
 export type ScenarioSelection = { id: string; allocations: ScenarioAllocation[] };
+export type ScenarioDealPeriod = "all" | "undated" | number;
+export type ScenarioDealSort = "date-asc" | "date-desc";
+
+export function scenarioDealCloseYear(value?: string): number | null {
+  const date = new Date(value ?? "");
+  return Number.isFinite(date.getTime())
+    ? Number(new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Europe/Istanbul" }).format(date))
+    : null;
+}
+
+export function scenarioDealList(deals: SparkScenarioDeal[], period: ScenarioDealPeriod, sort: ScenarioDealSort, search: string) {
+  const query = search.trim().toLocaleLowerCase("tr-TR");
+  return deals.filter((deal) => {
+    const year = scenarioDealCloseYear(deal.date);
+    return (period === "all" || (period === "undated" ? year === null : year === period))
+      && `${deal.name} ${deal.owner ?? ""} ${deal.stage ?? ""}`.toLocaleLowerCase("tr-TR").includes(query);
+  }).sort((left, right) => {
+    const a = new Date(left.date ?? "").getTime();
+    const b = new Date(right.date ?? "").getTime();
+    // Undated rows always stay last, in either direction.
+    if (Number.isFinite(a) !== Number.isFinite(b)) return Number.isFinite(a) ? -1 : 1;
+    const difference = Number.isFinite(a) && Number.isFinite(b) ? (a - b) * (sort === "date-asc" ? 1 : -1) : 0;
+    return difference || left.name.localeCompare(right.name, "tr") || left.id.localeCompare(right.id);
+  });
+}
 
 const cents = (value: number) => Math.round(value * 100);
 export const scenarioAvailable = (deal: SparkScenarioDeal) =>
