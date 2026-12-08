@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateScenario, evaluateAllocation, scenarioAvailable } from "@/lib/spark/scenario";
+import { calculateScenario, evaluateAllocation, scenarioAvailable, splitScenarioAmount } from "@/lib/spark/scenario";
 import type { SparkScenarioDeal } from "@/lib/spark/types";
 
 const deal: SparkScenarioDeal = { id: "a", name: "Çok yıllı proje", amount: 300000, committedAmount: 50000, sharedCommitment: false, url: "https://example.com" };
@@ -47,4 +47,9 @@ describe("pipeline win scenarios", () => {
     expect(calculateScenario([deal], [selection], 2027, 0, 0).contribution).toBe(100000);
     expect(calculateScenario([{ ...deal, committedAmount: 250000 }], [selection], 2027, 0, 0)).toMatchObject({ contribution: 0, invalid: 1 });
   });
+});
+
+it("splits even and odd cents without binary rounding drift", () => {
+  expect(splitScenarioAmount(.58)).toEqual([.29, .29]);
+  expect(splitScenarioAmount(100.03)).toEqual([50.01, 50.02]);
 });

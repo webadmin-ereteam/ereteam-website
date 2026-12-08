@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, Check, ChevronDown, ChevronUp, FlaskConical, Plus, RotateCcw, Search, X } from "lucide-react";
-import { calculateScenario, evaluateAllocation, scenarioAvailable, type ScenarioAllocation, type ScenarioSelection } from "@/lib/spark/scenario";
+import { calculateScenario, evaluateAllocation, scenarioAvailable, splitScenarioAmount, type ScenarioAllocation, type ScenarioSelection } from "@/lib/spark/scenario";
 import type { SparkScenarioDeal } from "@/lib/spark/types";
 import styles from "./pipelineScenario.module.css";
 
@@ -88,7 +88,7 @@ export default function PipelineScenario({ deals, year, baseline, target, hidden
                 <div className={styles.allocationActions}>
                   <button type="button" className={styles.textButton} disabled={selection.allocations.length >= years.length} onClick={() => { const next = years.find((option) => !selection.allocations.some((item) => item.year === option)); if (next) update(deal.id, [...selection.allocations, { year: next, amount: "" }]); }}><Plus size={14} aria-hidden /> Yıl ekle</button>
                   <button type="button" className={styles.textButton} onClick={() => update(deal.id, selection.allocations.map((row) => ({ ...row, amount: row.year === year ? String(allocation.available) : "" })))} disabled={Boolean(deal.sharedCommitment || allocation.available <= 0) || !selection.allocations.some((row) => row.year === year)}>Tamamı {year}</button>
-                  <button type="button" className={styles.textButton} onClick={() => update(deal.id, selection.allocations.map((row, index) => ({ ...row, amount: index === 0 ? String(Math.floor(allocation.available * 50) / 100) : index === 1 ? String(Math.round((allocation.available - Math.floor(allocation.available * 50) / 100) * 100) / 100) : "" })))} disabled={selection.allocations.length < 2 || deal.sharedCommitment || allocation.available <= 0}>İki yıla eşit böl</button>
+                  <button type="button" className={styles.textButton} onClick={() => { const halves = splitScenarioAmount(allocation.available); update(deal.id, selection.allocations.map((row, index) => ({ ...row, amount: index < 2 ? String(halves[index]) : "" }))); }} disabled={selection.allocations.length < 2 || deal.sharedCommitment || allocation.available <= 0}>İki yıla eşit böl</button>
                 </div>
                 {allocation.error ? <p id={errorId} className={styles.error} role="alert">{allocation.error} Bu iş hesaba katılmıyor.</p> : <p className={styles.allocationStatus}>{!allocation.hasAmount ? "Dağılım bekliyor · Tutar girilene kadar katkısı 0 USD." : allocation.unallocated > 0 ? `${money(allocation.unallocated)} henüz dağıtılmadı; hesaba katılmıyor.` : <><Check size={14} aria-hidden /> Dağıtılabilir tutarın tamamı planlandı.</>}</p>}
               </article>;

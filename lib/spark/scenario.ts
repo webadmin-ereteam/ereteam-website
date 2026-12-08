@@ -7,6 +7,12 @@ const cents = (value: number) => Math.round(value * 100);
 export const scenarioAvailable = (deal: SparkScenarioDeal) =>
   Math.max(0, cents(deal.amount) - cents(deal.committedAmount)) / 100;
 
+export function splitScenarioAmount(amount: number): [number, number] {
+  const total = cents(amount);
+  const first = Math.floor(total / 2);
+  return [first / 100, (total - first) / 100];
+}
+
 export function evaluateAllocation(deal: SparkScenarioDeal, allocations: ScenarioAllocation[], reportYear: number) {
   const available = scenarioAvailable(deal);
   const years = new Set<number>();
