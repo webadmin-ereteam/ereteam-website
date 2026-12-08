@@ -1128,7 +1128,6 @@ export default function Dashboard({
             </div>
           </article>
         </div>
-        <InfoNote>Weighted forecast doğrudan HubSpot <code>Projected amount in company currency</code> alanından gelir. Custom <code>status</code> alanı canlı katalogdaki <code>Cancelled</code> internal değerine eşit olan faturalar tüm hesaplardan çıkarılır; boş ve diğer tüm değerler dahil edilir.</InfoNote>
       </section>
 
       {!isArchive ? <PipelineScenario deals={data.scenarioDeals} year={year} baseline={data.ytdInvoice + data.openOrders} target={data.target} hidden={privacyMode !== "normal"} /> : null}

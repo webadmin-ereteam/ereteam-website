@@ -33,6 +33,9 @@ snapshot opportunity for that reporting year; no manual year-end refresh is requ
 - HubSpot API: deals, invoices, orders, associations, owners and drill-down links
 - Vercel environment: reporting-year `Lisans + Servis` annual target
 
+The executive overview omits the technical weighted-forecast and Invoice-status
+explanation banner; the underlying financial rules remain documented below.
+
 The management report includes guaranteed and weighted forecast target coverage,
 current-month and current-quarter summaries, a visual 12-month operating view,
 an active-pipeline stage funnel, country/vendor/revenue-type/domain composition
