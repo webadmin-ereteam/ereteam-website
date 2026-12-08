@@ -132,3 +132,26 @@ it("retains December events in the live rolling window after the Istanbul year b
   expect(planning.weeklyWon).toEqual([]);
   expect(planning.weeklyLost).toEqual([]);
 });
+
+it("supplies cross-year open scenario candidates without widening the canonical pipeline", async () => {
+  const { data } = await collectSparkData(now, { hubspot: fixture() });
+  expect(data.scenarioDeals?.map((deal) => deal.id)).toEqual(["d1", "missing", "next"]);
+  expect(data.pipeline).toBe(100);
+  expect(data.stageFunnel.flatMap((stage) => stage.records).map((deal) => deal.id)).toEqual(["d1"]);
+});
+
+it("deducts all-year included invoices and open orders from scenario balances", async () => {
+  const hubspot = fixture();
+  hubspot.invoiceDeals = new Map([["i1", ["d1", "d1"]], ["i2", ["d1"]], ["next-invoice", ["d1"]], ["cancelled", ["d1"]]]);
+  hubspot.orderDeals = new Map([["o1", ["d1"]], ["closed", ["d1"]], ["cancelled", ["d1"]]]);
+  const { data } = await collectSparkData(now, { hubspot });
+  expect(data.scenarioDeals?.find((deal) => deal.id === "d1")).toMatchObject({ committedAmount: 640, sharedCommitment: false });
+  expect([data.ytdInvoice, data.openOrders, data.pipeline]).toEqual([90, 50, 100]);
+});
+
+it("marks financial records associated with multiple deals as ambiguous for scenarios", async () => {
+  const hubspot = fixture();
+  hubspot.invoiceDeals.set("i1", ["d1", "next"]);
+  const { data } = await collectSparkData(now, { hubspot });
+  expect(data.scenarioDeals?.filter((deal) => deal.sharedCommitment).map((deal) => deal.id)).toEqual(["d1", "next"]);
+});

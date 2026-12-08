@@ -22,6 +22,7 @@ import {
 import type { SparkBreakdownEntry, SparkData, SparkRecord, SparkSourceState } from "@/lib/spark/types";
 import { hygieneIssueProperties, resolvedHygieneGroups, type HygieneProperty, type HygieneResolution } from "@/lib/spark/hygiene";
 import SparkChatWidget from "./SparkChatWidget";
+import PipelineScenario from "./PipelineScenario";
 import styles from "./spark.module.css";
 
 const exactMoney = (value: number) => new Intl.NumberFormat("en-US", {
@@ -1254,6 +1255,7 @@ export default function Dashboard({
           ) : <div className={styles.empty}>Aktif pipeline stage’i bulunmuyor.</div>}
         </article>
         <InfoNote>Funnel yalnız aktif fırsatları gösterir. Won, Lost ve Open ayrımı stage adından değil HubSpot closed/won alanları ve pipeline metadata’sından yapılır.</InfoNote>
+        {!isArchive ? <PipelineScenario deals={data.scenarioDeals} year={year} baseline={data.ytdInvoice + data.openOrders} target={data.target} hidden={privacyMode !== "normal"} /> : null}
       </section>
 
       <section id="new-business">

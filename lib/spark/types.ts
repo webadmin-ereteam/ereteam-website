@@ -25,6 +25,11 @@ export type SparkRecordGroup = {
   records: SparkRecord[];
 };
 
+export type SparkScenarioDeal = SparkRecord & {
+  committedAmount: number;
+  sharedCommitment: boolean;
+};
+
 export type SparkMonthPerformance = {
   month: number;
   label: string;
@@ -78,6 +83,7 @@ export type SparkData = {
   weightedForecast: number;
   yearWeightedPipeline: number;
   activeDeals: number;
+  scenarioDeals?: SparkScenarioDeal[];
   weeklyMovementScope?: "all-close-years" | "report-year";
   weeklyNewPipeline: number;
   weeklyNewDeals: SparkRecord[];

@@ -540,6 +540,55 @@ The technical order-date property name is never rendered in the UI.
   items, Business Development or automatically invented action priorities.
 - The executive summary is numeric and source-derived.
 
+## Pipeline win scenarios
+
+The mutable current/planning report includes a collapsible `Bu işler kazanılırsa?`
+workspace beneath the stage funnel. It is a presentation-only, page-session scenario;
+no HubSpot write, shared scenario storage, automatic save, or change to canonical
+report metrics occurs. Reloading or changing report year clears the draft. Closing
+and reopening the workspace preserves it within that page. Archives omit it, and
+privacy mode hides all scenario values, records, inputs, and data-derived geometry.
+The workspace always uses the complete company scope and the selected report year,
+independently of executive-overview filters; its scope is explicitly labeled.
+
+`scenarioDeals` is optional for backwards-compatible persisted snapshots. A refresh
+adds all metadata-derived Open deals, spanning close years and missing close dates,
+without widening annual pipeline/funnel/month populations. It reuses the same
+HubSpot collection and association reads. Every candidate includes USD deal amount,
+all-year linked non-cancelled Invoice + Open Order amount (`committedAmount`), and
+whether any nonzero financial row links multiple distinct deals (`sharedCommitment`).
+Shared financial records are not allocated speculatively; affected deals are blocked
+until their association/allocation is resolved. Missing or nonpositive deal amounts
+and deals with no remaining balance cannot be selected. Only linked records can be
+reconciled; unassociated invoices/orders cannot be matched automatically.
+
+Users select multiple deals and explicitly enter additional invoice amounts in the
+report year and up to ten following years. Blank entries never default to full deal
+value. Available additional value is `max(0, deal USD amount - linked all-year
+non-cancelled invoices - linked all-year open orders)`, calculated in cents.
+Year allocations must be unique, finite, nonnegative USD amounts with at most two
+decimal places, and their total must not exceed available additional value. Invalid
+or disappeared/closed candidates contribute nothing and show a correction notice;
+partly allocated candidates contribute only entered amounts, with the unallocated
+balance explicitly shown. Refreshes revalidate drafts against the new source amounts.
+
+Scenario total = selected-year canonical Invoice + Open Order total + valid selected
+additional invoice allocations for that year. Selected deals are assumed won at 100%;
+weighted pipeline is never added. The panel shows baseline, incremental contribution,
+scenario total, target coverage, change in percentage points, remaining target or
+surplus, and additional contributions per year. Future-year contributions do not
+pretend to be full future-year totals. Missing targets suppress percentages and
+remaining-target calculations while keeping monetary effects visible. Mobile users
+have a sticky compact total and a link to full results. Search, selection, removal,
+add-year, full-report-year allocation, two-year split, and reset controls are keyboard
+accessible. No additional API, credentials, or CRM permissions are required.
+
+Validation: `tests/unit/spark-scenario.test.ts` covers cross-year math, unknown/partial
+allocations, over-allocation, malformed inputs, shared links, duplicate years/records,
+refresh reconciliation, cents, and missing targets. Collector tests verify scenario
+population separation and all-year linked financial deductions. Browser checks use
+synthetic records only; they do not create or modify HubSpot records.
+
 ## Legacy Invoice exchange-rate recovery
 
 - HubSpot's standard Invoice `hs_exchange_rate` is a read-only system value.

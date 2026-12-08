@@ -80,6 +80,33 @@ export async function collectSparkData(
     .sort((left, right) => new Date(left.date || 0).getTime() - new Date(right.date || 0).getTime());
   const weightedAmount = (deal: HubSpotObject) => hubspotHelpers.amount(deal, "hs_projected_amount_in_home_currency");
 
+  // Scenario candidates deliberately span close years. Existing financial rows are
+  // deducted across ALL years; annual reporting populations above stay unchanged.
+  const commitments = new Map<string, { amount: number; shared: boolean }>();
+  const openIds = new Set(openDeals.map((deal) => deal.id));
+  const addCommitment = (row: HubSpotObject, ids: string[], property: string) => {
+    const uniqueIds = [...new Set(ids)];
+    const candidateIds = uniqueIds.filter((id) => openIds.has(id));
+    if (!candidateIds.length) return;
+    const amount = hubspotHelpers.amount(row, property);
+    for (const id of candidateIds) {
+      const previous = commitments.get(id);
+      commitments.set(id, {
+        amount: (previous?.amount ?? 0) + amount,
+        shared: Boolean(previous?.shared || (uniqueIds.length > 1 && amount !== 0)),
+      });
+    }
+  };
+  invoices.filter((row) => isIncludedInvoice(row, hubspot.invoiceCancelledValue)).forEach((row) =>
+    addCommitment(row, invoiceDeals.get(row.id) ?? [], "hs_amount_billed_in_company_currency"));
+  orders.filter((row) => isHubSpotOpenOrder(row, orderStages)).forEach((row) =>
+    addCommitment(row, orderDeals.get(row.id) ?? [], "hs_homecurrency_amount"));
+  const scenarioDeals = openDeals.map((deal) => ({
+    ...toDealRecord(deal, { dateProperty: "closedate" }),
+    committedAmount: commitments.get(deal.id)?.amount ?? 0,
+    sharedCommitment: commitments.get(deal.id)?.shared ?? false,
+  }));
+
   const newBusinessDeals = deals.filter((deal) => isWon(deal) && isNewBusiness(deal));
   const newBusinessIds = new Set(newBusinessDeals.map((deal) => deal.id));
   const sameYearNewBusiness = newBusinessDeals.filter((deal) => isReportingYear(deal.properties.closedate, year));
@@ -281,6 +308,7 @@ export async function collectSparkData(
     weightedForecast: yearOpenDeals.reduce((total, deal) => total + weightedAmount(deal), 0),
     yearWeightedPipeline: yearOpenDeals.reduce((total, deal) => total + weightedAmount(deal), 0),
     activeDeals: yearOpenDeals.length,
+    scenarioDeals,
     weeklyMovementScope: year === current.year ? "all-close-years" : "report-year",
     weeklyNewPipeline: sum(weeklyNewDeals), weeklyNewDeals, weeklyWon, weeklyLost, currentMonthOpenDeals,
     monthInvoices, monthOrders, monthlyInvoiceTrend, monthlyPerformance, stageFunnel, revenueBreakdowns, hygiene,
