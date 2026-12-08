@@ -543,7 +543,9 @@ The technical order-date property name is never rendered in the UI.
 ## Pipeline win scenarios
 
 The mutable current/planning report includes a collapsible `Bu işler kazanılırsa?`
-workspace beneath the stage funnel. It is a presentation-only, page-session scenario;
+workspace immediately after the executive overview and before the monthly operating
+view. The collapsed entry remains visible without navigating to the funnel.
+It is a presentation-only, page-session scenario;
 no HubSpot write, shared scenario storage, automatic save, or change to canonical
 report metrics occurs. Reloading or changing report year clears the draft. Closing
 and reopening the workspace preserves it within that page. Archives omit it, and

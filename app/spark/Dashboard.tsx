@@ -1131,6 +1131,8 @@ export default function Dashboard({
         <InfoNote>Weighted forecast doğrudan HubSpot <code>Projected amount in company currency</code> alanından gelir. Custom <code>status</code> alanı canlı katalogdaki <code>Cancelled</code> internal değerine eşit olan faturalar tüm hesaplardan çıkarılır; boş ve diğer tüm değerler dahil edilir.</InfoNote>
       </section>
 
+      {!isArchive ? <PipelineScenario deals={data.scenarioDeals} year={year} baseline={data.ytdInvoice + data.openOrders} target={data.target} hidden={privacyMode !== "normal"} /> : null}
+
       <section id="months">
         <div className={styles.sectionHead}>
           <div><span>02</span><h2>Aylık operasyon görünümü</h2></div>
@@ -1255,7 +1257,6 @@ export default function Dashboard({
           ) : <div className={styles.empty}>Aktif pipeline stage’i bulunmuyor.</div>}
         </article>
         <InfoNote>Funnel yalnız aktif fırsatları gösterir. Won, Lost ve Open ayrımı stage adından değil HubSpot closed/won alanları ve pipeline metadata’sından yapılır.</InfoNote>
-        {!isArchive ? <PipelineScenario deals={data.scenarioDeals} year={year} baseline={data.ytdInvoice + data.openOrders} target={data.target} hidden={privacyMode !== "normal"} /> : null}
       </section>
 
       <section id="new-business">
