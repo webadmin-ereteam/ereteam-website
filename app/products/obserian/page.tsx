@@ -5,6 +5,7 @@ import Link from "next/link";
 import ComparisonScroller from "@/components/detail/ComparisonScroller";
 import { ExternalLink, Shield, CheckCircle, Lock, TrendingUp, ArrowRight, Server } from "lucide-react";
 import ProductDetailHero from "@/components/detail/ProductDetailHero";
+import BuyerGuide from "@/components/website/BuyerGuide";
 import { createPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = createPageMetadata({
     title: "Obserian – Data Observability, Quality & Governance",
@@ -98,6 +99,8 @@ export default function OberianPage({ locale = "en" }: {
     return localizeTree((<div className="detail-page">
       <ProductDetailHero name="Obserian" logo="/logos/products/obserian.svg" label="Data Observability & Governance Platform" title="Data observability." highlight="Understand your data." description="Obserian continuously monitors data quality, maps lineage end to end and automates governance reporting—so the enterprise stays in control at scale." metrics={metrics} image="/images/editorial/product-obserian-v2.png" imagePosition="object-center" accent="#A88BCC" externalHref="https://obserian.com" primaryCta="Request a demo" locale={locale}/>
 
+      <nav aria-label={locale === "tr" ? "Obserian sayfa bölümleri" : "Obserian page sections"} className="border-b border-brand-dark/15 bg-[#f3f0e8]"><div className="site-container flex flex-wrap gap-x-8 gap-y-4 py-6 text-sm font-semibold text-brand-dark"><a href="#data-observability" className="underline underline-offset-4">{locale === "tr" ? "Veri gözlemlenebilirliği nedir?" : "What is data observability?"}</a><a href="#obserian-capabilities" className="underline underline-offset-4">{locale === "tr" ? "Platform özellikleri" : "Platform capabilities"}</a><a href="#obserian-deployment" className="underline underline-offset-4">{locale === "tr" ? "Kurulum seçenekleri" : "Deployment options"}</a></div></nav>
+
       {/* The Problem */}
       <section className="py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -160,7 +163,7 @@ export default function OberianPage({ locale = "en" }: {
       </section>
 
       {/* Capabilities */}
-      <section className="py-20 bg-white">
+      <section id="obserian-capabilities" className="scroll-mt-28 py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <p className="text-sm font-medium text-[#7454A2] uppercase tracking-widest mb-2">Platform</p>
@@ -207,7 +210,7 @@ export default function OberianPage({ locale = "en" }: {
       </section>
 
       {/* Deployment & Security */}
-      <section className="py-20 bg-white">
+      <section id="obserian-deployment" className="scroll-mt-28 py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <p className="text-sm font-medium text-[#7454A2] uppercase tracking-widest mb-2">Infrastructure</p>
@@ -242,6 +245,8 @@ export default function OberianPage({ locale = "en" }: {
           </div>
         </div>
       </section>
+
+      <BuyerGuide topic="obserian" locale={locale} />
 
       {/* CTA */}
       <section className="relative py-24 overflow-hidden">

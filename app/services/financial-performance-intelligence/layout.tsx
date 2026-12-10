@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import DetailStructuredData from "@/components/website/DetailStructuredData";
 import { createPageMetadata } from "@/lib/seo";
 
-const description = "Transform FP&A, budgeting, forecasting and financial consolidation with Ereteam's IBM Planning Analytics and enterprise performance management expertise.";
+const description = "IBM Planning Analytics and TM1 consulting for enterprise budgeting, rolling forecasts, workforce planning and financial consolidation. Scope your project with Ereteam.";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "IBM Planning Analytics, Budgeting & FP&A Consulting",
+  title: "IBM Planning Analytics & Budget Planning Consulting",
   description,
   path: "/services/financial-performance-intelligence",
   image: "/images/editorial/service-finance-v2.png",

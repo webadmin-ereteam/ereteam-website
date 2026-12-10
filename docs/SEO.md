@@ -168,3 +168,13 @@ RSS article payloads retain `modifiedAt`: an unchanged feed keeps the existing d
 ### Reviewed success-story solution filters
 
 The public EN/TR collection combines industry, technology, search and solution-area filters. `content/website/case-solution-areas.json` holds 33 user-reviewed slug assignments (20 Data / AI, 7 Financial Planning, 6 Marketing Analytics). Commercial Analytics & Market Intelligence belongs to Data / AI; Integrated Commercial Reporting belongs to Financial Planning. New CMS stories are not automatically classified; add a reviewed slug assignment when appropriate.
+
+## Organic-search content and internal links, 10 December 2026
+
+The financial umbrella is titled around IBM Planning Analytics and enterprise budget planning in both languages. Its buyer section explains scope, data readiness, acceptance, cost factors and project duration without making fixed commitments; it links directly to relevant existing guides. Obserian explains observability versus quality and governance, provides evaluation questions and links to its official product source. Both sections use the same paired EN/TR content model and preserve existing URLs.
+
+Article bodies, publication dates, anonymity, metrics and case taxonomies remain intact. `expertise-links.ts` chooses article sidebar links from the actual title subject. Case detail links use the user-reviewed solution-area map rather than inferring finance from a few title words. The case collection's structured ItemList contains the same 33 public cases as its visible list and includes their real detail URLs. No fake ratings, reviewers, FAQ-rich-result promises, new keyword landing pages, paid links or monitoring dashboard are introduced.
+
+Search Console baseline was read on 10 December: 9 September–8 December 2026, Web, corporate URL regex `^https?://(www\.)?ereteam\.com/`, Turkey. Totals displayed: 145 clicks, 1.72K impressions, 8.4% CTR, average position 2.9. The visible branded rows account for those clicks, so the low average position is not proof of ranking for generic budgeting or planning queries. Filters can make chart/table results partial. This baseline predates today's releases; it does not measure their effect.
+
+Both finance language URLs passed Google's live mobile inspection and their indexing requests were confirmed in the priority queue. Avoid repeatedly resubmitting the same URL. Assess later crawl/index state and non-branded topic performance under the same host/country/date filters; do not infer a ranking improvement from deployment or sitemap acceptance alone.

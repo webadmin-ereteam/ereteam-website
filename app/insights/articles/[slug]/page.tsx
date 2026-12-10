@@ -5,7 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import ArticleShareActions from "@/components/insights/ArticleShareActions";
 import JsonLd from "@/components/seo/JsonLd";
 import { absoluteUrl, breadcrumbSchema, createPageMetadata, SITE_URL } from "@/lib/seo";
-import { financeArticle } from "@/lib/website/planning";
+import { articleTopic, articleExpertiseLinks } from "@/lib/website/expertise-links";
 import { getSoroArticle, getArticleByAlias } from "@/lib/soro";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +36,8 @@ export default async function ArticlePage({ params }: PageProps) {
   const article = await getSoroArticle(slug);
   if (!article) { const alias = await getArticleByAlias(slug); if (alias) permanentRedirect(`/insights/articles/${alias.slug}`); notFound(); }
   const path = `/insights/articles/${article.slug}`;
-  const finance = financeArticle(article.title);
+  const topic = articleTopic(article.title);
+  const finance = topic === "finance";
   const tr = article.language === "tr";
 
   return (
@@ -79,12 +80,9 @@ export default async function ArticlePage({ params }: PageProps) {
             <p className="text-xs font-bold uppercase tracking-[.16em] text-[#8A4D25]">Related expertise</p>
             <p className="mt-4 text-sm leading-7 text-text-muted">Explore practical ideas from our work across enterprise data, cloud, AI and performance.</p>
             <div className="mt-6 space-y-5 text-sm leading-7 text-brand-dark">
-              {finance ? <>
-              <Link className="block underline" href="/services/financial-performance-intelligence#ibm-planning-analytics">IBM Planning Analytics &amp; TM1 consulting</Link>
-              <Link className="block underline" href="/services/financial-performance-intelligence#budget-planning">Budget planning and forecasting</Link>
-              <Link className="block underline" href="/insights/guides">Planning Guides</Link>
-              <a className="block underline" href="https://www.ibm.com/products/planning-analytics" target="_blank" rel="noopener noreferrer">IBM Planning Analytics: official product documentation</a>
-              </> : <><Link className="block underline" href="/services/data-cloud-ai">Data, cloud and AI consulting</Link><Link className="block underline" href="/products/obserian">Data quality and governance with Obserian</Link><Link className="block underline" href="/use-cases">Published enterprise implementations</Link></>}
+              {articleExpertiseLinks(topic).map((link) => link.href.startsWith("https:")
+                ? <a key={link.href} className="block underline" href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
+                : <Link key={link.href} className="block underline" href={link.href}>{link.label}</Link>)}
             </div>
             <p className="mt-7 text-xs leading-6 text-text-muted">This article is distributed through an automated publishing feed. Check current product capabilities and availability against the official vendor documentation.</p>
             <Link href="/contact" className="site-button mt-7" data-analytics-event={finance ? "planning_contact_click" : "contact_click"}>Start a conversation</Link>

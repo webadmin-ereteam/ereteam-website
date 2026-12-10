@@ -1,0 +1,246 @@
+{
+  "finance": {
+    "en": {
+      "id": "planning-project-scope",
+      "eyebrow": "Before selecting a planning solution",
+      "title": "Scope your IBM Planning Analytics and budgeting project.",
+      "intro": "A useful evaluation starts with the decisions your finance team needs to make. Bring one planning cycle, representative source data and a clear approval process to the discussion; assess the model against that workflow.",
+      "checks": [
+        {
+          "label": "Define the first planning cycle",
+          "detail": "Choose the entities, departments, currencies and budget versions in scope. Identify who enters assumptions, who approves them and which reports must reconcile."
+        },
+        {
+          "label": "Connect financial and operational drivers",
+          "detail": "Test how price, volume, headcount and exchange-rate assumptions affect revenue, costs and cash flow. Keep the business rules visible rather than copying spreadsheet formulas without review."
+        },
+        {
+          "label": "Agree data and acceptance criteria",
+          "detail": "Identify the source of actuals, account and cost-centre mappings, refresh frequency and access rules. Reconcile a sample period and test a revision with the people who will use the model."
+        }
+      ],
+      "questions": [
+        {
+          "question": "How much does an IBM Planning Analytics implementation cost?",
+          "answer": "Separate software licensing from implementation and ongoing support. User roles, deployment choice, model scope, integrations and data readiness affect the estimate. A scoped proposal is more useful than a fixed price that assumes every organisation has the same needs."
+        },
+        {
+          "question": "How long does a budget planning project take?",
+          "answer": "There is no single duration for every organisation. The number of models and entities, source-data quality, approval workflows and time available for user testing shape the plan. Agree the first usable planning cycle and its acceptance criteria before setting a delivery schedule."
+        },
+        {
+          "question": "What should we bring to a planning discovery meeting?",
+          "answer": "Bring a sample budget workbook, a representative actuals extract, account and cost-centre hierarchies, required management reports and the planning calendar. Use anonymised or sample data for the initial discussion; agree any further data access separately."
+        }
+      ],
+      "links": [
+        {
+          "href": "/insights/guides/moving-from-excel-to-budget-planning",
+          "label": "Moving from Excel to a shared budget model"
+        },
+        {
+          "href": "/insights/guides/rolling-forecast",
+          "label": "Rolling forecast: running the first cycle"
+        },
+        {
+          "href": "/insights/guides/budget-planning-implementation-checklist",
+          "label": "Budget planning implementation checklist"
+        },
+        {
+          "href": "/insights/guides/workforce-budgeting",
+          "label": "Workforce budgeting and headcount planning"
+        }
+      ],
+      "sources": [
+        {
+          "href": "https://www.ibm.com/products/planning-analytics",
+          "label": "IBM Planning Analytics: official product information"
+        },
+        {
+          "href": "https://www.ibm.com/partnerplus/directory/company/9601",
+          "label": "Ereteam in IBM’s partner directory"
+        }
+      ]
+    },
+    "tr": {
+      "id": "planning-project-scope",
+      "eyebrow": "Planlama çözümü seçmeden önce",
+      "title": "IBM Planning Analytics ve bütçe planlama projenizin kapsamını belirleyin.",
+      "intro": "Değerlendirmeye, finans ekibinizin hangi kararları alması gerektiğiyle başlayın. Bir bütçe dönemi, örnek kaynak veriler ve net bir onay süreci üzerinden ilerleyerek modelin gerçek çalışma biçiminize uygunluğunu değerlendirin.",
+      "checks": [
+        {
+          "label": "İlk bütçe döneminin kapsamını netleştirin",
+          "detail": "Hangi şirketlerin, departmanların, para birimlerinin ve bütçe sürümlerinin yer alacağını belirleyin. Varsayımları kimin gireceğini, kimin onaylayacağını ve hangi raporların tutarlı olması gerektiğini tanımlayın."
+        },
+        {
+          "label": "Finansal sonuçları işin değişkenlerine bağlayın",
+          "detail": "Fiyat, satış hacmi, çalışan sayısı ve kur varsayımlarının gelir, gider ve nakit akışına etkisini test edin. Excel formüllerini olduğu gibi taşımak yerine iş kurallarını gözden geçirip anlaşılır hâle getirin."
+        },
+        {
+          "label": "Veri kaynaklarını ve kabul ölçütlerini belirleyin",
+          "detail": "Gerçekleşen verilerin kaynağını, hesap ve masraf merkezi eşleştirmelerini, güncelleme sıklığını ve erişim kurallarını netleştirin. Örnek bir dönemin verilerini karşılaştırarak tutarlılığını doğrulayın; bütçe revizyonunu modeli kullanacak ekiplerle birlikte deneyin."
+        }
+      ],
+      "questions": [
+        {
+          "question": "IBM Planning Analytics projesinin maliyeti nasıl belirlenir?",
+          "answer": "Yazılım lisansı, uygulama hizmeti ve devam eden destek ayrı değerlendirilir. Kullanıcı rolleri, kurulum tercihi, model kapsamı, entegrasyonlar ve verinin hazırlık durumu maliyeti etkiler. Her kuruma aynı fiyatı vermek yerine, ihtiyacınıza göre kapsam ve teklif oluşturulmalıdır."
+        },
+        {
+          "question": "Bütçe planlama projesi ne kadar sürer?",
+          "answer": "Her kurum için geçerli tek bir süre yoktur. Model ve şirket sayısı, kaynak verinin kalitesi, onay akışları ve kullanıcı testlerine ayrılabilecek zaman takvimi belirler. Önce ilk bütçe döneminde kullanılacak kapsam ve kabul ölçütleri üzerinde anlaşmak gerekir."
+        },
+        {
+          "question": "İlk görüşmeye hangi bilgilerle hazırlanmalıyız?",
+          "answer": "Örnek bir bütçe dosyası, gerçekleşen veri örneği, hesap ve masraf merkezi hiyerarşileri, yönetim raporları ve bütçe takvimi yeterli bir başlangıç sağlar. İlk görüşmede örnek veya anonimleştirilmiş veri kullanın; sonraki veri erişim ihtiyaçlarını ayrıca değerlendirin."
+        }
+      ],
+      "links": [
+        {
+          "href": "/insights/guides/moving-from-excel-to-budget-planning",
+          "label": "Excel’den ortak bütçe modeline geçiş"
+        },
+        {
+          "href": "/insights/guides/rolling-forecast",
+          "label": "Rolling forecast: ilk dönemin işleyişi"
+        },
+        {
+          "href": "/insights/guides/budget-planning-implementation-checklist",
+          "label": "Bütçe planlama projesi kontrol listesi"
+        },
+        {
+          "href": "/insights/guides/workforce-budgeting",
+          "label": "Personel bütçesi ve iş gücü planlama"
+        }
+      ],
+      "sources": [
+        {
+          "href": "https://www.ibm.com/products/planning-analytics",
+          "label": "IBM Planning Analytics: resmi ürün bilgileri"
+        },
+        {
+          "href": "https://www.ibm.com/partnerplus/directory/company/9601",
+          "label": "IBM iş ortağı dizininde Ereteam"
+        }
+      ]
+    }
+  },
+  "obserian": {
+    "en": {
+      "id": "data-observability",
+      "eyebrow": "Understand the approach",
+      "title": "What is data observability, and where should you start?",
+      "intro": "Data observability helps teams notice changes in their data, investigate the cause and understand which downstream reports or workflows may be affected. It connects monitoring signals with data-quality checks, known dependencies and ownership so an alert can lead to an investigation.",
+      "checks": [
+        {
+          "label": "Data quality: is the data fit for use?",
+          "detail": "Quality checks test agreed expectations: required fields are populated, keys are unique, values follow the right format and related totals agree. The right rules depend on the business process that uses the data."
+        },
+        {
+          "label": "Observability: what changed and what is affected?",
+          "detail": "Freshness, volume and structure signals help identify unexpected changes. Combine them with validation results and known lineage to investigate whether an issue affects a report, dataset or AI workflow."
+        },
+        {
+          "label": "Governance: who owns the definition and the response?",
+          "detail": "A catalog, business glossary and assigned owners give teams a shared context for resolving an issue. A useful pilot tests the path from a failed check to an accountable owner and a documented follow-up."
+        }
+      ],
+      "questions": [
+        {
+          "question": "How does data observability differ from data-quality testing?",
+          "answer": "A quality test checks a defined expectation. Observability brings those checks together with change signals and dependency context to help a team investigate issues. They work together; monitoring does not replace the business rules needed to decide whether data is correct."
+        },
+        {
+          "question": "What does Obserian bring to a data observability workflow?",
+          "answer": "Obserian brings monitoring, validation, data lineage, incident context and governance into one platform. Evaluate it against a representative data flow and the specific database, BI and deployment requirements of your environment. Use the official product pages to confirm current capabilities and connector scope."
+        },
+        {
+          "question": "How can we evaluate a data observability platform?",
+          "answer": "Choose a report or data flow with a clear owner. Define expected refresh times, quality rules and downstream dependencies. In the evaluation, test a late refresh, a failed validation and an investigation from alert to owner; agree the evidence you need before expanding the scope."
+        },
+        {
+          "question": "Can we assess Obserian for an on-premises environment?",
+          "answer": "Obserian describes on-premises and cloud deployment options. Discuss your target environment, connectivity and access requirements during scoping. Supported connectors and deployment details should be confirmed for your architecture rather than assumed to be identical across environments."
+        }
+      ],
+      "links": [
+        {
+          "href": "/services/data-cloud-ai",
+          "label": "Data engineering and governance consulting"
+        },
+        {
+          "href": "/insights/articles?topic=observability",
+          "label": "Articles on data quality and observability"
+        },
+        {
+          "href": "/contact?product=obserian",
+          "label": "Discuss an Obserian evaluation"
+        }
+      ],
+      "sources": [
+        {
+          "href": "https://www.obserian.com/",
+          "label": "Obserian: official platform, capability and deployment information"
+        }
+      ]
+    },
+    "tr": {
+      "id": "data-observability",
+      "eyebrow": "Yaklaşımı tanıyın",
+      "title": "Veri gözlemlenebilirliği nedir, nereden başlanır?",
+      "intro": "Veri gözlemlenebilirliği, verideki beklenmeyen değişiklikleri fark etmeyi, nedenini araştırmayı ve hangi rapor ya da iş akışlarının etkilenebileceğini anlamayı sağlar. İzleme sinyallerini veri kalitesi kontrolleri, bilinen veri bağımlılıkları ve sorumluluk bilgisiyle bir araya getirerek uyarıların araştırılmasını kolaylaştırır.",
+      "checks": [
+        {
+          "label": "Veri kalitesi: veri, kullanım amacına uygun mu?",
+          "detail": "Kalite kontrolleri belirlenen beklentileri sınar: zorunlu alanlar dolu mu, anahtarlar benzersiz mi, değerler doğru biçimde mi, ilişkili toplamlar tutarlı mı? Hangi kuralların uygulanacağı, veriyi kullanan iş sürecine göre belirlenir."
+        },
+        {
+          "label": "Gözlemlenebilirlik: ne değişti, neresi etkileniyor?",
+          "detail": "Güncellik, veri hacmi ve yapı değişiklikleri beklenmeyen durumları fark etmeye yardımcı olur. Bu sinyaller doğrulama sonuçları ve bilinen veri soy ağacıyla birlikte değerlendirilerek bir raporun, veri kümesinin veya yapay zekâ iş akışının etkilenip etkilenmediği araştırılır."
+        },
+        {
+          "label": "Yönetişim: tanımın ve çözümün sorumlusu kim?",
+          "detail": "Veri kataloğu, iş terimleri sözlüğü ve belirlenmiş sorumlular, ekiplerin aynı bağlam üzerinden çalışmasını sağlar. Bir pilot çalışmada başarısız kontrolden sorumlu kişiye ulaşmaya ve yapılan işlemi kaydetmeye kadar tüm akış denenmelidir."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Veri gözlemlenebilirliği ile veri kalitesi arasındaki fark nedir?",
+          "answer": "Veri kalitesi testi, tanımlanmış bir beklentinin karşılanıp karşılanmadığını kontrol eder. Gözlemlenebilirlik ise bu kontrolleri değişim sinyalleri ve bağımlılık bilgisiyle birleştirerek sorunların araştırılmasına yardımcı olur. Birbirini tamamlarlar; izleme yapmak, verinin doğruluğunu değerlendiren iş kurallarının yerini almaz."
+        },
+        {
+          "question": "Obserian veri gözlemlenebilirliği sürecinde ne sunar?",
+          "answer": "Obserian; izleme, doğrulama, veri soy ağacı, olayların değerlendirilmesi ve veri yönetişimini ortak bir platformda birleştirir. Değerlendirmeyi örnek bir veri akışı üzerinden, kurumunuzun veritabanı, iş zekâsı ve kurulum ihtiyaçlarını dikkate alarak yapın. Güncel özellikleri ve bağlantı kapsamını resmi ürün sayfalarından doğrulayın."
+        },
+        {
+          "question": "Veri gözlemlenebilirliği platformunu nasıl değerlendirmeliyiz?",
+          "answer": "Sorumlusu belli bir rapor veya veri akışı seçin. Beklenen güncelleme zamanlarını, kalite kurallarını ve veriyi kullanan rapor ve sistemlerle bağımlılıkları tanımlayın. Değerlendirmede geciken bir güncellemeyi, başarısız bir doğrulamayı ve uyarıdan sorumluya uzanan inceleme sürecini deneyin; kapsamı büyütmeden önce hangi kanıtları görmek istediğinizi belirleyin."
+        },
+        {
+          "question": "Obserian kurum içi altyapı için değerlendirilebilir mi?",
+          "answer": "Obserian’ın kurum içi ve bulut kurulum seçenekleri bulunur. Hedef ortamı, bağlantı ve erişim gereksinimlerini kapsam görüşmesinde değerlendirin. Desteklenen bağlantılar ve kurulum ayrıntıları her ortamda aynı varsayılmamalı, kurumunuzun mimarisi için ayrıca doğrulanmalıdır."
+        }
+      ],
+      "links": [
+        {
+          "href": "/services/data-cloud-ai",
+          "label": "Veri mühendisliği ve veri yönetişimi danışmanlığı"
+        },
+        {
+          "href": "/insights/articles?topic=observability",
+          "label": "Veri kalitesi ve gözlemlenebilirlik makaleleri"
+        },
+        {
+          "href": "/contact?product=obserian",
+          "label": "Obserian değerlendirmesini görüşün"
+        }
+      ],
+      "sources": [
+        {
+          "href": "https://www.obserian.com/",
+          "label": "Obserian: resmi platform, özellik ve kurulum bilgileri"
+        }
+      ]
+    }
+  }
+}

@@ -7,7 +7,7 @@ import { getClientIp, rateLimit } from "@/lib/rateLimit";
 import { z } from "zod";
 import { englishPath, localeFromPath, localizedPath } from "@/lib/website/locales";
 import { translateText } from "@/lib/website/localize";
-import { planningChatContext, storyChatContext } from "@/lib/website/chat-resources";
+import { observabilityChatContext, planningChatContext, storyChatContext } from "@/lib/website/chat-resources";
 import { articleChatContext } from "@/lib/website/content-search";
 import { getSoroArticles } from "@/lib/soro";
 import { getAllSuccessStories } from "@/lib/sanity/queries";
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
       storyQuestion ? getAllSuccessStories(locale).catch(() => []) : Promise.resolve([]),
       getSoroArticles().catch(() => []),
     ]);
-    const resourceContext = planningChatContext(latestQuestion, currentPage || "/", locale) + storyChatContext(latestQuestion, currentPage || "/", locale, stories) + articleChatContext(articles, latestQuestion, englishPath(currentPage || "/"));
+    const resourceContext = planningChatContext(latestQuestion, currentPage || "/", locale) + observabilityChatContext(latestQuestion, currentPage || "/", locale) + storyChatContext(latestQuestion, currentPage || "/", locale, stories) + articleChatContext(articles, latestQuestion, englishPath(currentPage || "/"));
 
     const historyBudget = Math.min(8_000, Math.max(2_000, 24_000 - systemPrompt.length - pageContext.length - resourceContext.length));
     const mappedMessages = recentMessagesWithinBudget(messages.map((m) => ({

@@ -98,3 +98,9 @@ Both financial planning and Obserian/data observability remain core topics. Prod
 `lib/website/content-search.ts` ranks the full published article archive for each question. The current article takes priority; Turkish topic queries can find original English publications. At most three 900-character excerpts enter the model context. An unavailable archive or missing match must not become a claim that no such article exists. Guides and cases retain their separate bounded retrieval.
 
 The lead form shows a visible failure message and email alternative, preserves entered details for retry and only reports success after the delivery API confirms it. Lead events are consent gated and contain only the public page, language and form name, never contact details or messages. The user approved a one-business-day response statement. Maturytics now requests an assessment through the contact form; it does not claim that clicking starts a free assessment immediately.
+
+## Buyer questions and contextual links
+
+The finance and Obserian detail pages render bilingual decision guidance from `content/website/buyer-guides.json`. The public route retrieves at most 1,600 characters of applicable guidance through `chat-resources.ts`; planning cost/duration questions replace the existing planning resource excerpt, while observability guidance applies to Obserian questions/current pages. Preserve the existing core/context, article and history limits. Do not invent fixed prices, delivery schedules or a human reviewer. The user keeps customer cases anonymous and does not want named experts.
+
+Article sidebar expertise links follow the stated topic (financial planning, observability, master data, maturity, marketing or general data/AI); original Soro article bodies remain untouched. Case detail links follow the reviewed solution-area map, including Integrated Commercial Reporting → Financial Planning and Commercial Analytics & Market Intelligence → Data / AI.

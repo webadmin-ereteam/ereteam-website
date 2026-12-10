@@ -4,6 +4,7 @@ import type { SiteLocale } from "@/lib/website/locales";
 
 import Link from "next/link";
 import FinancePlanningDetails from "@/components/website/FinancePlanningDetails";
+import BuyerGuide from "@/components/website/BuyerGuide";
 import { ArrowRight, TrendingUp, GitBranch, Calendar, Cpu, Users } from "lucide-react";
 import Image from "next/image";
 import ServiceDetailHero from "@/components/detail/ServiceDetailHero";
@@ -130,7 +131,7 @@ export default function FinancialPerformancePage({ locale = "en" }: {
     locale?: SiteLocale;
 } = {}) {
     return localizeTree((<div className="detail-page">
-      <ServiceDetailHero title="IBM Planning Analytics & Financial Planning" tagline="From spreadsheet chaos to a single version of financial truth." description="Transform finance with integrated FP&A, driver-based budgeting, consolidation and regulatory reporting. We help CFOs move from reactive reporting to proactive decision support." bullets={[
+      <ServiceDetailHero title="IBM Planning Analytics & Budget Planning" tagline="From spreadsheet chaos to a single version of financial truth." description="IBM Planning Analytics and TM1 consulting for enterprise budgeting, rolling forecasts, workforce planning and financial consolidation. Define the model, data and delivery scope with Ereteam." bullets={[
             "Driver-based planning in real time",
             "Multi-entity financial consolidation",
             "Scenario modelling for leadership",
@@ -180,6 +181,8 @@ export default function FinancialPerformancePage({ locale = "en" }: {
       <ServiceAreasEditorial areas={serviceAreas} eyebrow="Finance capabilities" title="Planning, reporting and performance in one connected model." description="We connect strategic targets with operational drivers so finance teams can plan continuously and explain every decision." accent="#D69A6E" locale={locale}/>
 
       <FinancePlanningDetails locale={locale} />
+
+      <BuyerGuide topic="finance" locale={locale} />
 
       <DeliveryEditorial steps={processSteps} description="A structured engagement that covers every phase from scoping to go-live." accent="#D69A6E" locale={locale}/>
 
