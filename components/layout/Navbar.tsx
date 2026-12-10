@@ -57,7 +57,7 @@ const groups: readonly NavGroup[] = [
         href: "/insights",
         items: [
             { label: "Articles", href: "/insights/articles" },
-            { label: "Planning guides", href: "/insights/guides" },
+            { label: "Planning Guides", href: "/insights/guides" },
             { label: "Success Stories", href: "/use-cases" },
             { label: "Ereteam on LinkedIn", href: "/social-media" },
         ],

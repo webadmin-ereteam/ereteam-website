@@ -10,7 +10,7 @@ const columns = [
     { title: "Expertise", links: [["Data, Cloud & AI", "/services/data-cloud-ai"], ["Financial Performance", "/services/financial-performance-intelligence"], ["Marketing Intelligence", "/services/marketing-intelligence"]] },
     { title: "Products", links: [["Obserian", "/products/obserian"], ["Pharmeta", "/products/pharmeta"], ["Maturytics", "/products/maturytics"]] },
     { title: "Company", links: [["About", "/about/company"], ["Partners", "/partners"], ["Careers", "/about/careers"], ["Contact", "/contact"]] },
-    { title: "Discover", links: [["Articles", "/insights/articles"], ["Planning guides", "/insights/guides"], ["Success Stories", "/use-cases"], ["Ereteam on LinkedIn", "/social-media"], ["Privacy", "/privacy-policy"]] },
+    { title: "Discover", links: [["Articles", "/insights/articles"], ["Planning Guides", "/insights/guides"], ["Success Stories", "/use-cases"], ["Ereteam on LinkedIn", "/social-media"], ["Privacy", "/privacy-policy"]] },
 ] as const;
 export default function Footer() {
     const pathname = usePathname();
