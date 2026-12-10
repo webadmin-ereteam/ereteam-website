@@ -71,23 +71,11 @@ RSS image caption. Article OG metadata uses type `article`.
 
 ## Editorial brief for future Soro work
 
-Before a new article, define its market/language, buyer question, parent service,
-existing competing article and first-party source. Soro remains English by the user's explicit choice. Maintain Turkish planning guides separately; do not
-change the automatic publishing language to Turkish. Update an
-existing guide if the question is already answered; do not create a new page for
-each keyword variant. Include a relevant contextual service link, a published
-case where it supports the point, and current official product sources. Keep
-budget, rolling forecasts and scenarios distinct. Never claim an expert reviewed
-an automated article unless that review actually happened. The website discloses
-its automated article feed. On 10 December 2026, Brand Voice & Tone was updated with concrete editorial
-and linking rules. The user explicitly chose to keep Soro in English, with
-Turkish guides maintained separately on the website. Brand Voice & Tone
-(1,813 characters) and Business Type (1,674 characters) were saved with English
-publishing instructions and only then-live English finance/use-case/article
-URLs; unpublished Turkish URLs were removed. The scheduled 17 December
-"IBM TM1 vs Anaplan" repeat was removed; published source articles were retained.
-Existing scheduled topics are not claimed to have been regenerated. Any Turkish
-feed articles are supported with language-aware metadata and service context.
+Before a new article, define its language, buyer question, parent service or product, existing competing articles/guides and first-party sources. IBM Planning Analytics/TM1 and Obserian/data observability are equally important editorial priorities. Keep the cloud, data engineering, AI, Pharmeta and Maturytics themes relevant to enterprise buyers as well. Do not narrow the calendar to financial planning alone.
+
+Soro remains English by the user’s explicit choice. The corporate site and six authored planning guides have matching English and Turkish versions; Soro blog bodies remain in their original English. Check existing articles AND guides before creating a new topic. Update an existing guide when the question is already covered; avoid near-duplicate keyword variants. Link planning content to the finance umbrella or English guide collection, and Obserian/data-observability content to `/products/obserian`. Use verified published URLs, relevant implementation evidence and current official product sources. Do not invent customers, metrics, prices, features, expert review, certifications, security assurances, compliance commitments or guaranteed outcomes.
+
+On 10 December 2026, Business Type (1,805 characters) and Brand Voice & Tone (1,842 characters) were saved and verified after reloading Soro Brand DNA. Both explicitly retain Obserian/data observability alongside Planning Analytics. Content Language was verified as English and the existing Obserian theme was retained. Updating Brand DNA does not establish that already-scheduled article briefs were regenerated.
 
 ## Legacy URL mapping
 
@@ -156,3 +144,8 @@ The Discover / Keşfet menu links to articles, planning guides, success stories 
 All 34 Sanity success-story records (33 public; the existing Government exclusion is unchanged) were compared with their English sources and their Turkish titles, summaries and outcomes reviewed. Preserve published figures, technologies, IDs and stable shared slugs. The integrated budget planning case stays public in both languages; only its direct link from the finance service navigation was removed. The older duplicate Turkish summaries resolve to the existing bilingual case pages and do not appear separately in the sitemap.
 
 General Turkish copy was reviewed across corporate pages, service examples, products, contact, careers, partner areas and navigation. Sanity partner translations were updated as well, since stored TR fields take precedence over the bundled dictionary. `scripts/update-success-story-translations.ts` applies these reviewed case/partner translations with revision guards, a required local backup, shared/English-field verification and a dry-run default. It is an explicit editorial migration, not a background process that overwrites future CMS edits.
+
+
+## Language control and mobile release checks
+
+ENG is on the left and TR on the right in every language control. `/` is the English entry point; visiting a valid `/tr` URL preserves the explicit Turkish selection. Product comparison regions keep a readable minimum column width and scroll horizontally on small screens, with a localized swipe hint and keyboard focus. Product hero titles use a smaller mobile minimum and safe wrapping so long Turkish words are not clipped.

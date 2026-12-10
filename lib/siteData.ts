@@ -103,7 +103,8 @@ export const products = [
     href: "/products/obserian",
     externalHref: "https://obserian.com",
     description:
-      "AI-powered data quality and governance platform that automates validation rules, tracks data lineage end-to-end, and provides governance reporting — all at enterprise scale. Deployed across financial services, pharma, and telecom organizations worldwide.",
+      "AI-powered data observability, quality and governance platform that automates validation rules, tracks data lineage end-to-end, and provides governance reporting — all at enterprise scale. Deployed across financial services, pharma, and telecom organizations worldwide.",
+    tr: { tagline: "Veri Gözlemlenebilirliği, Kalitesi ve Yönetişimi", description: "Obserian, yapay zekâ destekli veri gözlemlenebilirliği, veri kalitesi ve yönetişim platformudur. Otomatik doğrulama kuralları, veri soy ağacı takibi ve yönetişim raporlaması sunar. Finans, ilaç ve telekom sektörlerinde kullanılır." },
     capabilities: [
       "Automated data quality validation",
       "End-to-end data lineage tracking",
@@ -120,6 +121,7 @@ export const products = [
     externalHref: "https://pharmeta.io",
     description:
       "AI-powered SKU and product data management platform. Pharmeta solves distributor data chaos — automatically matching, cleaning, and reviewing product records across markets so your team works from a single golden record.",
+    tr: { tagline: "Yapay Zekâ Destekli Veri Platformu", description: "Pharmeta, farklı distribütörlerden gelen ürün ve müşteri verilerini yapay zekâyla eşleştirir, temizler ve standartlaştırır. Onaylanan ortak ana kayıtlar üzerinden farklı pazarların ve ekiplerin aynı verilerle çalışmasını sağlar." },
     capabilities: [
       "AI-powered SKU matching & harmonization",
       "Golden record creation & approval",
@@ -136,6 +138,7 @@ export const products = [
     externalHref: "https://maturytics.com",
     description:
       "Assess your organization's data and analytics maturity across 5 dimensions. Provides a structured assessment framework, generates actionable improvement roadmaps, and tracks progress over time — helping data leaders make the case for investment and prioritize initiatives.",
+    tr: { tagline: "Veri ve Analitik Olgunluk Değerlendirmesi", description: "Maturytics, kurumun veri ve analitik olgunluğunu beş boyutta değerlendirir. Gelişim alanlarını ve öncelikli adımları içeren bir yol haritası oluşturur; zaman içindeki ilerlemeyi izlemeye yardımcı olur." },
     capabilities: [
       "5-dimension maturity framework",
       "Industry-calibrated maturity scoring",

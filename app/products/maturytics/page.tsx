@@ -2,6 +2,7 @@ import { localizeTree } from "@/lib/website/localize";
 import type { SiteLocale } from "@/lib/website/locales";
 import { Metadata } from "next";
 import Link from "next/link";
+import ComparisonScroller from "@/components/detail/ComparisonScroller";
 import { ExternalLink, Globe, Target, BarChart2, Map, TrendingUp, ArrowRight } from "lucide-react";
 import ProductDetailHero from "@/components/detail/ProductDetailHero";
 import { createPageMetadata } from "@/lib/seo";
@@ -216,7 +217,7 @@ export default function MaturyticsPage({ locale = "en" }: {
             <h2 className="text-3xl font-extrabold text-brand-dark mb-2">Faster Than Consulting. More Rigorous Than Internal Reviews.</h2>
             <p className="text-text-muted">See how Maturytics compares</p>
           </div>
-          <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs">
+          <ComparisonScroller locale={locale}>
             <div className="grid grid-cols-4 text-xs font-bold uppercase tracking-wider">
               <div className="p-4 bg-gray-50 border-b border-gray-200"></div>
               <div className="p-4 bg-gray-50 border-b border-gray-200 text-center text-blue-500">Internal Review</div>
@@ -229,7 +230,7 @@ export default function MaturyticsPage({ locale = "en" }: {
                 <div className="p-4 text-center text-text-muted border-b border-gray-100">{row.consulting}</div>
                 <div className="p-4 text-center font-semibold text-[#F15A29] bg-[#F15A29]/5 border-b border-[#F15A29]/10">{row.maturytics}</div>
               </div>))}
-          </div>
+          </ComparisonScroller>
         </div>
       </section>
 

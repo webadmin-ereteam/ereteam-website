@@ -2,6 +2,7 @@ import { localizeTree } from "@/lib/website/localize";
 import type { SiteLocale } from "@/lib/website/locales";
 import { Metadata } from "next";
 import Link from "next/link";
+import ComparisonScroller from "@/components/detail/ComparisonScroller";
 import { ExternalLink, Database, CheckCircle, Globe, Shield, Zap, ArrowRight } from "lucide-react";
 import ProductDetailHero from "@/components/detail/ProductDetailHero";
 import { createPageMetadata } from "@/lib/seo";
@@ -172,7 +173,7 @@ export default function PharmPage({ locale = "en" }: {
             <h2 className="text-3xl font-extrabold text-brand-dark mb-2">Not Another MDM Tool</h2>
             <p className="text-text-muted">See how Pharmeta compares</p>
           </div>
-          <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs">
+          <ComparisonScroller locale={locale}>
             <div className="grid grid-cols-4 text-xs font-bold uppercase tracking-wider">
               <div className="p-4 bg-gray-50 border-b border-gray-200"></div>
               <div className="p-4 bg-gray-50 border-b border-gray-200 text-center text-blue-500">Manual / Excel</div>
@@ -185,7 +186,7 @@ export default function PharmPage({ locale = "en" }: {
                 <div className="p-4 text-center text-text-muted border-b border-gray-100">{row.mdm}</div>
                 <div className="p-4 text-center font-semibold text-[#8B6FD4] bg-[#8B6FD4]/5 border-b border-[#8B6FD4]/10">{row.pharmeta}</div>
               </div>))}
-          </div>
+          </ComparisonScroller>
         </div>
       </section>
 

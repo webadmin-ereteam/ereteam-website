@@ -2,6 +2,7 @@ import { localizeTree } from "@/lib/website/localize";
 import type { SiteLocale } from "@/lib/website/locales";
 import { Metadata } from "next";
 import Link from "next/link";
+import ComparisonScroller from "@/components/detail/ComparisonScroller";
 import { ExternalLink, Shield, CheckCircle, Lock, TrendingUp, ArrowRight, Server } from "lucide-react";
 import ProductDetailHero from "@/components/detail/ProductDetailHero";
 import { createPageMetadata } from "@/lib/seo";
@@ -188,7 +189,7 @@ export default function OberianPage({ locale = "en" }: {
             <h2 className="text-3xl font-extrabold text-brand-dark mb-2">Not Another Data Catalog</h2>
             <p className="text-text-muted">See how Obserian compares to the alternatives</p>
           </div>
-          <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs">
+          <ComparisonScroller locale={locale}>
             <div className="grid grid-cols-4 text-xs font-bold uppercase tracking-wider">
               <div className="p-4 bg-gray-50 border-b border-gray-200"></div>
               <div className="p-4 bg-gray-50 border-b border-gray-200 text-center text-blue-500">Manual Processes</div>
@@ -201,7 +202,7 @@ export default function OberianPage({ locale = "en" }: {
                 <div className="p-4 text-center text-text-muted border-b border-gray-100">{row.legacy}</div>
                 <div className="p-4 text-center font-semibold text-[#7454A2] bg-[#7454A2]/5 border-b border-[#7454A2]/10">{row.obserian}</div>
               </div>))}
-          </div>
+          </ComparisonScroller>
         </div>
       </section>
 

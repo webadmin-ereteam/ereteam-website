@@ -72,7 +72,7 @@ commit status to succeed and repeat the POST against
 ## Planning pages and article freshness
 
 The public context lists the English corporate pages, `/tr`, the combined Turkish financial performance page and bilingual planning guides. Prefer these exact local pages for Turkish budgeting and
-IBM Planning Analytics questions. Context key is `chat-context-v10`. Keep the
+IBM Planning Analytics questions. Context key is `chat-context-v11`. Keep the
 existing four-article and prompt-size limits. Soro reads bypass upstream cached
 feeds and preserve old posts in the independent public `WebsiteArticle` archive;
 see `docs/SEO.md`. Do not imply automated feed content received expert review.
@@ -89,3 +89,6 @@ The public chat interface, starter questions and welcome message follow the sele
 The context accepts the current corporate locale and reads reviewed Sanity case titles/results in that language. It includes links to all public cases and all six matching guides. `/api/chat` adds a bounded excerpt from a relevant published guide or finance FAQ and, for case/project questions, the relevant case summary and outcome. Turkish answers use the reviewed sector terminology and exact local URLs. Budget planning and IBM Planning Analytics remain within Financial Performance; the integrated budget case is a success story, not a separate service.
 
 This is source/context maintenance, not fine-tuning. Sanity-backed context has a 60-second revalidation interval and shares the existing authenticated `/api/revalidate` hook. Future Sanity publications are read on cache refresh; authored guides and bundled copy update with the Git-triggered production release. Do not run the reviewed-copy migration automatically over later editorial changes. Keep the four-post/article limits and 8,000-character maximum history; the route lowers the history allowance when retrieved context grows. Verify actual provider calls in both languages after changes.
+
+
+Both financial planning and Obserian/data observability remain core topics. Product descriptions have reviewed Turkish equivalents in `lib/siteData.ts`; use them directly instead of translating English product copy during generation. Describe supported functions without promising guaranteed data integrity, accuracy, completeness or uninterrupted operation. The chat lead form uses native email validation and the correct mobile keyboard; only a confirmed delivery can produce a success acknowledgement. Basic bold markers in model responses are rendered as text emphasis rather than exposed as literal asterisks.

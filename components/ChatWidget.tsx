@@ -35,7 +35,7 @@ function MessageText({ content }: { content: string }) {
             </a>
           );
         }
-        return <span key={i}>{part}</span>;
+        return <span key={i}>{part.split(/(\*\*[^*]+\*\*)/g).map((text, index) => text.startsWith("**") && text.endsWith("**") ? <strong key={index}>{text.slice(2, -2)}</strong> : text)}</span>;
       })}
     </>
   );
@@ -208,13 +208,20 @@ export default function ChatWidget() {
               {/* Lead form */}
               <AnimatePresence>
                 {showLead && (
-                  <motion.div
+                  <motion.form
+                    onSubmit={(event) => { event.preventDefault(); void submitLead(); }}
                     initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
                     className="space-y-3 border-y border-[#071A2A]/12 bg-white/60 px-1 py-4">
                     <div className="text-[13px] font-semibold text-[#071A2A]">Leave your details</div>
                     <div className="text-[11px] text-[#65727b]">Our team will reach out within 1 business day.</div>
                     {(["name", "email", "company"] as const).map((field) => (
                       <input key={field}
+                        name={field}
+                        type={field === "email" ? "email" : "text"}
+                        autoComplete={field === "company" ? "organization" : field}
+                        required={field !== "company"}
+                        maxLength={field === "name" ? 120 : field === "email" ? 254 : 160}
+                        aria-label={field === "name" ? "Your name *" : field === "email" ? "Work email *" : "Company (optional)"}
                         value={leadForm[field]}
                         onChange={(e) => setLeadForm((p) => ({ ...p, [field]: e.target.value }))}
                         placeholder={field === "name" ? "Your name *" : field === "email" ? "Work email *" : "Company (optional)"}
@@ -223,6 +230,8 @@ export default function ChatWidget() {
                       />
                     ))}
                     <textarea
+                      aria-label="Your message (optional)"
+                      maxLength={4_000}
                       value={leadForm.message}
                       onChange={(e) => setLeadForm((p) => ({ ...p, message: e.target.value }))}
                       placeholder="Your message (optional)"
@@ -231,16 +240,16 @@ export default function ChatWidget() {
                       style={{ fontSize: 16 }}
                     />
                     <div className="flex gap-2">
-                      <button onClick={() => setShowLead(false)}
+                      <button type="button" onClick={() => setShowLead(false)}
                         className="flex-1 border border-[#071A2A]/18 py-2 text-[12px] text-[#65727b] transition-colors hover:border-[#071A2A] hover:text-[#071A2A]">
                         Cancel
                       </button>
-                      <button onClick={submitLead} disabled={!leadForm.name || !leadForm.email || leadLoading}
+                      <button type="submit" disabled={!leadForm.name || !leadForm.email || leadLoading}
                         className="flex-1 bg-[#B96F38] py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#071A2A] disabled:opacity-40">
                         {leadLoading ? "Sending..." : "Send →"}
                       </button>
                     </div>
-                  </motion.div>
+                  </motion.form>
                 )}
               </AnimatePresence>
 
@@ -251,12 +260,13 @@ export default function ChatWidget() {
             <div className="flex-shrink-0 border-t border-[#071A2A]/12 bg-[#FBFAF7] p-3">
               <div className="flex items-center gap-2 border border-[#071A2A]/18 bg-white px-3 py-2 focus-within:border-[#071A2A]/50">
                 <input ref={inputRef} value={input}
+                  aria-label="Type your question..."
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
                   placeholder="Type your question..."
                   className="flex-1 bg-transparent text-[13px] text-[#071A2A] outline-hidden placeholder:text-[#7f8a91]"
                   style={{ fontSize: 16 }} />
-                <button onClick={() => handleSend()} disabled={!input.trim() || loading}
+                <button aria-label="Send Message" onClick={() => handleSend()} disabled={!input.trim() || loading}
                   className="flex h-8 w-8 flex-shrink-0 items-center justify-center bg-[#071A2A] transition-opacity hover:opacity-80 disabled:opacity-25">
                   <Send size={13} color="white" />
                 </button>

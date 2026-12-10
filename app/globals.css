@@ -181,6 +181,10 @@ body:has(.site-header) main a[class*="bg-gradient-to-r"] {
 
 /* Detail pages: more visual, less template-like. */
 .detail-page { background: var(--paper-light); }
+.detail-hero--product .site-page-title {
+  font-size: clamp(2.5rem, 5vw, 5.75rem);
+  overflow-wrap: anywhere;
+}
 .detail-page .detail-eyebrow {
   font-size: .68rem;
   font-weight: 750;

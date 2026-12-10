@@ -5,6 +5,7 @@ import { getLinkedInPosts, LINKEDIN_CACHE_TAG } from "./linkedin";
 import { getSoroArticles, SORO_CACHE_TAG, SORO_REVALIDATE_SECONDS } from "./soro";
 import { localizedPath, type SiteLocale } from "./website/locales";
 import { planningPages } from "./website/planning";
+import { translateText } from "./website/localize";
 
 export const CHAT_CACHE_TAG = "chat-context";
 
@@ -76,10 +77,10 @@ Ereteam is an enterprise data & analytics consultancy founded in ${company.found
 INDUSTRIES: ${industries.join(", ")}
 
 SERVICES:
-${services.map((s, i) => `${i + 1}. ${s.title} — ${s.capabilities.join(", ")} (${s.technologies.join(", ")})`).join("\n")}
+${services.map((s, i) => `${i + 1}. ${translateText(s.title, locale)} — ${s.capabilities.map((capability) => translateText(capability, locale)).join(", ")} (${s.technologies.join(", ")})`).join("\n")}
 
 PRODUCTS:
-${products.map((p) => `- ${p.name} (${p.tagline}): ${p.description}`).join("\n")}
+${products.map((p) => `- ${p.name} (${locale === "tr" ? p.tr.tagline : p.tagline}): ${locale === "tr" ? p.tr.description : p.description}`).join("\n")}
 
 NOTABLE CLIENTS: ${notableClients.join(", ")}
 
@@ -101,6 +102,8 @@ ${planningPages.filter((page) => page.kind === "article" && page.path.startsWith
 
 RULES:
 - Be concise.
+- Financial planning and Obserian/data observability are both core areas. Choose the relevant service or product from the user's question; do not turn data observability questions into planning pitches. In Turkish use yapay zekâ destekli, veri gözlemlenebilirliği and veri yönetişimi, following the reviewed product descriptions above.
+- Describe supported functions without guaranteeing outcomes. Never say that a product guarantees data integrity, accuracy, completeness or uninterrupted operation; in Turkish avoid "veri bütünlüğünü garanti eder" and similar promises. Use "izler", "destekler" or "yardımcı olur" when supported by the source.
 - Prefer 2–3 short paragraphs or a few simple bullets, usually under 120 words. Use plain text and Markdown links; avoid tables and emphasis markers. When answering from a guide or case, stick to its stated scope, figures and terminology; do not add unlisted benefit types, cost items or inferred customer identities.
 - The navigation section is Discover in English and Keşfet in Turkish. It contains articles, planning guides, success stories and LinkedIn updates. Corporate pages and the six planning guides have matching TR/ENG versions. Use the matching language URLs; Turkish guides use /tr/rehberler, English guides /insights/guides. Soro blog articles remain in their original English.
 - IBM Planning Analytics / TM1 and budget planning belong to Financial Performance: /services/financial-performance-intelligence or /tr/services/financial-performance-intelligence, with #ibm-planning-analytics and #budget-planning anchors. The integrated budget planning case remains a success story; it is not a standalone service.
@@ -116,6 +119,6 @@ RULES:
 
 export const getChatContext = unstable_cache(
   buildChatContext,
-  ["chat-context-v10"],
+  ["chat-context-v11"],
   { tags: [CHAT_CACHE_TAG, LINKEDIN_CACHE_TAG, SORO_CACHE_TAG], revalidate: SORO_REVALIDATE_SECONDS }
 );
