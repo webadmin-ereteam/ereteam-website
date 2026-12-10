@@ -12,7 +12,7 @@ export default function ArticleShareActions({
 }) {
   const [copied, setCopied] = useState(false);
   const buttonClass =
-    "inline-flex min-h-11 items-center gap-2 border border-[#071A2A]/20 bg-white px-4 text-xs font-bold uppercase tracking-[.08em] text-brand-dark transition-colors hover:border-[#B96F38] hover:text-[#B96F38]";
+    "inline-flex min-h-11 items-center gap-2 border border-[#071A2A]/20 bg-white px-4 text-xs font-bold uppercase tracking-[.08em] text-brand-dark transition-colors hover:border-[#B96F38] hover:text-[#8A4D25]";
 
   const shareData = () => {
     const url = new URL(window.location.pathname, window.location.origin);
@@ -35,7 +35,7 @@ export default function ArticleShareActions({
   return (
     <aside className="my-10 border-y border-[#071A2A]/15 py-5" aria-label="Share this article">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs font-bold uppercase tracking-[.16em] text-[#B96F38]">Share this article</p>
+        <p className="text-xs font-bold uppercase tracking-[.16em] text-[#8A4D25]">Share this article</p>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"

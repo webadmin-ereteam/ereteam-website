@@ -17,13 +17,13 @@ const products = [
     {
         logo: "/logos/products/obserian.svg",
         name: "Obserian",
-        tagline: "Enterprise Data Governance",
+        tagline: "Data Observability & Governance",
         href: "/products/obserian",
         externalHref: "https://obserian.com",
         image: "/images/editorial/product-obserian-v2.png",
         accent: "#a88bcc",
         statement: "Make enterprise data trustworthy before it becomes a risk.",
-        description: "Obserian continuously validates data quality, maps lineage and creates an auditable governance layer across complex enterprise environments.",
+        description: "Obserian brings data observability to enterprise environments through continuous quality validation, lineage tracking and governance reporting.",
         capabilities: ["Automated validation", "End-to-end lineage", "Audit-ready governance"],
     },
     {

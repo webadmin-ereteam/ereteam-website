@@ -48,6 +48,7 @@ export default async function ArticlePage({ params }: PageProps) {
         description: article.excerpt,
         image: article.image,
         datePublished: article.publishedAt,
+        dateModified: article.modifiedAt || article.publishedAt,
         inLanguage: tr ? "tr-TR" : "en-US",
         author: { "@type": "Organization", name: article.author || "Ereteam", url: SITE_URL },
         publisher: { "@id": `${SITE_URL}/#organization` },
@@ -75,18 +76,18 @@ export default async function ArticlePage({ params }: PageProps) {
             <ArticleShareActions title={article.title} shareVersion={article.shareVersion} />
           </article>
           <aside className="border-t border-[#071A2A]/15 pt-6 lg:border-l lg:border-t-0 lg:pl-8" aria-label="Article information">
-            <p className="text-xs font-bold uppercase tracking-[.16em] text-[#B96F38]">Related expertise</p>
+            <p className="text-xs font-bold uppercase tracking-[.16em] text-[#8A4D25]">Related expertise</p>
             <p className="mt-4 text-sm leading-7 text-text-muted">Explore practical ideas from our work across enterprise data, cloud, AI and performance.</p>
             <div className="mt-6 space-y-5 text-sm leading-7 text-brand-dark">
               {finance ? <>
               <Link className="block underline" href="/services/financial-performance-intelligence#ibm-planning-analytics">IBM Planning Analytics &amp; TM1 consulting</Link>
               <Link className="block underline" href="/services/financial-performance-intelligence#budget-planning">Budget planning and forecasting</Link>
-              <Link className="block underline" href="/insights/guides">Planning guides</Link>
+              <Link className="block underline" href="/insights/guides">Planning Guides</Link>
               <a className="block underline" href="https://www.ibm.com/products/planning-analytics" target="_blank" rel="noopener noreferrer">IBM Planning Analytics: official product documentation</a>
               </> : <><Link className="block underline" href="/services/data-cloud-ai">Data, cloud and AI consulting</Link><Link className="block underline" href="/products/obserian">Data quality and governance with Obserian</Link><Link className="block underline" href="/use-cases">Published enterprise implementations</Link></>}
             </div>
             <p className="mt-7 text-xs leading-6 text-text-muted">This article is distributed through an automated publishing feed. Check current product capabilities and availability against the official vendor documentation.</p>
-            <Link href="/contact" className="site-button mt-7" data-analytics-event="planning_contact_click">Start a conversation</Link>
+            <Link href="/contact" className="site-button mt-7" data-analytics-event={finance ? "planning_contact_click" : "contact_click"}>Start a conversation</Link>
           </aside>
         </div>
       </section>

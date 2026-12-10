@@ -33,6 +33,13 @@ async function main() {
     ["/insights/articles/ibm-planning-analytics-versus-anaplan-compared", "/insights/articles/ibm-planning-analytics-vs-anaplan-compared"],
   ];
   for (const [from, to] of redirects) { const res = await fetch(base + from, { redirect: "manual" }); assert.ok([301, 308].includes(res.status), `${from}: permanent redirect`); assert.ok(res.headers.get("location")?.endsWith(to), `${from}: target`); }
+  const detailPaths = ["/services/data-cloud-ai", "/services/financial-performance-intelligence", "/services/marketing-intelligence", "/products/obserian", "/products/pharmeta", "/products/maturytics"];
+  for (const path of detailPaths) for (const prefix of ["", "/tr"]) {
+    const html = await (await fetch(base + prefix + path)).text();
+    assert.ok(html.includes(`"@type":"${path.startsWith("/products") ? "SoftwareApplication" : "Service"}"`), `${prefix}${path}: detail schema`);
+    assert.ok(html.includes('"@type":"BreadcrumbList"'), `${prefix}${path}: breadcrumb schema`);
+    if (prefix && path.startsWith("/products")) assert.match(html, /property="og:image" content="[^"]*product-/, `${prefix}${path}: product sharing image`);
+  }
   const feed = await new Parser().parseString(await (await fetch(base + "/insights/feed.xml")).text());
   const sitemap = await (await fetch(base + "/sitemap.xml")).text();
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
@@ -42,6 +49,6 @@ async function main() {
   assert.ok(!urls.some((url) => url.includes("/tr/basari-hikayeleri/")), "Old duplicate summaries are not separately indexed");
   assert.ok(feed.items.length >= 94); assert.ok(feed.items.every((item) => item.link?.startsWith("https://www.ereteam.com/insights/articles/")));
   assert.equal(new Set(feed.items.map((item) => item.link)).size, feed.items.length);
-  console.log(JSON.stringify({ checks: checks.length + redirects.length + 7, sitemapUrls: urls.length, canonicalFeedArticles: feed.items.length, latest: feed.items[0]?.title }));
+  console.log(JSON.stringify({ checks: checks.length + redirects.length + 19, sitemapUrls: urls.length, canonicalFeedArticles: feed.items.length, latest: feed.items[0]?.title }));
 }
 main().catch((error) => { console.error(error.message); process.exitCode = 1; });

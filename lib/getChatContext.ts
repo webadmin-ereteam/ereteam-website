@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { company, contact, industries, notableClients, services, products, pages } from "./siteData";
 import { getAllSuccessStories, getAllActiveJobPostings, getAllPartners, getPartnersBoard } from "./sanity/queries";
 import { getLinkedInPosts, LINKEDIN_CACHE_TAG } from "./linkedin";
-import { getSoroArticles, SORO_CACHE_TAG, SORO_REVALIDATE_SECONDS } from "./soro";
+import { SORO_CACHE_TAG, SORO_REVALIDATE_SECONDS } from "./soro";
 import { localizedPath, type SiteLocale } from "./website/locales";
 import { planningPages } from "./website/planning";
 import { translateText } from "./website/localize";
@@ -11,13 +11,12 @@ export const CHAT_CACHE_TAG = "chat-context";
 
 export async function buildChatContext(locale: SiteLocale = "en"): Promise<string> {
   // Fetch Sanity data in parallel
-  const [stories, jobs, partners, partnersBoard, linkedInPosts, articles] = await Promise.all([
+  const [stories, jobs, partners, partnersBoard, linkedInPosts] = await Promise.all([
     getAllSuccessStories(locale).catch(() => []),
     getAllActiveJobPostings().catch(() => []),
     getAllPartners().catch(() => []),
     getPartnersBoard().catch(() => []),
     getLinkedInPosts().catch(() => []),
-    getSoroArticles().catch(() => []),
   ]);
 
   const successStoriesSection = stories.length > 0
@@ -55,18 +54,6 @@ export async function buildChatContext(locale: SiteLocale = "en"): Promise<strin
         .join("\n")}`
     : "";
 
-  const articlesSection = articles.length > 0
-    ? `\nPUBLISHED ERETEAM ARTICLES (use these as authoritative Ereteam sources and link to the matching article):\n${articles
-        .slice(0, 4)
-        .map((article) => {
-          const content = article.plainContent.length > 1_200
-            ? `${article.plainContent.slice(0, 1_200).trim()}…`
-            : article.plainContent;
-          return `- ${article.title}: ${content} [Read article](/insights/articles/${article.slug})`;
-        })
-        .join("\n")}`
-    : "";
-
   return `You are Ereteam's website assistant. Answer questions about Ereteam professionally and concisely. Always respond in the same language the user writes in — Turkish or English.
 
 ABOUT ERETEAM:
@@ -92,7 +79,6 @@ ${jobsSection}
 ${partnersSection}
 ${partnersBoardSection}
 ${linkedInSection}
-${articlesSection}
 
 SITE PAGES (always link to relevant pages using markdown format [Page Name](url)):
 ${pages.map((p) => `- ${p.label}: ${localizedPath(p.path, locale)}`).join("\n")}
@@ -119,6 +105,6 @@ RULES:
 
 export const getChatContext = unstable_cache(
   buildChatContext,
-  ["chat-context-v11"],
+  ["chat-context-v12"],
   { tags: [CHAT_CACHE_TAG, LINKEDIN_CACHE_TAG, SORO_CACHE_TAG], revalidate: SORO_REVALIDATE_SECONDS }
 );

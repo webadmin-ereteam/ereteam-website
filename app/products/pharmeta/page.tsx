@@ -8,7 +8,7 @@ import ProductDetailHero from "@/components/detail/ProductDetailHero";
 import { createPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = createPageMetadata({
     title: "Pharmeta – AI-Powered Product Data Platform",
-    description: "Pharmeta is the secure AI-powered data platform that enables organizations to clean and manage product and customer data — turning distributor chaos into clean, standardized golden records.",
+    description: "Pharmeta is the AI-powered data platform that enables organizations to clean and manage product and customer data — turning distributor chaos into clean, standardized golden records.",
     path: "/products/pharmeta",
     image: "/images/editorial/product-pharmeta-v3.png",
     keywords: ["AI product data matching", "golden record management", "SKU matching platform", "Pharmeta"],
@@ -230,7 +230,7 @@ export default function PharmPage({ locale = "en" }: {
             Request a personalized demo — we&apos;ll show you exactly how Pharmeta handles your SKU landscape.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/contact" className="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-[#6b4ab4] to-[#8B6FD4] text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(139,111,212,0.4)] hover:-translate-y-1 transition-all">
+            <Link href="/contact?product=pharmeta" className="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-[#6b4ab4] to-[#8B6FD4] text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(139,111,212,0.4)] hover:-translate-y-1 transition-all">
               Request a Demo
             </Link>
             <a href="https://pharmeta.io" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/5 border border-white/10 text-white font-semibold rounded-lg hover:bg-white/10 transition-all">

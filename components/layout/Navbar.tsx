@@ -2,10 +2,11 @@
 import { localizeTree } from "@/lib/website/localize";
 import type { SiteLocale } from "@/lib/website/locales";
 
-import { useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { usePublicOverlay } from "@/components/website/usePublicOverlay";
 import LanguageSwitch from "./LanguageSwitch";
 import { ChevronDown, Menu, X } from "lucide-react";
 type NavItem = {
@@ -78,15 +79,21 @@ export default function Navbar() {
         window.addEventListener("scroll", onScroll, { passive: true });
         return () => window.removeEventListener("scroll", onScroll);
     }, []);
+    const menuRef = useRef<HTMLElement>(null);
+    const menuButtonRef = useRef<HTMLButtonElement>(null);
+    const closeMenu = useCallback(() => setMobileOpen(false), []);
+    useEffect(() => { setMobileOpen(false); }, [pathname]);
+    usePublicOverlay(mobileOpen && !internal, menuRef, closeMenu, menuButtonRef);
     useEffect(() => {
-        document.body.style.overflow = mobileOpen ? "hidden" : "";
-        return () => { document.body.style.overflow = ""; };
-    }, [mobileOpen]);
+      const handleResize = () => { if (window.innerWidth >= 1280) setMobileOpen(false); };
+      window.addEventListener("resize", handleResize);
+      return () => window.removeEventListener("resize", handleResize);
+    }, []);
     if (internal)
         return null;
     const navGroups = groups;
     const ink = overHero ? "text-white" : "text-brand-dark";
-    return localizeTree((<header className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-all duration-500 ${overHero ? "border-white/20 bg-transparent" : "border-[#071A2A]/10 bg-[#f9f7f2]/95 backdrop-blur-xl"}`}>
+    return localizeTree((<header ref={menuRef} role={mobileOpen ? "dialog" : undefined} aria-modal={mobileOpen ? true : undefined} aria-label={mobileOpen ? "Site menu" : undefined} data-mobile-menu-open={mobileOpen ? "true" : undefined} className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-all duration-500 ${overHero ? "border-white/20 bg-transparent" : "border-[#071A2A]/10 bg-[#f9f7f2]/95 backdrop-blur-xl"}`}>
       <nav className="site-container flex h-[74px] items-center justify-between lg:h-[86px]" aria-label="Primary navigation" lang={locale}>
         <Link href="/" className="relative z-50 flex items-center" aria-label="Ereteam home" onClick={() => setMobileOpen(false)}>
           <Image src="/logos/ereteam-logo.png" alt="Ereteam" width={174} height={52} priority className={`h-[66px] w-auto transition ${overHero ? "brightness-0 invert" : ""}`}/>
@@ -110,24 +117,24 @@ export default function Navbar() {
                   </div>))}
               </div>
             </div>))}
-          <div className="ml-3"><LanguageSwitch light={overHero} /></div>
+          <div className="ml-3"><Suspense fallback={<span className="inline-block h-10 w-32" />}><LanguageSwitch light={overHero} /></Suspense></div>
           <Link href="/contact" className={`ml-5 inline-flex min-h-11 items-center border px-5 text-[11px] font-bold uppercase tracking-[.12em] transition-colors ${overHero ? "border-white/60 text-white hover:bg-white hover:text-brand-dark" : "border-brand-dark bg-brand-dark text-white hover:bg-[#B96F38] hover:border-[#B96F38]"}`}>Contact</Link>
         </div>
 
-        <div className="ml-auto mr-3 xl:hidden"><LanguageSwitch light={overHero} onSelect={() => setMobileOpen(false)} /></div>
-        <button type="button" aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen} onClick={() => setMobileOpen((value) => !value)} className={`relative z-50 flex h-11 w-11 items-center justify-center border xl:hidden ${mobileOpen ? "border-brand-dark text-brand-dark" : overHero ? "border-white/50 text-white" : "border-brand-dark/30 text-brand-dark"}`}>
+        <div className="ml-auto mr-3 xl:hidden"><Suspense fallback={<span className="inline-block h-10 w-32" />}><LanguageSwitch light={overHero} onSelect={() => setMobileOpen(false)} /></Suspense></div>
+        <button ref={menuButtonRef} type="button" aria-controls="public-mobile-menu" aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen} onClick={() => setMobileOpen((value) => !value)} className={`relative z-50 flex h-11 w-11 items-center justify-center border xl:hidden ${mobileOpen ? "border-brand-dark text-brand-dark" : overHero ? "border-white/50 text-white" : "border-brand-dark/30 text-brand-dark"}`}>
           {mobileOpen ? <X size={22}/> : <Menu size={22}/>}
         </button>
       </nav>
 
-      {mobileOpen && (<div className="absolute left-0 right-0 top-full z-40 h-[calc(100dvh-74px)] overflow-y-auto bg-[#f3f0e8] px-4 pb-10 xl:hidden">
+      {mobileOpen && (<div id="public-mobile-menu" className="absolute left-0 right-0 top-full z-40 h-[calc(100dvh-74px)] lg:h-[calc(100dvh-86px)] overflow-y-auto bg-[#f3f0e8] px-4 pb-10 xl:hidden">
           <div className="site-container border-t border-brand-dark/15">
             {navGroups.map((group) => (<div key={group.label} className="border-b border-brand-dark/15">
                 <div className="flex items-center">
                   <Link href={group.href} onClick={() => setMobileOpen(false)} className="flex flex-1 items-center py-5 text-xl text-brand-dark">{group.label}</Link>
-                  <button type="button" className="h-12 w-12" aria-label={`Toggle ${group.label}`} onClick={() => setOpenGroup(openGroup === group.label ? null : group.label)}><ChevronDown className={`mx-auto transition ${openGroup === group.label ? "rotate-180" : ""}`}/></button>
+                  <button type="button" className="h-12 w-12" aria-expanded={openGroup === group.label} aria-controls={`mobile-group-${group.label.toLowerCase()}`} aria-label={`Toggle ${group.label}`} onClick={() => setOpenGroup(openGroup === group.label ? null : group.label)}><ChevronDown className={`mx-auto transition ${openGroup === group.label ? "rotate-180" : ""}`}/></button>
                 </div>
-                {openGroup === group.label && (<div className="pb-4 pl-7">
+                {openGroup === group.label && (<div id={`mobile-group-${group.label.toLowerCase()}`} className="pb-4 pl-7">
                     {group.items.map((item) => (<div key={item.href} className="border-l border-brand-dark/15 pl-4">
                         <Link href={item.href} onClick={() => setMobileOpen(false)} className="block py-2 text-sm font-medium text-brand-dark">{item.label}</Link>
                         {item.children && (<div className="pb-2 pl-4">
@@ -136,7 +143,7 @@ export default function Navbar() {
                       </div>))}
                   </div>)}
               </div>))}
-            <div className="mt-7"><LanguageSwitch onSelect={() => setMobileOpen(false)} /></div>
+            <div className="mt-7"><Suspense fallback={<span className="inline-block h-10 w-32" />}><LanguageSwitch onSelect={() => setMobileOpen(false)} /></Suspense></div>
             <Link href="/contact" onClick={() => setMobileOpen(false)} className="site-button mt-8 w-full">Start a conversation</Link>
           </div>
         </div>)}

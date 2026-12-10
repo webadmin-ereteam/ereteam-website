@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { articleChatContext, articleMatchesTopic, articleSearchScore, matchesSearch, relevantArticles } from "@/lib/website/content-search";
+import { normalizeArticles } from "@/lib/website/article-model";
+import { latestContentDate, websiteRevision } from "@/lib/website/content-dates";
+import { productContactPath, productInterest } from "@/lib/website/contact-intent";
+
+const articles = normalizeArticles([
+  { guid: "older", title: "Data Observability Benefits for Enterprise Control", pubDate: "2026-12-01", content: "Data observability supports data quality and lineage. ".repeat(200) },
+  ...Array.from({ length: 6 }, (_, index) => ({ guid: `new-${index}`, title: `Budget Planning Guide ${index}`, pubDate: "2026-12-10", content: "Budget planning guidance." })),
+]);
+
+describe("public content discovery", () => {
+  it("finds an older article outside the four newest publications", () => {
+    const question = "Do you have an article explaining data observability benefits for enterprise control?";
+    expect(relevantArticles(articles, question, "/products/obserian")[0].slug).toBe("data-observability-benefits-for-enterprise-control");
+    expect(articleChatContext(articles, question, "/products/obserian")).toContain("/insights/articles/data-observability-benefits-for-enterprise-control");
+  });
+  it("accepts Turkish topic queries for original English articles", () => {
+    expect(matchesSearch(articles[0].title, "veri gözlemlenebilirliği")).toBe(true);
+    expect(matchesSearch("Budget planning and forecast", "bütçe ve tahmin")).toBe(true);
+    expect(articleMatchesTopic(articles[0], "observability")).toBe(true);
+    expect(articleMatchesTopic(articles[1], "observability")).toBe(false);
+    expect(articleSearchScore(articles[0], "veri gözlemlenebilirliği")).toBeGreaterThan(articleSearchScore(articles[1], "veri gözlemlenebilirliği"));
+  });
+  it("keeps retrieved excerpts bounded and prioritizes the current article", () => {
+    expect(relevantArticles(articles, "budget planning", "/")).toHaveLength(3);
+    const context = articleChatContext(articles, "data observability", "/");
+    expect(context.length).toBeLessThan(1_500);
+    expect(relevantArticles(articles, "budget planning", "/insights/articles/data-observability-benefits-for-enterprise-control")[0]).toBe(articles[0]);
+    expect(articleChatContext([], "observability", "/")).toContain("unavailable");
+  });
+  it("only prefills known products and retains a safe contact destination", () => {
+    expect(productContactPath("Maturytics")).toBe("/contact?product=maturytics");
+    expect(productInterest("obserian")).toBe("Obserian (Data Governance)");
+    expect(productInterest("unknown")).toBeUndefined();
+    expect(productContactPath("https://example.com")).toBe("/contact");
+  });
+  it("uses content dates consistently across languages without request-time inflation", () => {
+    expect(websiteRevision("/tr/products/obserian")).toEqual(websiteRevision("/products/obserian"));
+    expect(latestContentDate("2026-12-01", undefined, "invalid", "2026-12-09")?.toISOString()).toBe("2026-12-09T00:00:00.000Z");
+    expect(latestContentDate(undefined)).toBeUndefined();
+  });
+});

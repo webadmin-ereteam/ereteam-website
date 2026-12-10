@@ -26,11 +26,11 @@ function MessageText({ content }: { content: string }) {
         if (match) {
           const [, text, href] = match;
           return href.startsWith("/") ? (
-            <Link key={i} href={href} className="font-semibold underline underline-offset-2 transition-opacity hover:opacity-70" style={{ color: "#B96F38" }}>
+            <Link key={i} href={href} className="font-semibold underline underline-offset-2 transition-opacity hover:opacity-70" style={{ color: "#8A4D25" }}>
               {text}
             </Link>
           ) : (
-            <a key={i} href={href} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2 transition-opacity hover:opacity-70" style={{ color: "#B96F38" }}>
+            <a key={i} href={href} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2 transition-opacity hover:opacity-70" style={{ color: "#8A4D25" }}>
               {text}
             </a>
           );
@@ -45,7 +45,7 @@ function TypingDots() {
   return (
     <div className="flex items-center gap-1 py-1">
       {[0, 1, 2].map((i) => (
-        <motion.div key={i} className="h-1.5 w-1.5 bg-[#B96F38]"
+        <motion.div key={i} className="h-1.5 w-1.5 bg-[#8A4D25]"
           animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }}
           transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.15 }} />
       ))}
@@ -92,6 +92,7 @@ export default function ChatWidget() {
     leadForm,
     setLeadForm,
     leadSent,
+    leadError,
     leadLoading,
     submitLead,
     resetLeadForm
@@ -121,7 +122,7 @@ export default function ChatWidget() {
   if (pathname.startsWith("/presales") || pathname.startsWith("/spark")) return null;
 
   return localizeTree((
-    <div className="fixed bottom-3 right-3 z-50 flex flex-col items-end sm:bottom-5 sm:right-5">
+    <div className="public-chat-widget fixed bottom-3 right-3 z-50 flex flex-col items-end sm:bottom-5 sm:right-5">
       <AnimatePresence>
         {open && (
           <motion.div
@@ -199,7 +200,7 @@ export default function ChatWidget() {
                 <motion.button
                   onClick={() => setShowLead(true)}
                   initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-                  className="flex w-full items-center justify-center gap-2 border border-[#071A2A] bg-[#071A2A] py-3 text-[12px] font-semibold uppercase tracking-[.08em] text-white transition-colors hover:bg-[#B96F38]">
+                  className="flex w-full items-center justify-center gap-2 border border-[#071A2A] bg-[#071A2A] py-3 text-[12px] font-semibold uppercase tracking-[.08em] text-white transition-colors hover:bg-[#8A4D25]">
                   <UserRound size={13} />
                   Talk to an expert
                 </motion.button>
@@ -225,7 +226,7 @@ export default function ChatWidget() {
                         value={leadForm[field]}
                         onChange={(e) => setLeadForm((p) => ({ ...p, [field]: e.target.value }))}
                         placeholder={field === "name" ? "Your name *" : field === "email" ? "Work email *" : "Company (optional)"}
-                        className="w-full border border-[#071A2A]/16 bg-[#F3F0E8] px-3 py-2 text-[12px] text-[#071A2A] outline-hidden placeholder:text-[#7f8a91] focus:border-[#B96F38]"
+                        className="w-full border border-[#071A2A]/16 bg-[#F3F0E8] px-3 py-2 text-[12px] text-[#071A2A] outline-hidden placeholder:text-[#5d6870] focus:border-[#8A4D25]"
                         style={{ fontSize: 16 }}
                       />
                     ))}
@@ -236,16 +237,17 @@ export default function ChatWidget() {
                       onChange={(e) => setLeadForm((p) => ({ ...p, message: e.target.value }))}
                       placeholder="Your message (optional)"
                       rows={3}
-                      className="w-full resize-none border border-[#071A2A]/16 bg-[#F3F0E8] px-3 py-2 text-[12px] text-[#071A2A] outline-hidden placeholder:text-[#7f8a91] focus:border-[#B96F38]"
+                      className="w-full resize-none border border-[#071A2A]/16 bg-[#F3F0E8] px-3 py-2 text-[12px] text-[#071A2A] outline-hidden placeholder:text-[#5d6870] focus:border-[#8A4D25]"
                       style={{ fontSize: 16 }}
                     />
+                    {leadError && <p role="alert" className="text-xs leading-5 text-red-800">{leadError} <a href="mailto:info@ereteam.com" className="font-semibold underline">info@ereteam.com</a></p>}
                     <div className="flex gap-2">
                       <button type="button" onClick={() => setShowLead(false)}
                         className="flex-1 border border-[#071A2A]/18 py-2 text-[12px] text-[#65727b] transition-colors hover:border-[#071A2A] hover:text-[#071A2A]">
                         Cancel
                       </button>
                       <button type="submit" disabled={!leadForm.name || !leadForm.email || leadLoading}
-                        className="flex-1 bg-[#B96F38] py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#071A2A] disabled:opacity-40">
+                        className="flex-1 bg-[#8A4D25] py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#071A2A] disabled:opacity-40">
                         {leadLoading ? "Sending..." : "Send →"}
                       </button>
                     </div>
@@ -264,7 +266,7 @@ export default function ChatWidget() {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
                   placeholder="Type your question..."
-                  className="flex-1 bg-transparent text-[13px] text-[#071A2A] outline-hidden placeholder:text-[#7f8a91]"
+                  className="flex-1 bg-transparent text-[13px] text-[#071A2A] outline-hidden placeholder:text-[#5d6870]"
                   style={{ fontSize: 16 }} />
                 <button aria-label="Send Message" onClick={() => handleSend()} disabled={!input.trim() || loading}
                   className="flex h-8 w-8 flex-shrink-0 items-center justify-center bg-[#071A2A] transition-opacity hover:opacity-80 disabled:opacity-25">

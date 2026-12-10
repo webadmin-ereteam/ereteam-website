@@ -124,7 +124,7 @@ export default function MaturyticsPage({ locale = "en" }: {
     locale?: SiteLocale;
 } = {}) {
     return localizeTree((<div className="detail-page">
-      <ProductDetailHero name="Maturytics" logo="/logos/products/maturytics.svg" label="Data Maturity Assessment Platform" title="You can't improve" highlight="what you can't measure." description="Maturytics assesses data and analytics maturity across five dimensions, generates a prioritized roadmap and tracks transformation progress over time." metrics={metrics} image="/images/editorial/product-maturytics-v2.png" imagePosition="object-center" accent="#F47A45" externalHref="https://maturytics.com" primaryCta="Start assessment" locale={locale}/>
+      <ProductDetailHero name="Maturytics" logo="/logos/products/maturytics.svg" label="Data Maturity Assessment Platform" title="You can't improve" highlight="what you can't measure." description="Maturytics assesses data and analytics maturity across five dimensions, generates a prioritized roadmap and tracks transformation progress over time." metrics={metrics} image="/images/editorial/product-maturytics-v2.png" imagePosition="object-center" accent="#F47A45" externalHref="https://maturytics.com" primaryCta="Request an assessment" locale={locale}/>
 
       {/* The Problem */}
       <section className="py-20 bg-white">
@@ -303,11 +303,11 @@ export default function MaturyticsPage({ locale = "en" }: {
             Discover your data maturity level
           </h2>
           <p className="text-lg text-gray-400 mb-8">
-            Start a free assessment and receive your personalized maturity report in hours — not months.
+            Request an assessment and discuss the scope with our team.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/contact" className="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-[#e05520] to-[#F15A29] text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(241,90,41,0.4)] hover:-translate-y-1 transition-all">
-              Start Free Assessment
+            <Link href="/contact?product=maturytics" className="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-[#e05520] to-[#F15A29] text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(241,90,41,0.4)] hover:-translate-y-1 transition-all">
+              Request an assessment
             </Link>
             <a href="https://maturytics.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/5 border border-white/10 text-white font-semibold rounded-lg hover:bg-white/10 transition-all">
               Visit maturytics.com <ExternalLink size={14}/>

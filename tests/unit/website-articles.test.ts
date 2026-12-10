@@ -10,6 +10,20 @@ describe("public website article durability and URLs", () => {
     expect(next[0].id).toBe(first[0].id);
     expect(next[0].aliases).toEqual(expect.arrayContaining(["planning-model", "new-address", "a-new-title"]));
   });
+  it("keeps modification dates stable until the published content changes", () => {
+    const first = normalizeArticles([item]);
+    expect(first[0].modifiedAt).toBe(first[0].publishedAt);
+    const unchanged = normalizeArticles([item], first);
+    expect(unchanged[0].modifiedAt).toBe(first[0].modifiedAt);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-11T09:00:00Z"));
+    try {
+      const changed = normalizeArticles([{ ...item, content: "Updated planning guidance and examples." }], first);
+      expect(changed[0].modifiedAt).toBe("2026-12-11T09:00:00.000Z");
+      expect(changed[0].publishedAt).toBe(first[0].publishedAt);
+      expect(normalizeArticles([{ ...item, content: "Updated planning guidance and examples." }], changed)[0].modifiedAt).toBe(changed[0].modifiedAt);
+    } finally { vi.useRealTimers(); }
+  });
   it("keeps old articles when a later feed is shorter", () => {
     const first = normalizeArticles([item]);
     const second = normalizeArticles([{ ...item, guid: "second", title: "A different model", link: "https://ereteam.com/different" }], first);

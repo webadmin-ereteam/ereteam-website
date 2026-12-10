@@ -163,7 +163,7 @@ export const pages = [
   { label: "Maturytics product", path: "/products/maturytics" },
   { label: "Use Cases & client work", path: "/use-cases" },
   { label: "Discover / Keşfet", path: "/insights" },
-  { label: "Planning guides / Planlama rehberleri", path: "/insights/guides" },
+  { label: "Planning Guides / Planlama Rehberleri", path: "/insights/guides" },
   { label: "Articles", path: "/insights/articles" },
   { label: "About Ereteam", path: "/about" },
   { label: "Company & Partners Board", path: "/about/company" },

@@ -7,18 +7,18 @@ import { ExternalLink, Shield, CheckCircle, Lock, TrendingUp, ArrowRight, Server
 import ProductDetailHero from "@/components/detail/ProductDetailHero";
 import { createPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = createPageMetadata({
-    title: "Obserian – Enterprise Data Governance Platform",
-    description: "Obserian is an AI-powered data quality and governance platform. Automated validation, lineage tracking, governance reporting at enterprise scale.",
+    title: "Obserian – Data Observability, Quality & Governance",
+    description: "Obserian is an AI-powered data observability, quality and governance platform. Automated validation, lineage tracking, governance reporting at enterprise scale.",
     path: "/products/obserian",
     image: "/images/editorial/product-obserian-v2.png",
-    keywords: ["AI data quality platform", "enterprise data governance", "automated data lineage", "Obserian"],
+    keywords: ["data observability", "AI data quality platform", "enterprise data governance", "automated data lineage", "Obserian"],
 });
 const steps = [
     {
         id: "CONNECT",
         color: "bg-blue-600",
         title: "Connect Your Data Sources",
-        description: "Integrate with any database, data warehouse, or data lake — on-premise or cloud. Obserian discovers assets automatically and builds an inventory within hours.",
+        description: "Integrate with databases, data warehouse, or data lake — on-premise or cloud. Obserian discovers assets automatically and builds an inventory within hours.",
     },
     {
         id: "MONITOR",
@@ -96,7 +96,7 @@ export default function OberianPage({ locale = "en" }: {
     locale?: SiteLocale;
 } = {}) {
     return localizeTree((<div className="detail-page">
-      <ProductDetailHero name="Obserian" logo="/logos/products/obserian.svg" label="Enterprise Data Governance Platform" title="Your data quality problems are invisible." highlight="Until they become a crisis." description="Obserian continuously monitors data quality, maps lineage end to end and automates governance reporting—so the enterprise stays in control at scale." metrics={metrics} image="/images/editorial/product-obserian-v2.png" imagePosition="object-center" accent="#A88BCC" externalHref="https://obserian.com" primaryCta="Request a demo" locale={locale}/>
+      <ProductDetailHero name="Obserian" logo="/logos/products/obserian.svg" label="Data Observability & Governance Platform" title="Data observability." highlight="Understand your data." description="Obserian continuously monitors data quality, maps lineage end to end and automates governance reporting—so the enterprise stays in control at scale." metrics={metrics} image="/images/editorial/product-obserian-v2.png" imagePosition="object-center" accent="#A88BCC" externalHref="https://obserian.com" primaryCta="Request a demo" locale={locale}/>
 
       {/* The Problem */}
       <section className="py-20 bg-white">
@@ -257,7 +257,7 @@ export default function OberianPage({ locale = "en" }: {
             Request a personalized demo — we&apos;ll show you exactly how Obserian fits your governance landscape.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/contact" className="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-[#5a3a8a] to-[#7454A2] text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(116,84,162,0.4)] hover:-translate-y-1 transition-all">
+            <Link href="/contact?product=obserian" className="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-[#5a3a8a] to-[#7454A2] text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(116,84,162,0.4)] hover:-translate-y-1 transition-all">
               Request a Demo
             </Link>
             <a href="https://obserian.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/5 border border-white/10 text-white font-semibold rounded-lg hover:bg-white/10 transition-all">

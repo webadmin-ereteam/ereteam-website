@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   context: vi.fn(),
   log: vi.fn(),
   stories: vi.fn(),
+  articles: vi.fn(),
 }));
 
 vi.mock("@/lib/rateLimit", () => ({ getClientIp: () => "203.0.113.8", rateLimit: mocks.rateLimit }));
@@ -14,6 +15,8 @@ vi.mock("@/lib/getChatContext", () => ({ getChatContext: mocks.context }));
 vi.mock("@/lib/services/llmService", () => ({ generateChatResponse: mocks.generate }));
 vi.mock("@/lib/services/chatLogService", () => ({ logChatExchange: mocks.log }));
 vi.mock("@/lib/sanity/queries", () => ({ getAllSuccessStories: mocks.stories }));
+
+vi.mock("@/lib/soro", () => ({ getSoroArticles: mocks.articles }));
 
 import { POST } from "@/app/api/chat/route";
 
@@ -33,6 +36,7 @@ describe("POST /api/chat", () => {
     mocks.generate.mockResolvedValue("Yanıt");
     mocks.log.mockResolvedValue(undefined);
     mocks.stories.mockResolvedValue([]);
+    mocks.articles.mockResolvedValue([]);
   });
 
   it("rejects malformed conversation roles", async () => {
@@ -61,5 +65,16 @@ describe("POST /api/chat", () => {
     expect(mocks.context).toHaveBeenCalledWith("tr");
     expect(mocks.generate.mock.lastCall?.[3]).toContain("Kaynak sistemler");
     expect(mocks.generate.mock.lastCall?.[3]).toContain("/tr/rehberler/butce-planlama-uygulama-kontrol-listesi");
+  });
+
+  it("passes an older matching publication to the model instead of only recent articles", async () => {
+    mocks.articles.mockResolvedValue([
+      ...Array.from({ length: 5 }, (_, index) => ({ title: `Budget planning ${index}`, slug: `budget-${index}`, excerpt: "Budget planning", plainContent: "Budget planning", publishedAt: "2026-12-10" })),
+      { title: "Data Observability Benefits for Enterprise Control", slug: "data-observability-benefits-for-enterprise-control", excerpt: "Data observability and quality", plainContent: "Published data observability guidance.", publishedAt: "2026-12-01" },
+    ]);
+    const response = await POST(request({ messages: [{ role: "user", content: "Data observability benefits makalenizi paylaşır mısınız?" }], currentPage: "/tr/products/obserian", sessionId: "archive-search" }));
+    expect(response.status).toBe(200);
+    expect(mocks.generate.mock.lastCall?.[3]).toContain("/insights/articles/data-observability-benefits-for-enterprise-control");
+    expect(mocks.generate.mock.lastCall?.[3]).not.toContain("/insights/articles/budget-");
   });
 });

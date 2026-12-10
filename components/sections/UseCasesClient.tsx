@@ -4,6 +4,8 @@ import type { SiteLocale } from "@/lib/website/locales";
 
 import Link from "next/link";
 import { caseStudySlug } from "@/lib/website/case-studies";
+import { matchesSearch } from "@/lib/website/content-search";
+import { caseSolutionArea, solutionAreas } from "@/lib/website/case-solution-areas";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { SanitySuccessStory } from "@/lib/sanity/queries";
@@ -81,16 +83,21 @@ export default function UseCasesClient({ stories, locale = "en" }: {
     locale?: SiteLocale;
 }) {
     const [activeFilter, setActiveFilter] = useState<Industry | "All">("All");
+    const [query, setQuery] = useState("");
+    const [technology, setTechnology] = useState("");
+    const [solutionArea, setSolutionArea] = useState("");
     const visibleStories = stories.filter((s) => s.industry !== "Government");
-    const filtered = activeFilter === "All"
-        ? visibleStories
-        : visibleStories.filter((s) => s.industry === activeFilter);
+    const technologies = [...new Set(visibleStories.flatMap((story) => story.technologies || []))].sort();
+    const filtered = visibleStories.filter((story) => (activeFilter === "All" || story.industry === activeFilter)
+      && (!technology || story.technologies?.includes(technology))
+      && (!solutionArea || caseSolutionArea(story) === solutionArea)
+      && matchesSearch(`${story.project} ${story.projectKey || ""} ${story.summary || ""} ${story.results || ""} ${(story.technologies || []).join(" ")}`, query));
     return localizeTree((<>
       {/* Filter Bar */}
-      <section className="sticky top-16 lg:top-20 z-30 bg-white border-b border-gray-200 shadow-xs">
+      <section className="sticky top-[74px] lg:top-[86px] z-30 bg-white border-b border-gray-200 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 py-3 overflow-x-auto scrollbar-hide">
-            <button onClick={() => setActiveFilter("All")} className={`flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all ${activeFilter === "All"
+            <button aria-pressed={activeFilter === "All"} onClick={() => setActiveFilter("All")} className={`flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all ${activeFilter === "All"
             ? "bg-brand-primary text-white shadow-xs"
             : "bg-gray-100 text-text-muted hover:bg-gray-200"}`}>
               All ({visibleStories.length})
@@ -99,7 +106,7 @@ export default function UseCasesClient({ stories, locale = "en" }: {
             const count = visibleStories.filter((s) => s.industry === industry).length;
             if (count === 0)
                 return null;
-            return (<button key={industry} onClick={() => setActiveFilter(industry)} className={`flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all ${activeFilter === industry
+            return (<button key={industry} aria-pressed={activeFilter === industry} onClick={() => setActiveFilter(industry)} className={`flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all ${activeFilter === industry
                     ? "bg-brand-primary text-white shadow-xs"
                     : "bg-gray-100 text-text-muted hover:bg-gray-200"}`}>
                   {industry} ({count})
@@ -112,7 +119,13 @@ export default function UseCasesClient({ stories, locale = "en" }: {
       {/* Grid */}
       <section className="py-12 bg-brand-light min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-6 text-sm text-text-muted">
+          <div role="search" className="mb-7 grid gap-4 border-y border-brand-dark/15 py-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div><label htmlFor="case-search" className="mb-2 block text-sm font-semibold text-brand-dark">Search success stories</label><input id="case-search" type="search" value={query} maxLength={120} onChange={(event) => setQuery(event.target.value)} placeholder="Search by project, technology or outcome" className="min-h-12 w-full border border-brand-dark/25 bg-white px-4 text-base text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2" /></div>
+            <div><label htmlFor="case-technology" className="mb-2 block text-sm font-semibold text-brand-dark">Technology</label><select id="case-technology" value={technology} onChange={(event) => setTechnology(event.target.value)} className="min-h-12 w-full border border-brand-dark/25 bg-white px-4 text-base text-brand-dark"><option value="">All technologies</option>{technologies.map((tech) => <option key={tech} value={tech}>{tech}</option>)}</select></div>
+            <div><label htmlFor="case-solution-area" className="mb-2 block text-sm font-semibold text-brand-dark">Solution area</label><select id="case-solution-area" value={solutionArea} onChange={(event) => setSolutionArea(event.target.value)} className="min-h-12 w-full border border-brand-dark/25 bg-white px-4 text-base text-brand-dark"><option value="">All solution areas</option>{solutionAreas.map((area) => <option key={area.value} value={area.value}>{area.label}</option>)}</select></div>
+            {(query || technology || solutionArea || activeFilter !== "All") && <button type="button" onClick={() => { setQuery(""); setTechnology(""); setSolutionArea(""); setActiveFilter("All"); }} className="justify-self-start text-sm text-brand-dark underline underline-offset-4">Clear filters</button>}
+          </div>
+          <div role="status" aria-live="polite" className="mb-6 text-sm text-text-muted">
             {locale === "tr" ? <><span className="font-semibold text-brand-dark">{filtered.length}</span> başarı hikâyesi gösteriliyor{activeFilter !== "All" ? ` · ${stories.find((story) => story.industry === activeFilter)?.industryLabel || activeFilter}` : ""}</> : <>Showing <span className="font-semibold text-brand-dark">{filtered.length}</span> success {filtered.length === 1 ? "story" : "stories"}{activeFilter !== "All" ? ` in ${activeFilter}` : ""}</>}
           </div>
 

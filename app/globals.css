@@ -111,6 +111,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .site-button--light { color: var(--ink); background: white; border-color: white; }
 .site-button--ghost { background: transparent; border-color: rgba(255,255,255,.45); }
 
+body:has(.site-header) .site-button:hover { background-color: #8a4d25; border-color: #8a4d25; }
+body:has(.site-header) main input::placeholder,
+body:has(.site-header) main textarea::placeholder { color: #5d6870; opacity: 1; }
+
+/* The public mobile menu owns the viewport; keep its actions unobstructed. */
+body:has(.site-header[data-mobile-menu-open="true"]) .public-chat-widget { display: none; }
+
 /* Shared treatment for public pages. Internal Spark/Presales render no .site-header. */
 body:has(.site-header) main { overflow: clip; }
 body:has(.site-header) main .rounded-2xl,
@@ -182,7 +189,7 @@ body:has(.site-header) main a[class*="bg-gradient-to-r"] {
 /* Detail pages: more visual, less template-like. */
 .detail-page { background: var(--paper-light); }
 .detail-hero--product .site-page-title {
-  font-size: clamp(2.5rem, 5vw, 5.75rem);
+  font-size: clamp(2.25rem, 5vw, 5.75rem);
   overflow-wrap: anywhere;
 }
 .detail-page .detail-eyebrow {

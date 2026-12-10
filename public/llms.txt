@@ -14,7 +14,7 @@ LinkedIn: https://www.linkedin.com/company/ereteam
 
 ## Ereteam products
 
-- Obserian, enterprise data quality and governance: https://www.ereteam.com/products/obserian
+- Obserian, enterprise data observability, quality and governance: https://www.ereteam.com/products/obserian
 - Pharmeta, AI-powered product and customer data management: https://www.ereteam.com/products/pharmeta
 - Maturytics, data and analytics maturity assessment: https://www.ereteam.com/products/maturytics
 

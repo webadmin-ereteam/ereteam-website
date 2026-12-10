@@ -2,7 +2,8 @@
 import { localizeTree } from "@/lib/website/localize";
 import type { SiteLocale } from "@/lib/website/locales";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { productInterest } from "@/lib/website/contact-intent";
 import Link from "next/link";
 import { Mail, Phone, CheckCircle, Loader2, MessageSquareText } from "lucide-react";
 import { z } from "zod";
@@ -52,10 +53,15 @@ const areasOfInterest = [
 export default function ContactPage({ locale = "en" }: {
     locale?: SiteLocale;
 } = {}) {
+    const formRef = useRef<HTMLFormElement>(null);
     const [form, setForm] = useState<ContactFormData>(initialForm);
     const [errors, setErrors] = useState<FormErrors>({});
     const [submitted, setSubmitted] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    useEffect(() => {
+      const areaOfInterest = productInterest(new URLSearchParams(window.location.search).get("product"));
+      if (areaOfInterest) setForm((previous) => ({ ...previous, areaOfInterest }));
+    }, [locale]);
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
         setForm((prev) => ({ ...prev, [name]: value }));
@@ -76,6 +82,8 @@ export default function ContactPage({ locale = "en" }: {
                 }
             });
             setErrors(fieldErrors);
+            const firstField = result.error.issues[0]?.path[0];
+            if (typeof firstField === "string") formRef.current?.querySelector<HTMLElement>(`[name="${firstField}"]`)?.focus();
             return;
         }
         setIsSubmitting(true);
@@ -96,7 +104,7 @@ export default function ContactPage({ locale = "en" }: {
             if (res.ok) {
                 setSubmitted(true);
                 if (window.__cookieYesAnalyticsAllowed && window.__ereteamGaInitialized)
-                    window.gtag("event", "generate_lead", { form_name: "website_contact", page_path: "/contact" });
+                    window.gtag("event", "generate_lead", { form_name: "website_contact", page_path: locale === "tr" ? "/tr/contact" : "/contact", content_language: locale });
             }
             else {
                 setErrors({ message: "Something went wrong. Please try again or email us directly." });
@@ -137,15 +145,15 @@ export default function ContactPage({ locale = "en" }: {
                     <h2 className="text-xl font-extrabold text-brand-dark mb-6">
                       Send us a message
                     </h2>
-                    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                    <form ref={formRef} onSubmit={handleSubmit} className="space-y-5" noValidate>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         {/* Full Name */}
                         <div>
                           <label htmlFor="fullName" className="block text-sm font-medium text-brand-dark mb-1.5">
                             Full Name <span className="text-brand-magenta">*</span>
                           </label>
-                          <input id="fullName" name="fullName" type="text" placeholder="Jane Smith" value={form.fullName} onChange={handleChange} className={inputClass("fullName")}/>
-                          {errors.fullName && (<p className="mt-1 text-xs text-red-600">{errors.fullName}</p>)}
+                          <input id="fullName" name="fullName" aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? "fullName-error" : undefined} type="text" placeholder="Jane Smith" value={form.fullName} onChange={handleChange} className={inputClass("fullName")}/>
+                          {errors.fullName && (<p id="fullName-error" role="alert" className="mt-1 text-xs text-red-600">{errors.fullName}</p>)}
                         </div>
 
                         {/* Company */}
@@ -153,8 +161,8 @@ export default function ContactPage({ locale = "en" }: {
                           <label htmlFor="company" className="block text-sm font-medium text-brand-dark mb-1.5">
                             Company <span className="text-brand-magenta">*</span>
                           </label>
-                          <input id="company" name="company" type="text" placeholder="Acme Corp" value={form.company} onChange={handleChange} className={inputClass("company")}/>
-                          {errors.company && (<p className="mt-1 text-xs text-red-600">{errors.company}</p>)}
+                          <input id="company" name="company" aria-invalid={Boolean(errors.company)} aria-describedby={errors.company ? "company-error" : undefined} type="text" placeholder="Acme Corp" value={form.company} onChange={handleChange} className={inputClass("company")}/>
+                          {errors.company && (<p id="company-error" role="alert" className="mt-1 text-xs text-red-600">{errors.company}</p>)}
                         </div>
                       </div>
 
@@ -164,8 +172,8 @@ export default function ContactPage({ locale = "en" }: {
                           <label htmlFor="email" className="block text-sm font-medium text-brand-dark mb-1.5">
                             Email Address <span className="text-brand-magenta">*</span>
                           </label>
-                          <input id="email" name="email" type="email" placeholder="jane@company.com" value={form.email} onChange={handleChange} className={inputClass("email")}/>
-                          {errors.email && (<p className="mt-1 text-xs text-red-600">{errors.email}</p>)}
+                          <input id="email" name="email" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} type="email" placeholder="jane@company.com" value={form.email} onChange={handleChange} className={inputClass("email")}/>
+                          {errors.email && (<p id="email-error" role="alert" className="mt-1 text-xs text-red-600">{errors.email}</p>)}
                         </div>
 
                         {/* Phone */}
@@ -173,7 +181,7 @@ export default function ContactPage({ locale = "en" }: {
                           <label htmlFor="phone" className="block text-sm font-medium text-brand-dark mb-1.5">
                             Phone
                           </label>
-                          <input id="phone" name="phone" type="tel" placeholder="+1 (555) 000-0000" value={form.phone} onChange={handleChange} className="w-full px-4 py-2.5 rounded-lg border border-gray-300 hover:border-gray-400 text-sm text-brand-dark bg-brand-light focus:outline-hidden focus:ring-2 focus:ring-brand-primary transition-colors"/>
+                          <input id="phone" name="phone" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "phone-error" : undefined} type="tel" placeholder="+1 (555) 000-0000" value={form.phone} onChange={handleChange} className="w-full px-4 py-2.5 rounded-lg border border-gray-300 hover:border-gray-400 text-sm text-brand-dark bg-brand-light focus:outline-hidden focus:ring-2 focus:ring-brand-primary transition-colors"/>
                         </div>
                       </div>
 
@@ -183,11 +191,11 @@ export default function ContactPage({ locale = "en" }: {
                           <label htmlFor="country" className="block text-sm font-medium text-brand-dark mb-1.5">
                             Country <span className="text-brand-magenta">*</span>
                           </label>
-                          <select id="country" name="country" value={form.country} onChange={handleChange} className={inputClass("country")}>
+                          <select id="country" name="country" aria-invalid={Boolean(errors.country)} aria-describedby={errors.country ? "country-error" : undefined} value={form.country} onChange={handleChange} className={inputClass("country")}>
                             <option value="">Select country...</option>
                             {countries.map((c) => (<option key={c} value={c}>{c}</option>))}
                           </select>
-                          {errors.country && (<p className="mt-1 text-xs text-red-600">{errors.country}</p>)}
+                          {errors.country && (<p id="country-error" role="alert" className="mt-1 text-xs text-red-600">{errors.country}</p>)}
                         </div>
 
                         {/* Area of Interest */}
@@ -195,11 +203,11 @@ export default function ContactPage({ locale = "en" }: {
                           <label htmlFor="areaOfInterest" className="block text-sm font-medium text-brand-dark mb-1.5">
                             Area of Interest <span className="text-brand-magenta">*</span>
                           </label>
-                          <select id="areaOfInterest" name="areaOfInterest" value={form.areaOfInterest} onChange={handleChange} className={inputClass("areaOfInterest")}>
+                          <select id="areaOfInterest" name="areaOfInterest" aria-invalid={Boolean(errors.areaOfInterest)} aria-describedby={errors.areaOfInterest ? "areaOfInterest-error" : undefined} value={form.areaOfInterest} onChange={handleChange} className={inputClass("areaOfInterest")}>
                             <option value="">Select topic...</option>
                             {areasOfInterest.map((a) => (<option key={a} value={a}>{a}</option>))}
                           </select>
-                          {errors.areaOfInterest && (<p className="mt-1 text-xs text-red-600">{errors.areaOfInterest}</p>)}
+                          {errors.areaOfInterest && (<p id="areaOfInterest-error" role="alert" className="mt-1 text-xs text-red-600">{errors.areaOfInterest}</p>)}
                         </div>
                       </div>
 
@@ -208,8 +216,8 @@ export default function ContactPage({ locale = "en" }: {
                         <label htmlFor="message" className="block text-sm font-medium text-brand-dark mb-1.5">
                           Message <span className="text-brand-magenta">*</span>
                         </label>
-                        <textarea id="message" name="message" rows={5} placeholder="Tell us about your project, challenge, or question..." value={form.message} onChange={handleChange} className={`${inputClass("message")} resize-none`}/>
-                        {errors.message && (<p className="mt-1 text-xs text-red-600">{errors.message}</p>)}
+                        <textarea id="message" name="message" aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "message-error" : undefined} rows={5} placeholder="Tell us about your project, challenge, or question..." value={form.message} onChange={handleChange} className={`${inputClass("message")} resize-none`}/>
+                        {errors.message && (<p id="message-error" role="alert" className="mt-1 text-xs text-red-600">{errors.message}</p>)}
                       </div>
 
                       <button type="submit" disabled={isSubmitting} className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-brand-primary text-white font-semibold rounded-lg hover:bg-brand-primary/90 disabled:opacity-70 disabled:cursor-not-allowed transition-all">
@@ -275,7 +283,7 @@ export default function ContactPage({ locale = "en" }: {
               {/* Response time */}
               <div className="bg-brand-primary/5 rounded-2xl p-6 border border-brand-primary/20">
                 <p className="text-sm font-semibold text-brand-dark mb-1">
-                  Quick response guaranteed
+                  Response within one business day
                 </p>
                 <p className="text-sm text-text-muted">
                   We respond to all inquiries within 1 business day.

@@ -149,3 +149,22 @@ General Turkish copy was reviewed across corporate pages, service examples, prod
 ## Language control and mobile release checks
 
 ENG is on the left and TR on the right in every language control. `/` is the English entry point; visiting a valid `/tr` URL preserves the explicit Turkish selection. Product comparison regions keep a readable minimum column width and scroll horizontally on small screens, with a localized swipe hint and keyboard focus. Product hero titles use a smaller mobile minimum and safe wrapping so long Turkish words are not clipped.
+
+## Public audit follow-up
+
+- Obserian's public title and metadata explicitly include data observability alongside quality and governance. Preserve Planning Analytics inside Financial Performance.
+- Articles have bilingual search and separate planning/finance and data-quality/observability filters. Source English article bodies and canonical detail URLs remain unchanged. Search and topic URLs are noindex/follow; unfiltered pagination retains its canonical and language alternates.
+- Detail structured data is shared by the English layouts and Turkish route renderer through `DetailStructuredData`. All six product/service pairs retain corresponding SoftwareApplication/Service and BreadcrumbList objects. Turkish product sharing images match the product, rather than using the generic site image.
+- Known product CTAs use a validated `product` query parameter on contact URLs. It prefills only the existing interest options; no new product claims, pricing or submission destinations are introduced.
+- The public modal/menu trap keyboard focus and restore it on close. The mobile menu hides the public assistant; internal product paths retain their existing exclusion. Carousel rotation has an explicit pause/play control and stops after manual selection or when reduced motion is requested.
+- Product success metrics and comparison claims are retained by explicit user choice. They were not independently substantiated in this change. Maturytics CTA and surrounding copy request an assessment; both languages state that the team responds within one business day.
+
+### Accurate content modification dates
+
+`content/website/revisions.json` records authored corporate copy dates. Update the relevant entry with a real content revision; do not advance it simply because a request, build or deployment occurred. TR/ENG counterparts use the same underlying authored revision. The article collection uses the later of its authored UI revision and the latest actual article publication/modification. The case collection uses the later of its copy revision and Sanity document `_updatedAt` values.
+
+RSS article payloads retain `modifiedAt`: an unchanged feed keeps the existing date, while a changed content/version hash records when that change was observed. Original publication dates, IDs, slugs and aliases remain intact. `WebsiteArticle.updatedAt` remains a synchronization/storage timestamp and is not used as a content-modification date. No sitemap `<lastmod>` is set to the current request time. This is source-date maintenance; no visibility dashboard, recurring AI monitoring or scheduled report was added.
+
+### Reviewed success-story solution filters
+
+The public EN/TR collection combines industry, technology, search and solution-area filters. `content/website/case-solution-areas.json` holds 33 user-reviewed slug assignments (20 Data / AI, 7 Financial Planning, 6 Marketing Analytics). Commercial Analytics & Market Intelligence belongs to Data / AI; Integrated Commercial Reporting belongs to Financial Planning. New CMS stories are not automatically classified; add a reviewed slug assignment when appropriate.

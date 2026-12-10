@@ -1,0 +1,17 @@
+{
+  "default": "2026-12-10T14:00:00.000Z",
+  "pages": {
+    "/": "2026-12-10T16:45:00.000Z",
+    "/services/data-cloud-ai": "2026-12-10T16:45:00.000Z",
+    "/services/financial-performance-intelligence": "2026-12-10T16:45:00.000Z",
+    "/services/marketing-intelligence": "2026-12-10T16:45:00.000Z",
+    "/products/obserian": "2026-12-10T16:45:00.000Z",
+    "/products/pharmeta": "2026-12-10T16:45:00.000Z",
+    "/products/maturytics": "2026-12-10T16:45:00.000Z",
+    "/contact": "2026-12-10T16:45:00.000Z",
+    "/insights": "2026-12-10T16:45:00.000Z",
+    "/insights/articles": "2026-12-10T16:45:00.000Z",
+    "/use-cases": "2026-12-10T17:15:52.000Z",
+    "/social-media": "2026-12-10T16:45:00.000Z"
+  }
+}

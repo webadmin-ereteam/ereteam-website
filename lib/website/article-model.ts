@@ -5,7 +5,7 @@ import { decode } from "he";
 export type WebsiteArticle = {
   language?: "en" | "tr";
   id: string; title: string; slug: string; excerpt: string; content: string;
-  plainContent: string; publishedAt?: string; author?: string; category?: string;
+  plainContent: string; publishedAt?: string; modifiedAt?: string; author?: string; category?: string;
   image?: string; sourceUrl?: string; aliases: string[]; shareVersion: string;
 };
 export type FeedArticle = {
@@ -51,10 +51,12 @@ export function normalizeArticles(items: FeedArticle[], stored: WebsiteArticle[]
       allowedSchemes: ["http", "https", "mailto"],
       transformTags: { h1: "h2", a: sanitizeHtml.simpleTransform("a", { rel: "noopener noreferrer" }), img: sanitizeHtml.simpleTransform("img", { loading: "lazy" }) },
     });
-    return { id: stableId, title, slug, excerpt, content, plainContent, publishedAt, language: detectArticleLanguage(`${title} ${plainContent}`),
+    const shareVersion = articleHash(JSON.stringify([title, excerpt, content, image, publishedAt])).slice(0, 12);
+    const modifiedAt = previous && previous.shareVersion !== shareVersion ? new Date().toISOString() : previous?.modifiedAt || publishedAt;
+    return { id: stableId, title, slug, excerpt, content, plainContent, publishedAt, modifiedAt, language: detectArticleLanguage(`${title} ${plainContent}`),
       author: articleText(item.creator || item.author) || "Ereteam", category: item.categories?.[0] ? articleText(item.categories[0]) : undefined,
       image, sourceUrl: item.link, aliases: [...new Set([...(previous?.aliases || []), sourceAlias(item.link), slug, base].filter((x): x is string => Boolean(x)))],
-      shareVersion: articleHash(JSON.stringify([title, excerpt, content, image, publishedAt])).slice(0, 12) };
+      shareVersion };
   });
 }
 export function mergeArticles(stored: WebsiteArticle[], incoming: WebsiteArticle[]) {

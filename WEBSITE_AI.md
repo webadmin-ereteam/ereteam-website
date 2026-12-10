@@ -10,8 +10,8 @@ separate from the authenticated Spark and Presales assistants.
 - `hooks/useChat.ts` stores the conversation locally and posts to `/api/chat`.
 - `app/api/chat/route.ts` validates and rate-limits requests, builds the current
   site context, calls Groq, logs the exchange best-effort, and returns the answer.
-- `lib/getChatContext.ts` combines canonical `siteData`, Sanity content, recent
-  LinkedIn posts and published Soro articles.
+- `lib/getChatContext.ts` combines canonical `siteData`, Sanity content and recent
+  LinkedIn posts. `/api/chat` retrieves relevant Soro articles from the full archive.
 - `lib/services/llmService.ts` is shared with Spark and Presales. Keep product
   prompts and context construction in their own routes/modules.
 
@@ -37,7 +37,7 @@ public chat request return HTTP 500. To keep the request safely below that
 limit:
 
 - Include at most four recent LinkedIn posts, with 450 characters per excerpt.
-- Include at most four articles, with 1,200 characters per article excerpt.
+- Retrieve at most three relevant articles from the full public archive, with 900 characters per excerpt. Do not replace relevance with a latest-four-only list.
 - Send at most 8,000 characters of the most recent conversation history.
 - Keep the core company, service, product, client and page data intact.
 - Bump the `chat-context-v*` cache key after changing cached context shape or
@@ -72,8 +72,8 @@ commit status to succeed and repeat the POST against
 ## Planning pages and article freshness
 
 The public context lists the English corporate pages, `/tr`, the combined Turkish financial performance page and bilingual planning guides. Prefer these exact local pages for Turkish budgeting and
-IBM Planning Analytics questions. Context key is `chat-context-v11`. Keep the
-existing four-article and prompt-size limits. Soro reads bypass upstream cached
+IBM Planning Analytics questions. Context key is `chat-context-v12`. Keep the
+bounded article retrieval and prompt-size limits. Soro reads bypass upstream cached
 feeds and preserve old posts in the independent public `WebsiteArticle` archive;
 see `docs/SEO.md`. Do not imply automated feed content received expert review.
 
@@ -88,7 +88,13 @@ The public chat interface, starter questions and welcome message follow the sele
 
 The context accepts the current corporate locale and reads reviewed Sanity case titles/results in that language. It includes links to all public cases and all six matching guides. `/api/chat` adds a bounded excerpt from a relevant published guide or finance FAQ and, for case/project questions, the relevant case summary and outcome. Turkish answers use the reviewed sector terminology and exact local URLs. Budget planning and IBM Planning Analytics remain within Financial Performance; the integrated budget case is a success story, not a separate service.
 
-This is source/context maintenance, not fine-tuning. Sanity-backed context has a 60-second revalidation interval and shares the existing authenticated `/api/revalidate` hook. Future Sanity publications are read on cache refresh; authored guides and bundled copy update with the Git-triggered production release. Do not run the reviewed-copy migration automatically over later editorial changes. Keep the four-post/article limits and 8,000-character maximum history; the route lowers the history allowance when retrieved context grows. Verify actual provider calls in both languages after changes.
+This is source/context maintenance, not fine-tuning. Sanity-backed context has a 60-second revalidation interval and shares the existing authenticated `/api/revalidate` hook. Future Sanity publications are read on cache refresh; authored guides and bundled copy update with the Git-triggered production release. Do not run the reviewed-copy migration automatically over later editorial changes. Keep four social posts, at most three retrieved article excerpts and the 8,000-character maximum history; the route lowers the history allowance when retrieved context grows. Verify actual provider calls in both languages after changes.
 
 
 Both financial planning and Obserian/data observability remain core topics. Product descriptions have reviewed Turkish equivalents in `lib/siteData.ts`; use them directly instead of translating English product copy during generation. Describe supported functions without promising guaranteed data integrity, accuracy, completeness or uninterrupted operation. The chat lead form uses native email validation and the correct mobile keyboard; only a confirmed delivery can produce a success acknowledgement. Basic bold markers in model responses are rendered as text emphasis rather than exposed as literal asterisks.
+
+## Public audit corrections
+
+`lib/website/content-search.ts` ranks the full published article archive for each question. The current article takes priority; Turkish topic queries can find original English publications. At most three 900-character excerpts enter the model context. An unavailable archive or missing match must not become a claim that no such article exists. Guides and cases retain their separate bounded retrieval.
+
+The lead form shows a visible failure message and email alternative, preserves entered details for retry and only reports success after the delivery API confirms it. Lead events are consent gated and contain only the public page, language and form name, never contact details or messages. The user approved a one-business-day response statement. Maturytics now requests an assessment through the contact form; it does not claim that clicking starts a free assessment immediately.

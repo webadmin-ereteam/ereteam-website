@@ -2,14 +2,16 @@
 import { localizeTree } from "@/lib/website/localize";
 import type { SiteLocale } from "@/lib/website/locales";
 
+import { usePublicOverlay } from "@/components/website/usePublicOverlay";
 import Image from "next/image";
 import { ArrowUpRight, Radio, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { LinkedInFeedPost } from "@/lib/linkedin";
 const PAGE_SIZE = 6;
 const LINK_PATTERN = /((?:https?:\/\/|www\.)[^\s]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|#[A-Za-z0-9_À-ÖØ-öø-ÿĞğİıŞşÇçÖöÜü]+)/g;
-function LinkifiedText({ text }: {
+function LinkifiedText({ text, onDark = false }: {
     text: string;
+    onDark?: boolean;
 }) {
     return text.split(LINK_PATTERN).map((part, index) => {
         if (/^(?:https?:\/\/|www\.)/i.test(part)) {
@@ -17,25 +19,25 @@ function LinkifiedText({ text }: {
             const url = trailing ? part.slice(0, -trailing.length) : part;
             const href = url.startsWith("www.") ? `https://${url}` : url;
             return (<span key={`${part}-${index}`}>
-          <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="break-all font-medium text-[#B96F38] underline decoration-[#B96F38]/35 underline-offset-4 hover:decoration-current">
+          <a href={href} target="_blank" rel="noopener noreferrer nofollow" className={`break-all font-medium ${onDark ? "text-[#D69A6E]" : "text-[#8A4D25]"} underline decoration-current/35 underline-offset-4 hover:decoration-current`}>
             {url}
           </a>
           {trailing}
         </span>);
         }
         if (/^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(part)) {
-            return (<a key={`${part}-${index}`} href={`mailto:${part}`} className="break-all font-medium text-[#B96F38] underline decoration-[#B96F38]/35 underline-offset-4">
+            return (<a key={`${part}-${index}`} href={`mailto:${part}`} className={`break-all font-medium ${onDark ? "text-[#D69A6E]" : "text-[#8A4D25]"} underline decoration-current/35 underline-offset-4`}>
           {part}
         </a>);
         }
         if (part.startsWith("#")) {
-            return <span key={`${part}-${index}`} className="font-medium text-[#9B5729]">{part}</span>;
+            return <span key={`${part}-${index}`} className={`font-medium ${onDark ? "text-[#D69A6E]" : "text-[#9B5729]"}`}>{part}</span>;
         }
         return part;
     });
 }
-function formatDate(value: string) {
-    return new Intl.DateTimeFormat("en", {
+function formatDate(value: string, locale: SiteLocale = "en") {
+    return new Intl.DateTimeFormat(locale, {
         month: "short",
         day: "numeric",
         year: "numeric",
@@ -50,21 +52,10 @@ export default function LinkedInFeed({ posts, initialPostId, locale = "en" }: {
 }) {
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
     const [selectedPost, setSelectedPost] = useState<LinkedInFeedPost | null>(() => posts.find((post) => post.id === initialPostId) || null);
-    useEffect(() => {
-        if (!selectedPost)
-            return;
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape")
-                setSelectedPost(null);
-        };
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-        window.addEventListener("keydown", handleKeyDown);
-        return () => {
-            document.body.style.overflow = previousOverflow;
-            window.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [selectedPost]);
+    const dialogRef = useRef<HTMLElement>(null);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+    const closePost = useCallback(() => setSelectedPost(null), []);
+    usePublicOverlay(Boolean(selectedPost), dialogRef, closePost, closeButtonRef);
     if (!posts.length)
         return null;
     const visiblePosts = posts.slice(0, visibleCount);
@@ -82,7 +73,7 @@ export default function LinkedInFeed({ posts, initialPostId, locale = "en" }: {
 
         <div className="grid border-white/15 md:grid-cols-2 md:border-l xl:grid-cols-3">
           {visiblePosts.map((post) => (<article key={post.id} className="group flex min-w-0 flex-col overflow-hidden border-b border-white/15 py-8 md:border-r md:px-7 lg:py-10">
-              <button type="button" onClick={() => setSelectedPost(post)} className="block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D69A6E]" aria-label={`Read full post from ${formatDate(post.publishedAt)}`}>
+              <button type="button" onClick={() => setSelectedPost(post)} className="block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D69A6E]" aria-label={locale === "tr" ? `${formatDate(post.publishedAt, locale)} tarihli paylaşımın tamamını okuyun` : `Read full post from ${formatDate(post.publishedAt, locale)}`}>
                 <div className="relative aspect-[1.91/1] overflow-hidden">
                   {post.imageUrl ? (<Image src={post.imageUrl} alt={post.imageAlt || "Ereteam LinkedIn update"} fill unoptimized sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-contain transition-transform duration-700 ease-out group-hover:scale-[1.015]"/>) : (<div className="flex h-full flex-col justify-between p-7">
                       <Radio size={28} strokeWidth={1.4} className="text-[#D69A6E]"/>
@@ -93,13 +84,13 @@ export default function LinkedInFeed({ posts, initialPostId, locale = "en" }: {
 
               <div className="flex flex-1 flex-col pt-6">
                 <p className="text-[11px] font-bold uppercase tracking-[.15em] text-white/45">
-                  {formatDate(post.publishedAt)}
+                  {formatDate(post.publishedAt, locale)}
                 </p>
                 {post.articleTitle && (<h3 className="mt-4 text-xl font-semibold leading-7 tracking-[-.025em] text-white">
                     {post.articleTitle}
                   </h3>)}
                 <p className="mt-4 line-clamp-5 min-w-0 whitespace-pre-line break-words text-[15px] leading-7 text-white/68 [overflow-wrap:anywhere]">
-                  <LinkifiedText text={post.text}/>
+                  <LinkifiedText text={post.text} onDark/>
                 </p>
                 <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
                   <button type="button" onClick={() => setSelectedPost(post)} className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.1em] text-[#D69A6E] transition-colors hover:text-white">
@@ -120,18 +111,17 @@ export default function LinkedInFeed({ posts, initialPostId, locale = "en" }: {
           </div>)}
       </div>
 
-      {selectedPost && (<div className="fixed inset-0 z-[100] flex items-end justify-center bg-[#03101b]/80 p-0 backdrop-blur-xs sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="linkedin-post-title" onMouseDown={(event) => {
+      {selectedPost && (<div className="fixed inset-0 z-[100] flex items-end justify-center bg-[#03101b]/80 p-0 backdrop-blur-xs sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby={selectedPost.articleTitle ? "linkedin-post-title" : undefined} aria-label={selectedPost.articleTitle ? undefined : locale === "tr" ? "Ereteam LinkedIn paylaşımı" : "Ereteam LinkedIn post"} onMouseDown={(event) => {
                 if (event.currentTarget === event.target)
                     setSelectedPost(null);
             }}>
-          <article className="relative max-h-[92vh] min-w-0 w-full max-w-3xl overflow-x-hidden overflow-y-auto bg-[#f3f0e8] px-6 py-8 text-[#071A2A] shadow-2xl sm:px-10 sm:py-10">
-            <button type="button" onClick={() => setSelectedPost(null)} className="absolute right-5 top-5 grid size-10 place-items-center border border-[#071A2A]/20 transition-colors hover:bg-[#071A2A] hover:text-white" aria-label="Close post">
-              <X size={19}/>
-            </button>
-
-            <p className="site-kicker pr-14">Ereteam on LinkedIn</p>
+          <article ref={dialogRef} tabIndex={-1} className="relative max-h-[92dvh] min-w-0 w-full max-w-3xl overflow-x-hidden overflow-y-auto bg-[#f3f0e8] px-6 py-8 text-[#071A2A] shadow-2xl sm:px-10 sm:py-10">
+            <div className="sticky top-0 z-10 -mx-6 -mt-8 mb-6 flex items-center justify-between gap-4 border-b border-[#071A2A]/15 bg-[#f3f0e8] px-6 py-4 sm:-mx-10 sm:-mt-10 sm:px-10">
+              <p className="site-kicker !text-[#8A4D25]">Ereteam on LinkedIn</p>
+              <button ref={closeButtonRef} type="button" onClick={closePost} className="grid size-10 shrink-0 place-items-center border border-[#071A2A]/20 transition-colors hover:bg-[#071A2A] hover:text-white" aria-label="Close post"><X size={19}/></button>
+            </div>
             <p className="mt-5 text-sm font-semibold uppercase tracking-[.1em] text-[#071A2A]/45">
-              {formatDate(selectedPost.publishedAt)}
+              {formatDate(selectedPost.publishedAt, locale)}
             </p>
             {selectedPost.articleTitle && (<h2 id="linkedin-post-title" className="site-display mt-5 max-w-2xl text-3xl sm:text-4xl">
                 {selectedPost.articleTitle}

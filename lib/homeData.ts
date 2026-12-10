@@ -46,7 +46,7 @@ export const products = [
     internalHref: "/products/obserian",
     tagline: "Validate. Monitor. Trust.",
     description:
-      "AI-powered data quality and governance platform. Automated validation, lineage tracking, and governance reporting at enterprise scale.",
+      "AI-powered data observability, quality and governance. Automated validation, lineage tracking and governance reporting at enterprise scale.",
     logo: "/logos/products/obserian.svg",
     color: "#7454A2",
     image: "/images/ai/product_obserian.png",
