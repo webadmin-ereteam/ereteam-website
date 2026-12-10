@@ -20,6 +20,7 @@ async function main() {
       assert.ok(html.includes(`id="${guide.id}"`), `${path}: visible decision guide`);
       assert.ok(html.includes(guide.title), `${path}: localized title`);
       assert.ok(html.includes(guide.questions[0].question), `${path}: visible buyer questions`);
+      if (topic === "obserian" && locale === "tr") assert.doesNotMatch(html, /Integrate with databases, data warehouse/, "Translated source-connection step");
       for (const link of guide.links) assert.ok(html.includes(`href="${localizedPath(link.href, locale).replace(/&/g, "&amp;")}"`), `${path}: ${link.href}`);
       if (topic === "finance") assert.doesNotMatch(html, /href="[^"]*integrated-budget-planning-forecasting-platform/, "Preserve removed service-to-budget-case link");
     }
