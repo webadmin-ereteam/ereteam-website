@@ -348,3 +348,12 @@ model SparkDashboardSnapshot {
   generatedAt DateTime
   updatedAt   DateTime @updatedAt
 }
+
+// Durable archive for public website articles; independent of internal products.
+model WebsiteArticle {
+  id          String   @id
+  slug        String   @unique
+  payload     Json
+  publishedAt DateTime? @db.Timestamptz
+  updatedAt   DateTime @default(now()) @db.Timestamptz
+}

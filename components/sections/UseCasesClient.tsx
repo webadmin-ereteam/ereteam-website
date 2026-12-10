@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { caseStudySlug } from "@/lib/website/case-studies";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { SanitySuccessStory } from "@/lib/sanity/queries";
@@ -177,7 +179,7 @@ export default function UseCasesClient({ stories }: { stories: SanitySuccessStor
                 </div>
                 
                 <div className="p-6 flex flex-col flex-1">
-                  <h3 className="font-bold text-brand-dark text-base mb-3">{uc.project}</h3>
+                  <h3 className="font-bold text-brand-dark text-base mb-3"><Link href={`/use-cases/${caseStudySlug(uc.project)}`} className="underline-offset-4 hover:underline">{uc.project}</Link></h3>
                   <p className="text-sm text-text-body leading-relaxed mb-4 flex-1">{uc.summary}</p>
                 {uc.results && (
                   <div className="bg-brand-light rounded-xl p-4 mb-4 border border-gray-100">
@@ -187,6 +189,7 @@ export default function UseCasesClient({ stories }: { stories: SanitySuccessStor
                     <p className="text-sm text-brand-dark font-medium">{uc.results}</p>
                   </div>
                 )}
+                <Link href={`/use-cases/${caseStudySlug(uc.project)}`} className="mb-5 text-sm font-semibold text-brand-dark underline underline-offset-4">Read implementation summary →</Link>
                 <div className="flex flex-wrap gap-2">
                   {(uc.technologies || []).map((tech) => (
                     <span

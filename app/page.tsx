@@ -9,6 +9,7 @@ import PartnersSection from "@/components/sections/PartnersSection";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
+  languages: { en: "/", "tr-TR": "/tr", "x-default": "/" },
   title: "Ereteam | Where Data Comes Alive",
   description:
     "Ereteam is an enterprise data & analytics consultancy with 25 years of expertise. Data, Cloud & AI, Financial Performance Intelligence, and Marketing Intelligence.",

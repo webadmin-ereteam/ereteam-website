@@ -129,7 +129,7 @@ const processSteps = [
 ];
 
 const whyStats = [
-  { stat: "25+", label: "Years implementing IBM Planning Analytics globally" },
+  { stat: "25+", label: "Years of enterprise data and analytics experience" },
   { stat: "50+", label: "FP&A and consolidation projects delivered" },
   { stat: "17", label: "Countries with active enterprise finance clients" },
 ];
@@ -138,7 +138,7 @@ export default function FinancialPerformancePage() {
   return (
     <div className="detail-page">
       <ServiceDetailHero
-        title="Financial Performance & Intelligence"
+        title="IBM Planning Analytics & Financial Planning"
         tagline="From spreadsheet chaos to a single version of financial truth."
         description="Transform finance with integrated FP&A, driver-based budgeting, consolidation and regulatory reporting. We help CFOs move from reactive reporting to proactive decision support."
         bullets={[
@@ -152,6 +152,7 @@ export default function FinancialPerformancePage() {
         accent="#D69A6E"
       />
 
+      <section className="border-b border-brand-dark/15 bg-[#f9f7f2] py-10"><div className="site-container"><h2 className="text-2xl font-semibold text-brand-dark">Plan with IBM Planning Analytics. Connect budgets to decisions.</h2><p className="mt-4 max-w-3xl leading-7 text-text-muted">Explore the implementation scope, planning guides and published application summaries behind our financial planning work.</p><div className="mt-5 flex flex-wrap gap-6 text-sm font-semibold text-brand-dark"><Link href="/services/ibm-planning-analytics" className="underline">IBM Planning Analytics &amp; TM1 consulting</Link><Link href="/services/budget-planning" className="underline">Budget planning and forecasting</Link><Link href="/tr/cozumler/ibm-planning-analytics" className="underline" lang="tr">Türkçe IBM Planning Analytics</Link><Link href="/tr/cozumler/butce-planlama" className="underline" lang="tr">Türkçe bütçe planlama</Link></div><div className="mt-5 flex flex-wrap gap-6 text-sm text-brand-dark"><Link href="/insights/articles/ibm-planning-analytics-consulting-that-delivers" className="underline">Implementation guide</Link><Link href="/insights/articles/ibm-planning-analytics-vs-anaplan-compared" className="underline">Planning Analytics vs Anaplan</Link><Link href="/use-cases/integrated-budget-planning-forecasting-platform" className="underline">Banking budget planning implementation</Link><a href="https://www.ibm.com/partnerplus/directory/company/9601" target="_blank" rel="noopener noreferrer" className="underline">Ereteam in IBM’s partner directory</a></div></div></section>
       {/* Stats Bar */}
       <section className="bg-white border-y border-gray-100">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -178,7 +179,7 @@ export default function FinancialPerformancePage() {
               <h2 className="text-2xl font-extrabold text-brand-dark">Why IBM Planning Analytics?</h2>
               <div className="mt-7 grid gap-6 lg:grid-cols-2 lg:gap-10">
                 <p className="text-text-body leading-relaxed">
-                  IBM Planning Analytics (TM1) is widely recognized as the world&apos;s best-in-class platform
+                  IBM Planning Analytics (TM1) is a platform
                   for enterprise financial planning, budgeting, and consolidation. Its in-memory OLAP engine
                   handles complex multi-currency, multi-entity and multi-scenario models at scale.
                 </p>

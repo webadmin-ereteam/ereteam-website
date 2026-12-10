@@ -1,0 +1,587 @@
+[
+  {
+    "path": "/tr/cozumler/ibm-planning-analytics",
+    "title": "IBM Planning Analytics Danışmanlığı ve TM1 Çözümleri",
+    "description": "IBM Planning Analytics ve TM1 danışmanlığı: bütçe, rolling forecast, senaryo modelleme, veri entegrasyonu ve uygulama desteği.",
+    "kind": "service",
+    "intro": "Ereteam, finans ve operasyon ekipleri için IBM Planning Analytics üzerinde bütçe, tahmin ve senaryo modelleri tasarlar ve uygular. Süreç; mevcut Excel yapılarının değerlendirilmesini, veri entegrasyonunu, model geliştirmeyi, kullanıcı testlerini ve devreye alma desteğini kapsar.",
+    "sections": [
+      {
+        "heading": "IBM Planning Analytics nedir?",
+        "paragraphs": [
+          "IBM Planning Analytics, TM1 motoru üzerinde çalışan çok boyutlu bir kurumsal planlama platformudur. Finans, satış, operasyon ve insan kaynakları planlarını ortak boyutlar ve iş kurallarıyla ilişkilendirmek için kullanılır. Ürün seçimi; model karmaşıklığı, kullanıcı ihtiyaçları ve mevcut veri mimarisi birlikte değerlendirilerek yapılmalıdır."
+        ]
+      },
+      {
+        "heading": "Ereteam hangi alanlarda çalışır?",
+        "paragraphs": [
+          "Bütçe ve gerçekleşen verilerinin aynı hesap planında karşılaştırılması; gelir, gider, OPEX, CAPEX ve nakit akışı modelleri; departman ve şirket bazında senaryo analizi; personel ve satış planlarının finansal sonuçlara bağlanması temel çalışma alanlarımızdır.",
+          "TM1 danışmanlığı yalnızca küp oluşturmayı kapsamaz. Boyutlar, hiyerarşiler, hesaplama kuralları, veri yükleme süreçleri ve raporlar, finans ekibinin bütçe takvimine ve karar ihtiyaçlarına göre tasarlanır."
+        ]
+      },
+      {
+        "heading": "Excel, Workspace ve veri entegrasyonu",
+        "paragraphs": [
+          "Planlama kullanıcıları için Excel ve web arayüzü seçenekleri değerlendirilir. Planlama modelinin sistemdeki resmî kayıt olduğu, yerel Excel analizinin bu modelden beslendiği bir çalışma biçimi hedeflenir. Kullanılabilir arayüz ve özellikler, seçilen ürün sürümüne ve lisans kapsamına bağlıdır.",
+          "ERP ve muhasebe gerçekleşenleri, personel verileri ve operasyonel kaynaklar için veri eşlemeleri tanımlanır. Bağlantı yöntemi; kaynak sistemin arayüzüne, güncelleme sıklığına ve proje kapsamına göre seçilir. Her entegrasyonun hazır veya gerçek zamanlı olduğu varsayılmaz."
+        ]
+      },
+      {
+        "heading": "Uygulama nasıl ilerler?",
+        "paragraphs": [
+          "Önce planlama kapsamı, veri kaynakları, kullanıcı rolleri ve çıktılar netleştirilir. Ardından örnek bir bütçe dönemi üzerinde model ve rapor tasarımı yapılır. Geliştirme sonrasında finans kullanıcılarıyla gerçekleşen veriler ve beklenen hesaplamalar karşılaştırılır.",
+          "Devreye alma; kullanıcı eğitimi, ilk planlama dönemi desteği ve değişikliklerin nasıl yönetileceğini içeren bir çalışma planıyla tamamlanır. Proje süresi, maliyet ve destek kapsamı keşif sonucunda belirlenir."
+        ]
+      },
+      {
+        "heading": "Sizin için uygun mu?",
+        "paragraphs": [
+          "Çok şirketli veya çok departmanlı bütçeler, birbiriyle ilişkili gelir-gider modelleri ve sık senaryo değişiklikleri değerlendirme için güçlü gerekçelerdir. Az sayıda kullanıcıyla yürütülen basit bir bütçede ise daha sade bir çözüm yeterli olabilir. Görüşmeye mevcut bütçe şablonları, veri kaynakları ve en çok zaman alan üç adımla gelmeniz başlangıç kapsamını belirlemeyi kolaylaştırır."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "TM1 ile IBM Planning Analytics arasındaki ilişki nedir?",
+        "answer": "TM1, IBM Planning Analytics’in çok boyutlu hesaplama motorudur. Planning Analytics; bunun etrafında planlama, analiz ve kullanıcı arayüzü yetenekleri sunar."
+      },
+      {
+        "question": "Mevcut Excel bütçemizi aynen taşımak gerekir mi?",
+        "answer": "Önce iş kuralları ve şablonların amacı değerlendirilir. Aynı ihtiyacı tekrarlayan dosyaları birleştirmek ve gereksiz karmaşıklığı azaltmak, yalnızca dosyaları yeniden üretmekten daha yararlı olabilir."
+      },
+      {
+        "question": "Lisans ve proje fiyatını nasıl öğrenebilirim?",
+        "answer": "Kullanıcı sayısı, kurulum seçeneği, model kapsamı, entegrasyonlar ve destek ihtiyacı birlikte değerlendirilir. Ereteam ile proje kapsamı üzerinden görüşebilirsiniz."
+      }
+    ],
+    "english": "/services/ibm-planning-analytics",
+    "sources": [
+      {
+        "label": "IBM Planning Analytics — resmî ürün bilgisi",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/tr/cozumler/butce-planlama",
+    "title": "Kurumsal Bütçe Planlama ve Tahminleme",
+    "description": "Kurumsal bütçe planlama: gelir-gider, OPEX, CAPEX, personel, nakit akışı ve rolling forecast süreçlerini Ereteam ile birlikte tasarlayın.",
+    "kind": "service",
+    "intro": "Kurumsal bütçe planlama; şirketin hedeflerini satış, personel, yatırım ve operasyon varsayımlarıyla ilişkilendirir. Ereteam, finans ekiplerinin bütçe toplama, karşılaştırma ve senaryo değerlendirme süreçleri için ortak modeller ve veri akışları kurar.",
+    "sections": [
+      {
+        "heading": "Bir bütçe modelinde neler bulunmalı?",
+        "paragraphs": [
+          "Hesap planı, şirket, departman, zaman, para birimi ve senaryo boyutları başlangıç çerçevesidir. Her işletme aynı ayrıntıya ihtiyaç duymaz. Tasarım, yönetimin hangi kararları hangi sıklıkta almak istediğine göre yapılmalıdır.",
+          "Gelir bütçesinde hacim ve fiyat, personelde pozisyon ve ücret, yatırımda harcama ve devreye giriş tarihi gibi iş etkenleri tanımlanır. Bu varsayımların gelir tablosu ve nakit akışına etkisi görünür hâle getirilir."
+        ]
+      },
+      {
+        "heading": "Excel bütçesinden ortak planlama modeline geçiş",
+        "paragraphs": [
+          "Geçişin ilk adımı yazılım seçimi değil; hangi dosyanın resmî bütçeyi temsil ettiğinin, hangi verinin hangi sistemden geldiğinin ve kimin hangi girdiden sorumlu olduğunun belirlenmesidir. Ortak model kurulduğunda Excel, web raporları ve yönetim çıktıları aynı varsayımlara dayanabilir."
+        ]
+      },
+      {
+        "heading": "Bütçe, gerçekleşen ve tahmin birlikte değerlendirilir",
+        "paragraphs": [
+          "Onaylı bütçe bir karşılaştırma noktasıdır. Gerçekleşen sonuçlar muhasebe ve operasyon sistemlerinden alınır; güncel tahmin ise yeni koşulları yansıtır. Bu üç veri kümesinin aynı hesap ve organizasyon yapısında izlenmesi sapmaların açıklanmasını kolaylaştırır.",
+          "Rolling forecast ihtiyacında, kapanan dönem gerçekleşenle değiştirilir ve yeni dönem tahmin ufkuna eklenir. Güncel tahminin onaylı bütçenin üzerine yazılmaması ve değişikliklerin ayrı sürümlerde tutulması önemlidir."
+        ]
+      },
+      {
+        "heading": "Türkiye’de kur ve enflasyon varsayımları",
+        "paragraphs": [
+          "Farklı para birimleri, ücret dönemleri, fiyat güncellemeleri ve tahsilat vadeleri modelde açık varsayımlar olarak ele alınmalıdır. Tek bir genel artış oranı bütün bütçe kalemleri için yeterli olmayabilir. İş birimlerinin fiyat, hacim ve zamanlama varsayımları ayrı tutulduğunda senaryolar daha anlaşılır olur."
+        ]
+      },
+      {
+        "heading": "Ereteam ile çalışma kapsamı",
+        "paragraphs": [
+          "Bütçe sürecini ve veri kaynaklarını değerlendirir, ortak boyutları ve hesaplama kurallarını tasarlar, entegrasyonları ve raporları geliştiririz. IBM Planning Analytics, ihtiyaç ve mevcut mimari uygun olduğunda değerlendirilen platformlardan biridir.",
+          "Kabul ölçütleri; veri mutabakatı, hesaplama doğruluğu, kullanıcıların planı tamamlayabilmesi ve yönetim raporunun üretilebilmesi gibi somut adımlardan oluşmalıdır. Süre ve maliyet, kapsam belirlendikten sonra değerlendirilir."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Bütçe planlama yazılımı hangi sorunu çözer?",
+        "answer": "Dağınık dosyalar arasında sürüm takibi, ortak varsayım yönetimi ve konsolidasyon ihtiyacını ele alabilir. Doğru sonuç için veri ve süreç sahipliği de tanımlanmalıdır."
+      },
+      {
+        "question": "Bütçe ile tahmin aynı şey mi?",
+        "answer": "Bütçe onaylanmış hedef ve kaynak planıdır. Tahmin, mevcut veriler ve güncel varsayımlarla beklenen sonucu gösterir. İkisinin ayrı izlenmesi gerekir."
+      },
+      {
+        "question": "Yalnızca finans ekibi mi kullanır?",
+        "answer": "Satış, insan kaynakları ve operasyon ekipleri kendi girdilerini planlayabilir. Yetki ve sorumluluklar, finansın ortak modeline uygun biçimde tasarlanır."
+      }
+    ],
+    "english": "/services/budget-planning",
+    "sources": [
+      {
+        "label": "IBM Planning Analytics — resmî ürün bilgisi",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/tr/rehberler/rolling-forecast",
+    "title": "Rolling Forecast Nedir, Nasıl Uygulanır?",
+    "description": "Yıllık bütçeye ek olarak güncel tahmin sürecini kurmak için veri, dönem, varsayım ve sürüm yönetimini birlikte ele alın.",
+    "kind": "article",
+    "intro": "Yıllık bütçeye ek olarak güncel tahmin sürecini kurmak için veri, dönem, varsayım ve sürüm yönetimini birlikte ele alın.",
+    "sections": [
+      {
+        "heading": "Yıllık bütçeden farkı",
+        "paragraphs": [
+          "Yıllık bütçe bir hedef ve kaynak tahsis çerçevesidir. Rolling forecast ise belirli bir ufuk boyunca güncel beklentiyi korur. Örneğin sürekli 12 aylık görünümde bir ay kapandığında, ufkun sonuna yeni bir ay eklenir. Bu örnek bir tasarım tercihidir; her şirket için zorunlu süre değildir."
+        ]
+      },
+      {
+        "heading": "Uygulamaya hangi verilerle başlanır?",
+        "paragraphs": [
+          "Muhasebe gerçekleşenleri, satış hacimleri, sipariş veya talep beklentileri, personel planı ve kritik maliyet varsayımları belirlenir. Her veri seti için sorumlu, güncelleme zamanı ve kontrol tanımı olmalıdır. Gerçekleşen ile tahminin hesap ve organizasyon eşlemeleri aynı tutulmalıdır."
+        ]
+      },
+      {
+        "heading": "Her satırı yeniden tahmin etmek gerekir mi?",
+        "paragraphs": [
+          "Hayır. Satış hacmi, fiyat, çalışan sayısı veya kur gibi sonucu açıklayan etkenler önceliklendirilebilir. Bazı giderler doğrudan girişle planlanabilir. Önemli olan her kalemin hangi varsayıma dayandığını ve değiştiğinde hangi sonuçları etkilediğini görebilmektir."
+        ]
+      },
+      {
+        "heading": "İlk dönemin çalışma sırası",
+        "paragraphs": [
+          "Bir kapsam ve tahmin ufku seçin. Kapanan dönemi gerçekleşenle değiştirin; kalan dönemlerin önemli varsayımlarını güncelleyin. Finans ve iş birimleriyle farklılıkları değerlendirin; açıklamalarıyla birlikte yeni tahmin sürümünü kaydedin. Önceki tahmini silmeyin; değişimin nereden geldiği izlenebilsin."
+        ]
+      },
+      {
+        "heading": "Başarı nasıl ölçülür?",
+        "paragraphs": [
+          "Yalnızca tahmin hatasına bakmak yeterli değildir. Güncelleme için gereken süreyi, manuel mutabakat yükünü, kritik varsayımların güncelliğini ve sapmaların açıklanabilmesini birlikte takip edin. Uygulamayı gelir ya da personel gibi sınırlı bir kapsamla başlatmak, tam yayılımdan önce veri ve süreç eksiklerini görmeye yardımcı olur."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "IBM Planning Analytics — resmî ürün bilgisi",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/tr/rehberler/excelden-butce-planlamaya-gecis",
+    "title": "Excel’den Kurumsal Bütçe Planlamaya Geçiş",
+    "description": "Excel bütçelerini ortak modele taşırken süreç, veri ve kullanıcı ihtiyaçlarını değerlendiren uygulama rehberi.",
+    "kind": "article",
+    "intro": "Excel bütçelerini ortak modele taşırken süreç, veri ve kullanıcı ihtiyaçlarını değerlendiren uygulama rehberi.",
+    "sections": [
+      {
+        "heading": "Geçiş ne zaman gündeme gelir?",
+        "paragraphs": [
+          "Bir varsayım değiştiğinde birçok dosyanın yeniden dolaşıma girmesi, hangi sürümün onaylı olduğunun belirsizleşmesi veya departmanların farklı hesap yapıları kullanması değerlendirme ihtiyacını gösterir. Bunlar tek başına belirli bir yazılımı zorunlu kılmaz; önce sorunun kaynağı ayrılmalıdır."
+        ]
+      },
+      {
+        "heading": "Dosya envanteri ve ortak iş kuralları",
+        "paragraphs": [
+          "Kullanılan şablonları, dosya sahiplerini, veri kaynaklarını ve yönetim çıktısını listeleyin. Aynı hesabı farklı biçimde hesaplayan şablonları tespit edin. Formülün neden yazıldığını anlamadan taşımak, geçmişteki geçici çözümleri yeni platformda kalıcılaştırabilir."
+        ]
+      },
+      {
+        "heading": "Önce bir örnek bütçe akışı seçin",
+        "paragraphs": [
+          "Bir departman veya iş biriminden başlayın. Geçmiş bir dönemi, ortak hesap ve organizasyon yapısına göre yeni modelde çalıştırın. Aynı veriyle eski dosyadaki ve yeni modeldeki sonucu karşılaştırın. Farkların hesaplama, yuvarlama, kur veya veri eşleme kaynaklı olup olmadığını açıklayın."
+        ]
+      },
+      {
+        "heading": "Excel’in rolü nasıl değişir?",
+        "paragraphs": [
+          "Excel tamamen kaldırılmak zorunda değildir. Kullanıcı analizleri ve uygun entegrasyonlar devam edebilir. Ancak resmî bütçe sürümü, ortak varsayımlar ve hesaplama kuralları için hangi ortamın esas alınacağı açık olmalıdır. IBM Planning Analytics’in Excel ve web seçenekleri, sürüm ve lisans kapsamına göre değerlendirilir."
+        ]
+      },
+      {
+        "heading": "Devreye alma kontrol listesi",
+        "paragraphs": [
+          "Kaynak veriler mutabık mı? Kullanıcı doğru departmana giriş yapabiliyor mu? Ortak varsayım güncellendiğinde beklenen rapor değişiyor mu? Resmî bütçe sürümü korunuyor mu? Bu soruların cevapları, yalnızca modelin açılmasından daha iyi kabul ölçütleri sağlar. İlk planlama dönemi için destek ve eğitim kapsamını da tanımlayın."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "IBM Planning Analytics — resmî ürün bilgisi",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/tr/rehberler/senaryo-planlama",
+    "title": "Finansal Senaryo Planlama Nasıl Yapılır?",
+    "description": "Kur, fiyat, hacim ve personel varsayımlarının finansal etkisini karşılaştırmak için senaryo planlama rehberi.",
+    "kind": "article",
+    "intro": "Kur, fiyat, hacim ve personel varsayımlarının finansal etkisini karşılaştırmak için senaryo planlama rehberi.",
+    "sections": [
+      {
+        "heading": "Senaryo, farklı dosya kopyası değildir",
+        "paragraphs": [
+          "Bir senaryo; belirli bir iş varsayımının sonuçlarını, ortak hesaplama mantığı altında değerlendirir. İyimser, temel veya aşağı yönlü gibi etiketlerden önce, bu senaryoların hangi kararı destekleyeceği belirlenmelidir. Varsayımları farklılaştırırken modelin hesap kuralları tutarlı kalmalıdır."
+        ]
+      },
+      {
+        "heading": "Değişkenleri ve bağımlılıkları belirleyin",
+        "paragraphs": [
+          "Satış hacmi, fiyat, kur, ücret ve yatırım tarihleri sık kullanılan örneklerdir. Bir fiyat değişikliği talebi etkiliyor mu? Yeni işe alım hangi ayda maliyet yaratıyor? Tahsilat vadesi nakit akışını nasıl değiştiriyor? Bu ilişkiler açıkça tanımlanmadığında senaryolar karşılaştırılabilir görünür, fakat farklı iş mantıkları kullanabilir."
+        ]
+      },
+      {
+        "heading": "Gelir tablosuyla sınırlı kalmayın",
+        "paragraphs": [
+          "Bir senaryonun kâr etkisi olumlu olsa bile stok, alacak veya yatırım ihtiyacı nakdi zorlayabilir. Gerekli kapsamda gelir tablosu, bilanço ve nakit akışını birlikte değerlendirin. Hangi sonuçların modelde hesaplandığını, hangilerinin dışarıdan girildiğini kullanıcılar görebilmelidir."
+        ]
+      },
+      {
+        "heading": "Karşılaştırmayı anlaşılır kılın",
+        "paragraphs": [
+          "Senaryo adı, varsayım sahibi, tarih ve açıklama kaydedilmelidir. Yönetim raporunda yalnızca toplam sonuç değil, farkı oluşturan başlıca etkenler gösterilmelidir. Baz senaryo değiştiğinde diğer senaryoların aynı veri dönemini kullandığını kontrol edin."
+        ]
+      },
+      {
+        "heading": "Karar ve takip",
+        "paragraphs": [
+          "Her senaryo için beklenen yönetim kararını ve yeniden değerlendirme koşulunu belirleyin. Kur veya hacim belirli bir varsayımdan uzaklaştığında hangi senaryo yeniden çalıştırılacak? Model, bu değerlendirme döngüsünü desteklemelidir; senaryo sonucu kesin bir gelecek tahmini olarak sunulmamalıdır."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "IBM Planning Analytics — resmî ürün bilgisi",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/tr/rehberler/personel-butcesi",
+    "title": "Personel Bütçesi ve İş Gücü Planlama",
+    "description": "Ücret, yan hak, işe alım ve organizasyon varsayımlarını ortak finans modeliyle ilişkilendiren personel bütçesi rehberi.",
+    "kind": "article",
+    "intro": "Ücret, yan hak, işe alım ve organizasyon varsayımlarını ortak finans modeliyle ilişkilendiren personel bütçesi rehberi.",
+    "sections": [
+      {
+        "heading": "Başlangıç kapsamı",
+        "paragraphs": [
+          "Pozisyon, departman, lokasyon, zaman ve maliyet türleri belirlenir. Kişi bazlı ayrıntının gerekli olup olmadığı ayrıca değerlendirilmelidir. Planlama için yeterli en düşük veri ayrıntısını kullanmak ve erişimleri iş sorumluluklarına göre ayırmak uygun bir başlangıçtır."
+        ]
+      },
+      {
+        "heading": "Maliyet bileşenleri",
+        "paragraphs": [
+          "Brüt ücret, prim, yan haklar ve işveren maliyetleri ayrı kalemler olarak ele alınır. Yasal oranlar ve uygulamalar, ilgili dönemin yetkili bordro veya insan kaynakları kaynaklarıyla doğrulanmalıdır. Sabit bir oranı bütün çalışanlara ve dönemlere uygulamak yanlış sonuç üretebilir."
+        ]
+      },
+      {
+        "heading": "İşe alım ve ücret senaryoları",
+        "paragraphs": [
+          "Yeni pozisyonun başlangıç ayı, ücret aralığı ve ilgili gider merkezini tanımlayın. Ücret güncellemesinin hangi ayda uygulanacağı açık olmalıdır. Yıllık bir toplamı aylara eşit dağıtmak yerine dönemsel etkileri göstermek, nakit ve gider tahminini daha anlaşılır kılar."
+        ]
+      },
+      {
+        "heading": "Finans ile ortak görünüm",
+        "paragraphs": [
+          "İnsan kaynaklarının pozisyon planı ile finansın gider merkezleri eşleştirilir. Gerçekleşen bordro verisiyle bütçenin karşılaştırılmasında organizasyon değişiklikleri ve açık pozisyonlar ayrıca açıklanmalıdır. IBM Planning Analytics modelleri bu planları ortak boyutlarda ilişkilendirmek için değerlendirilebilir."
+        ]
+      },
+      {
+        "heading": "Kabul ölçütleri",
+        "paragraphs": [
+          "Temsilî bir dönem için bordro toplamı ve model sonucu mutabık olmalıdır. İşe giriş tarihi değiştiğinde beklenen aylar etkilenmeli; yetkisi olmayan kullanıcı kişi veya birim ayrıntısını görememelidir. Erişim tasarımı ve verinin tutulma biçimi proje kapsamında ayrıca belirlenir; bu rehber hukuki uyum taahhüdü değildir."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "IBM Planning Analytics — resmî ürün bilgisi",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/tr/rehberler/nakit-akisi-planlama",
+    "title": "Nakit Akışı Planlama ve Bütçe İlişkisi",
+    "description": "Gelir-gider bütçesini tahsilat, ödeme ve yatırım zamanlamasıyla ilişkilendirerek nakit akışı planını oluşturun.",
+    "kind": "article",
+    "intro": "Gelir-gider bütçesini tahsilat, ödeme ve yatırım zamanlamasıyla ilişkilendirerek nakit akışı planını oluşturun.",
+    "sections": [
+      {
+        "heading": "Kâr ile nakit aynı ölçü değildir",
+        "paragraphs": [
+          "Satışın kaydedildiği dönem ile tahsil edildiği dönem farklı olabilir. Benzer biçimde gider kaydı, ödeme ve yatırım harcaması aynı zamana denk gelmeyebilir. Nakit planı bu zamanlama farklarını görünür kılmalıdır; gelir tablosu toplamlarını aynen aktarmak yeterli değildir."
+        ]
+      },
+      {
+        "heading": "Planlama girdileri",
+        "paragraphs": [
+          "Açılış nakit bakiyesi, beklenen tahsilatlar, tedarikçi ödemeleri, personel ödemeleri, yatırım takvimi ve finansman hareketleri belirlenir. Her girdi için para birimi, vade ve veri kaynağı tanımlanmalıdır. Vergi ve diğer yasal ödeme varsayımları yetkili şirket kaynaklarıyla doğrulanmalıdır."
+        ]
+      },
+      {
+        "heading": "Vade varsayımını modelleyin",
+        "paragraphs": [
+          "Satış planı ile tahsilat vadesini ayrı tutun. Yeni bir vade varsayımı girildiğinde hangi dönemlerde nakit farkı oluştuğu görülebilsin. Tedarikçi ödemeleri için de benzer biçimde ödeme takvimi veya vade yaklaşımı seçilir. Modelin kapsamadığı ödemeler raporda açıkça belirtilmelidir."
+        ]
+      },
+      {
+        "heading": "Senaryo ve değerlendirme",
+        "paragraphs": [
+          "Satış hacmi düşüşü, tahsilat gecikmesi veya yatırım tarihinin değişmesi birlikte incelenebilir. Finansman ihtiyacı değerlendirilirken yalnızca dönem sonu değil, dönem içindeki kritik nakit seviyeleri de dikkate alınmalıdır. Model çıktısı bir yönetim değerlendirmesini destekler; yatırım ya da finansman önerisi yerine geçmez."
+        ]
+      },
+      {
+        "heading": "Gerçekleşenle güncelleme",
+        "paragraphs": [
+          "Kapanan dönemin banka ve muhasebe kayıtlarını mutabık hâle getirin. Açılış bakiyesinin bir önceki kapanışla ilişkisini ve planlanan tahsilat/ödemelerin gerçekleşenle nasıl değiştirildiğini kontrol edin. Tekrarlı kayıtları önleyen açık kurallar, görünümün güvenilirliği için önemlidir."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "IBM Planning Analytics — resmî ürün bilgisi",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/tr/rehberler/butce-planlama-uygulama-kontrol-listesi",
+    "title": "Bütçe Planlama Projesi Kontrol Listesi",
+    "description": "Bütçe planlama projesinde kapsam, veri, model, kullanıcı testi ve devreye alma kararlarını netleştiren kontrol listesi.",
+    "kind": "article",
+    "intro": "Bütçe planlama projesinde kapsam, veri, model, kullanıcı testi ve devreye alma kararlarını netleştiren kontrol listesi.",
+    "sections": [
+      {
+        "heading": "Kapsamı kararlarla tanımlayın",
+        "paragraphs": [
+          "Hangi bütçe modülleri ilk sürümde yer alacak? Hangi şirket ve departmanlar katılacak? Yönetim hangi raporla hangi kararı alacak? Bu sorular yanıtlanmadan ayrıntılı ekran listesi oluşturmak, projenin amaçtan uzaklaşmasına yol açabilir."
+        ]
+      },
+      {
+        "heading": "Veri hazırlığını değerlendirin",
+        "paragraphs": [
+          "Kaynak sistemler, hesap ve organizasyon eşlemeleri, geçmiş veri dönemleri ve güncelleme sıklığı listelenmelidir. Kaynak verinin sahibi belirlenmeli; beklenen toplamlar ve mutabakat noktaları yazılmalıdır. Veri kalitesi sorunları model geliştirmeden bağımsız bir iş listesi olarak takip edilmelidir."
+        ]
+      },
+      {
+        "heading": "Modeli açıklanabilir hâle getirin",
+        "paragraphs": [
+          "Boyutlar, varsayımlar, hesap kuralları ve istisnalar belgelenmelidir. Kritik bir hesap için örnek veri ve beklenen sonuç hazırlanmalıdır. Yeni şirket, hesap veya departman eklendiğinde hangi adımların değişeceği açıklığa kavuşturulmalıdır."
+        ]
+      },
+      {
+        "heading": "Kullanıcı kabulünü bütçe döngüsüyle test edin",
+        "paragraphs": [
+          "Bir kullanıcı planını girebiliyor mu, sorumlusu değerlendirebiliyor mu, ortak varsayım değişince ilgili sonuçlar güncelleniyor mu? Gerçekleşen veri yükleniyor ve raporla mutabık oluyor mu? Tek tek ekranların açılması, bütün bütçe döngüsünün tamamlanabildiğini kanıtlamaz."
+        ]
+      },
+      {
+        "heading": "Devreye alma ve işletim",
+        "paragraphs": [
+          "İlk dönemde kullanıcı desteğini kimin sağlayacağı, değişikliklerin nasıl talep edileceği ve modelin hangi sıklıkta güncelleneceği belirlenmelidir. Proje tesliminin yanında işletim sorumlulukları ve eğitim çıktıları da yazılı olmalıdır. Süre, maliyet ve kabul ölçütleri, bu kapsam üzerinden kararlaştırılır."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "IBM Planning Analytics — resmî ürün bilgisi",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/tr/basari-hikayeleri/bankacilik-butce-planlama",
+    "title": "Bankacılıkta Entegre Bütçe Planlama Uygulaması",
+    "description": "Ereteam’in yayımlanmış bankacılık uygulamasından: bütçe şablonlarının IBM Planning Analytics üzerinde ortak çalışma alanında birleştirilmesi.",
+    "kind": "case",
+    "intro": "Bir Türk perakende bankası için bütçe planlama ve tahminleme platformu tasarlandı ve uygulandı. Bu özet, Ereteam’in mevcut başarı hikâyesinde yayımlanan kapsamı aktarır; müşteri adı paylaşılmaz.",
+    "sections": [
+      {
+        "heading": "Uygulama kapsamı",
+        "paragraphs": [
+          "Ayrı bütçe şablonları, IBM Planning Analytics üzerinde ortak bir çalışma alanında bir araya getirildi. Çalışma; entegre bütçe ve tahminleme platformunun tasarlanmasını ve uygulanmasını kapsadı."
+        ]
+      },
+      {
+        "heading": "Yayımlanan sonuç",
+        "paragraphs": [
+          "Elle yapılan Excel konsolidasyonunun yerine ortak bir planlama ortamı oluşturuldu. İş birimleri için finansal planın aynı sürümüne dayanan bir görünüm sağlandı. Burada yalnızca daha önce yayımlanan uygulama ve sonuç özeti aktarılmaktadır; yeni bir performans tahmini verilmemektedir."
+        ]
+      },
+      {
+        "heading": "Teknolojiler",
+        "paragraphs": [
+          "Mevcut vaka kaydında IBM Cognos TM1, IBM Planning Analytics ve REST API yer alır. Müşteriye özel model ayrıntıları ve kaynak sistem yapılandırması bu kamuya açık özette paylaşılmamaktadır."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "Ereteam yayımlanmış başarı hikâyeleri",
+        "url": "/use-cases"
+      },
+      {
+        "label": "IBM Planning Analytics",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/tr/basari-hikayeleri/bankacilik-is-gucu-planlama",
+    "title": "Bankacılıkta İş Gücü ve Personel Planlama",
+    "description": "İnsan kaynakları ve finansın personel senaryolarını ortak bütçeyle ilişkilendirdiği Ereteam uygulamasının yayımlanmış özeti.",
+    "kind": "case",
+    "intro": "Bir banka için insan kaynakları analitiği ve iş gücü planlama çözümü geliştirildi. Bu sayfa, Ereteam’in mevcut başarı hikâyesindeki kamuya açık kapsam ve sonuçların Türkçe özetidir.",
+    "sections": [
+      {
+        "heading": "Uygulama kapsamı",
+        "paragraphs": [
+          "İnsan kaynakları ekibinin çalışan sayısı senaryolarını modellemesi, personel maliyetlerini izlemesi ve iş gücü planını finansal bütçeyle ilişkilendirmesi için ortak bir çözüm kuruldu."
+        ]
+      },
+      {
+        "heading": "Yayımlanan sonuç",
+        "paragraphs": [
+          "İnsan kaynakları ve finans için çalışan sayısı planlamasında ortak bir platform sağlandı. Ücret artışı ve işe alım planları için what-if senaryoları oluşturulabildi. Sonuç, mevcut yayımlanmış vaka kaydındaki niteliksel kapsamla sınırlıdır."
+        ]
+      },
+      {
+        "heading": "Teknolojiler",
+        "paragraphs": [
+          "Vaka kaydında IBM Cognos TM1, IBM Planning Analytics ve SQL Server yer alır. Kişisel veriler, müşteri adı veya kuruma özel yapılandırma bilgisi bu sayfada paylaşılmaz."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "Ereteam yayımlanmış başarı hikâyeleri",
+        "url": "/use-cases"
+      },
+      {
+        "label": "IBM Planning Analytics",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/services/ibm-planning-analytics",
+    "title": "IBM Planning Analytics & TM1 Consulting",
+    "description": "IBM Planning Analytics and TM1 consulting for budgeting, forecasting, scenario models, data integration, implementation and support.",
+    "kind": "service",
+    "intro": "Ereteam designs and implements IBM Planning Analytics models that connect finance and operational planning. We work on process design, data integration, TM1 models, user testing and support through the first planning cycle.",
+    "sections": [
+      {
+        "heading": "Planning Analytics and TM1",
+        "paragraphs": [
+          "IBM Planning Analytics uses the TM1 multidimensional calculation engine. It can connect finance, workforce, sales and operational plans through shared dimensions and business rules. Platform fit depends on planning complexity, users and the existing data architecture."
+        ]
+      },
+      {
+        "heading": "Implementation scope",
+        "paragraphs": [
+          "Our work includes revenue and expense planning, OPEX and CAPEX, cash flow, workforce plans, rolling forecasts and scenario modelling. We define dimensions, hierarchies, calculation rules and source-to-model mappings around the decisions finance needs to make.",
+          "Web and Excel interfaces are assessed against the selected edition and licensing scope. Source-system connectivity depends on available interfaces, required update frequency and project scope; not every connection is a ready-made or real-time integration."
+        ]
+      },
+      {
+        "heading": "Delivery and ownership",
+        "paragraphs": [
+          "We begin with the planning process, data dependencies and expected outputs. A focused model is tested with finance users against actuals and representative business cases. Training, first-cycle support and ongoing model ownership are agreed as part of delivery."
+        ]
+      },
+      {
+        "heading": "Discuss your planning model",
+        "paragraphs": [
+          "Bring your current budget templates, data-source list and the steps that create the most manual work. We can use these to define an initial scope, acceptance criteria and the appropriate deployment and support options."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "IBM Planning Analytics",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      },
+      {
+        "label": "Ereteam in the IBM partner directory",
+        "url": "https://www.ibm.com/partnerplus/directory/company/9601"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/services/budget-planning",
+    "title": "Enterprise Budget Planning & Forecasting",
+    "description": "Connect revenue, expenses, workforce, CAPEX and cash flow in an enterprise budget planning model with Ereteam.",
+    "kind": "service",
+    "intro": "Ereteam helps finance teams connect corporate targets to operational assumptions and build a shared process for budgets, actuals and forecasts. The engagement covers planning design, data flows, models, reporting and user acceptance.",
+    "sections": [
+      {
+        "heading": "A shared planning framework",
+        "paragraphs": [
+          "Accounts, legal entities, departments, currencies, periods and versions provide a common structure. Revenue volumes and prices, hiring dates, compensation assumptions and investment schedules can then be linked to financial outcomes."
+        ]
+      },
+      {
+        "heading": "Budgets, actuals and forecasts",
+        "paragraphs": [
+          "The approved budget remains a reference point. Actuals are mapped from source systems, while the latest forecast reflects current assumptions. Keep these versions separate so management can explain what changed and why."
+        ]
+      },
+      {
+        "heading": "From spreadsheets to connected planning",
+        "paragraphs": [
+          "Begin by identifying the official plan, the owner of each input and the rules behind the spreadsheets. Preserve useful Excel analysis while bringing shared assumptions and calculations into a defined model. IBM Planning Analytics is one platform we assess against the business requirements."
+        ]
+      },
+      {
+        "heading": "Acceptance and support",
+        "paragraphs": [
+          "Test a full planning cycle: data loading, input, review, scenario changes and management reporting. Agree reconciliation checks, training and support responsibilities before go-live. Cost and timing depend on the chosen scope and integrations."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "IBM Planning Analytics",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  }
+]

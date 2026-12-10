@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 
 const columns = [
-  { title: "Expertise", links: [["Data, Cloud & AI", "/services/data-cloud-ai"], ["Financial Performance", "/services/financial-performance-intelligence"], ["Marketing Intelligence", "/services/marketing-intelligence"]] },
+  { title: "Expertise", links: [["Data, Cloud & AI", "/services/data-cloud-ai"], ["Financial Performance", "/services/financial-performance-intelligence"], ["IBM Planning Analytics", "/services/ibm-planning-analytics"], ["Budget Planning", "/services/budget-planning"], ["Türkçe", "/tr"], ["Marketing Intelligence", "/services/marketing-intelligence"]] },
   { title: "Products", links: [["Obserian", "/products/obserian"], ["Pharmeta", "/products/pharmeta"], ["Maturytics", "/products/maturytics"]] },
   { title: "Company", links: [["About", "/about/company"], ["Partners", "/partners"], ["Careers", "/about/careers"], ["Contact", "/contact"]] },
   { title: "Resources", links: [["Articles", "/insights/articles"], ["Success Stories", "/use-cases"], ["Ereteam on LinkedIn", "/social-media"], ["Privacy", "/privacy-policy"]] },
@@ -17,7 +17,7 @@ export default function Footer() {
   if (pathname.startsWith("/presales") || pathname.startsWith("/spark")) return null;
 
   return (
-    <footer className="border-t border-white/15 bg-[#071A2A] text-white">
+    <footer lang="en" className="border-t border-white/15 bg-[#071A2A] text-white">
       <div className="site-container py-16 lg:py-24">
         <div className="grid gap-14 border-b border-white/15 pb-16 lg:grid-cols-[1.35fr_1fr] lg:pb-24">
           <div>

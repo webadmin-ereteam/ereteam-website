@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import ArticleShareActions from "@/components/insights/ArticleShareActions";
 import JsonLd from "@/components/seo/JsonLd";
 import { absoluteUrl, breadcrumbSchema, createPageMetadata, SITE_URL } from "@/lib/seo";
-import { getSoroArticle } from "@/lib/soro";
+import { financeArticle } from "@/lib/website/planning";
+import { getSoroArticle, getArticleByAlias } from "@/lib/soro";
 
 export const dynamic = "force-dynamic";
 
@@ -15,27 +16,31 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const article = await getSoroArticle(slug);
   if (!article) return { title: "Article Not Found", robots: { index: false, follow: false } };
-  return createPageMetadata({
+  const metadata = createPageMetadata({
     title: article.title,
     description: article.excerpt || "Read the latest Ereteam perspective.",
     path: `/insights/articles/${article.slug}`,
     image: article.image,
+    locale: article.language === "tr" ? "tr_TR" : "en_US",
   });
+  return { ...metadata, openGraph: { ...metadata.openGraph, type: "article", publishedTime: article.publishedAt, authors: [SITE_URL] } };
 }
 
-function formatDate(value?: string) {
+function formatDate(value?: string, locale = "en") {
   if (!value) return undefined;
-  return new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(new Date(value));
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(new Date(value));
 }
 
 export default async function ArticlePage({ params }: PageProps) {
   const { slug } = await params;
   const article = await getSoroArticle(slug);
-  if (!article) notFound();
+  if (!article) { const alias = await getArticleByAlias(slug); if (alias) permanentRedirect(`/insights/articles/${alias.slug}`); notFound(); }
   const path = `/insights/articles/${article.slug}`;
+  const finance = financeArticle(article.title);
+  const tr = article.language === "tr";
 
   return (
-    <main className="detail-page">
+    <div className="detail-page" lang={tr ? "tr" : "en"}>
       <JsonLd data={[{
         "@context": "https://schema.org",
         "@type": "Article",
@@ -43,6 +48,7 @@ export default async function ArticlePage({ params }: PageProps) {
         description: article.excerpt,
         image: article.image,
         datePublished: article.publishedAt,
+        inLanguage: tr ? "tr-TR" : "en-US",
         author: { "@type": "Organization", name: article.author || "Ereteam", url: SITE_URL },
         publisher: { "@id": `${SITE_URL}/#organization` },
         mainEntityOfPage: absoluteUrl(path),
@@ -50,14 +56,14 @@ export default async function ArticlePage({ params }: PageProps) {
 
       <section className="detail-hero bg-[#071A2A] pb-14 pt-32 text-white lg:pb-20 lg:pt-40">
         <div className="site-container">
-          <Link href="/insights/articles" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60 transition-colors hover:text-white"><ArrowLeft size={15} /> All articles</Link>
+          <Link href="/insights/articles" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.12em] text-white/60 transition-colors hover:text-white"><ArrowLeft size={15} /> {tr ? "Tüm yazılar" : "All articles"}</Link>
           <div className="mt-10">
             <p className="site-kicker">{article.category || "Ereteam insight"}</p>
           </div>
           <h1 className="site-page-title site-page-title--compact mt-5 max-w-5xl">{article.title}</h1>
           <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/60">
             {article.author && <span>{article.author}</span>}
-            {formatDate(article.publishedAt) && <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>}
+            {formatDate(article.publishedAt, tr ? "tr" : "en") && <time dateTime={article.publishedAt}>{formatDate(article.publishedAt, tr ? "tr" : "en")}</time>}
           </div>
         </div>
       </section>
@@ -69,12 +75,21 @@ export default async function ArticlePage({ params }: PageProps) {
             <ArticleShareActions title={article.title} shareVersion={article.shareVersion} />
           </article>
           <aside className="border-t border-[#071A2A]/15 pt-6 lg:border-l lg:border-t-0 lg:pl-8" aria-label="Article information">
-            <p className="text-xs font-bold uppercase tracking-[.16em] text-[#B96F38]">Ereteam perspective</p>
+            <p className="text-xs font-bold uppercase tracking-[.16em] text-[#B96F38]">Related expertise</p>
             <p className="mt-4 text-sm leading-7 text-text-muted">Explore practical ideas from our work across enterprise data, cloud, AI and performance.</p>
-            <Link href="/contact" className="site-button mt-7">Start a conversation</Link>
+            <div className="mt-6 space-y-5 text-sm leading-7 text-brand-dark">
+              {finance ? <>
+              <Link className="block underline" href="/services/ibm-planning-analytics">IBM Planning Analytics &amp; TM1 consulting</Link>
+              <Link className="block underline" href="/services/budget-planning">Budget planning and forecasting</Link>
+              <Link className="block underline" href="/tr">Türkçe planlama rehberleri</Link>
+              <a className="block underline" href="https://www.ibm.com/products/planning-analytics" target="_blank" rel="noopener noreferrer">IBM Planning Analytics: official product documentation</a>
+              </> : <><Link className="block underline" href="/services/data-cloud-ai">Data, cloud and AI consulting</Link><Link className="block underline" href="/products/obserian">Data quality and governance with Obserian</Link><Link className="block underline" href="/use-cases">Published enterprise implementations</Link></>}
+            </div>
+            <p className="mt-7 text-xs leading-6 text-text-muted">This article is distributed through an automated publishing feed. Check current product capabilities and availability against the official vendor documentation.</p>
+            <Link href="/contact" className="site-button mt-7" data-analytics-event="planning_contact_click">Start a conversation</Link>
           </aside>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

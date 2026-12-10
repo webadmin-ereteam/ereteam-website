@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 const services = [
   {
     title: "Financial Performance & Intelligence",
-    description: "Integrated planning, budgeting, forecasting, consolidation and management reporting—designed around how your finance team actually operates.",
+    description: "IBM Planning Analytics and TM1 consulting for integrated budgeting, rolling forecasts, financial consolidation and management reporting—designed around how your finance team operates.",
     href: "/services/financial-performance-intelligence",
     image: "/images/editorial/service-finance-v2.png",
   },
@@ -41,6 +41,7 @@ export default function ServicesSection() {
               <div className="pr-4">
                 <h3 className="site-display text-3xl text-brand-dark transition-colors group-hover:text-brand-primary sm:text-4xl">{service.title}</h3>
                 <p className="mt-5 max-w-2xl text-sm leading-7 text-text-muted">{service.description}</p>
+                {service.href.includes("financial-performance") && <div className="mt-5 flex flex-wrap gap-5 text-sm text-brand-dark"><Link href="/services/ibm-planning-analytics" className="underline underline-offset-4">IBM Planning Analytics &amp; TM1</Link><Link href="/tr/cozumler/butce-planlama" className="underline underline-offset-4" lang="tr">Kurumsal bütçe planlama</Link></div>}
                 <Link href={service.href} className="mt-7 inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[.12em] text-brand-dark">Explore capability <ArrowUpRight size={15} /></Link>
               </div>
               <Link href={service.href} className="relative mt-7 block aspect-[16/9] overflow-hidden bg-brand-dark lg:mt-0">

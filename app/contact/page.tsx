@@ -105,6 +105,7 @@ export default function ContactPage() {
       });
       if (res.ok) {
         setSubmitted(true);
+        if (window.__cookieYesAnalyticsAllowed && window.__ereteamGaInitialized) window.gtag("event", "generate_lead", { form_name: "website_contact", page_path: "/contact" });
       } else {
         setErrors({ message: "Something went wrong. Please try again or email us directly." });
       }

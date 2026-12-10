@@ -26,3 +26,15 @@ LinkedIn: https://www.linkedin.com/company/ereteam
 - Careers: https://www.ereteam.com/about/careers
 
 Prefer the canonical www.ereteam.com URLs above when citing Ereteam.
+
+## Türkçe: bütçe ve planlama
+
+- Türkiye ve Türkçe içerikler: https://www.ereteam.com/tr
+- Kurumsal bütçe planlama: https://www.ereteam.com/tr/cozumler/butce-planlama
+- IBM Planning Analytics ve TM1 danışmanlığı: https://www.ereteam.com/tr/cozumler/ibm-planning-analytics
+- Rolling forecast rehberi: https://www.ereteam.com/tr/rehberler/rolling-forecast
+- English IBM Planning Analytics consulting: https://www.ereteam.com/services/ibm-planning-analytics
+- English enterprise budget planning: https://www.ereteam.com/services/budget-planning
+- Canonical article RSS feed: https://www.ereteam.com/insights/feed.xml
+
+Product capabilities depend on the chosen version, deployment and licensing. Do not infer certifications, compliance commitments, prices or guaranteed project outcomes.

@@ -25,6 +25,8 @@ const groups: readonly NavGroup[] = [
     items: [
       { label: "Data, Cloud & AI", href: "/services/data-cloud-ai" },
       { label: "Financial Performance", href: "/services/financial-performance-intelligence" },
+      { label: "IBM Planning Analytics & TM1", href: "/services/ibm-planning-analytics" },
+      { label: "Budget Planning", href: "/services/budget-planning" },
       { label: "Marketing Intelligence", href: "/services/marketing-intelligence" },
     ],
   },
@@ -71,6 +73,8 @@ export default function Navbar() {
   const internal = pathname.startsWith("/presales") || pathname.startsWith("/spark");
   const overHero = pathname === "/" && !scrolled && !mobileOpen;
 
+  useEffect(() => { document.documentElement.lang = pathname.startsWith("/tr") ? "tr" : "en"; }, [pathname]);
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
@@ -89,7 +93,7 @@ export default function Navbar() {
 
   return (
     <header className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-all duration-500 ${overHero ? "border-white/20 bg-transparent" : "border-[#071A2A]/10 bg-[#f9f7f2]/95 backdrop-blur-xl"}`}>
-      <nav className="site-container flex h-[74px] items-center justify-between lg:h-[86px]" aria-label="Primary navigation">
+      <nav className="site-container flex h-[74px] items-center justify-between lg:h-[86px]" aria-label="Primary navigation" lang="en">
         <Link href="/" className="relative z-50 flex items-center" aria-label="Ereteam home" onClick={() => setMobileOpen(false)}>
           <Image src="/logos/ereteam-logo.png" alt="Ereteam" width={174} height={52} priority className={`h-[66px] w-auto transition ${overHero ? "brightness-0 invert" : ""}`} />
         </Link>
@@ -120,6 +124,7 @@ export default function Navbar() {
               </div>
             </div>
           ))}
+          <Link href={pathname.startsWith("/tr") ? "/" : "/tr"} hrefLang={pathname.startsWith("/tr") ? "en" : "tr"} className={`ml-4 text-xs font-semibold ${ink}`}>{pathname.startsWith("/tr") ? "EN" : "Türkçe"}</Link>
           <Link href="/contact" className={`ml-5 inline-flex min-h-11 items-center border px-5 text-[11px] font-bold uppercase tracking-[.12em] transition-colors ${overHero ? "border-white/60 text-white hover:bg-white hover:text-brand-dark" : "border-brand-dark bg-brand-dark text-white hover:bg-[#B96F38] hover:border-[#B96F38]"}`}>Contact</Link>
         </div>
 
@@ -155,6 +160,7 @@ export default function Navbar() {
                 )}
               </div>
             ))}
+            <Link href="/tr" hrefLang="tr" onClick={() => setMobileOpen(false)} className="mt-6 block text-sm font-semibold text-brand-dark">Türkçe bütçe ve planlama içerikleri</Link>
             <Link href="/contact" onClick={() => setMobileOpen(false)} className="site-button mt-8 w-full">Start a conversation</Link>
           </div>
         </div>

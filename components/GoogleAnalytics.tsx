@@ -141,5 +141,16 @@ export default function GoogleAnalytics() {
     });
   }, [analyticsAllowed, isInternalArea, pathname]);
 
+  useEffect(() => {
+    if (!analyticsAllowed || isInternalArea) return;
+    const trackPlanningContact = (event: MouseEvent) => {
+      const target = event.target instanceof Element ? event.target.closest("[data-analytics-event]") : null;
+      if (target?.getAttribute("data-analytics-event") !== "planning_contact_click") return;
+      window.gtag("event", "planning_contact_click", { page_path: pathname, content_language: pathname.startsWith("/tr") ? "tr" : "en" });
+    };
+    document.addEventListener("click", trackPlanningContact);
+    return () => document.removeEventListener("click", trackPlanningContact);
+  }, [analyticsAllowed, isInternalArea, pathname]);
+
   return null;
 }

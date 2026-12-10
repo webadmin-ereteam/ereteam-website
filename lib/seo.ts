@@ -13,6 +13,8 @@ type PageMetadataOptions = {
   image?: string;
   keywords?: string[];
   absoluteTitle?: boolean;
+  locale?: "en_US" | "tr_TR";
+  languages?: Record<string, string>;
 };
 
 export function absoluteUrl(path = "/") {
@@ -26,6 +28,8 @@ export function createPageMetadata({
   image = "/opengraph-image",
   keywords,
   absoluteTitle = false,
+  locale = "en_US",
+  languages,
 }: PageMetadataOptions): Metadata {
   const socialTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
 
@@ -33,10 +37,10 @@ export function createPageMetadata({
     title: absoluteTitle ? { absolute: title } : title,
     description,
     keywords,
-    alternates: { canonical: path },
+    alternates: { canonical: path, ...(languages ? { languages } : {}) },
     openGraph: {
       type: "website",
-      locale: "en_US",
+      locale,
       siteName: SITE_NAME,
       url: path,
       title: socialTitle,
@@ -117,7 +121,7 @@ export const websiteSchema = {
   name: SITE_NAME,
   alternateName: "Ereteam Analytics",
   url: SITE_URL,
-  inLanguage: "en-US",
+  inLanguage: ["en-US", "tr-TR"],
   publisher: { "@id": `${SITE_URL}/#organization` },
 };
 

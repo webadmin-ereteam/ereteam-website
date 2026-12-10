@@ -67,6 +67,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <head>
+        <link rel="alternate" type="application/rss+xml" title="Ereteam Articles" href="https://www.ereteam.com/insights/feed.xml" />
         <script
           id="google-consent-default"
           dangerouslySetInnerHTML={{

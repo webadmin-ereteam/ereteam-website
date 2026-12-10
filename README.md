@@ -12,7 +12,7 @@ their business logic and documentation must remain separate.
 
 ## Technology
 
-- Next.js 14 App Router, React 18, TypeScript, Tailwind CSS
+- Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4
 - PostgreSQL (Neon) with Prisma
 - Sanity CMS for marketing content
 - Groq for the three AI assistants
@@ -40,6 +40,7 @@ Read the relevant product document before changing a product:
 - `PRESALES.md`
 - `SPARK.md`
 - `WEBSITE_AI.md`
+- `docs/SEO.md` for public-site language, article archives, redirects and search verification
 - `AGENTS.md` for repository-specific engineering rules
 
 ## Local Setup

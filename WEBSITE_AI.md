@@ -68,3 +68,12 @@ model can be active while the full site prompt still exceeds the account limit.
 Production deploys from `main` through Vercel. After pushing, wait for the Vercel
 commit status to succeed and repeat the POST against
 `https://www.ereteam.com/api/chat`.
+
+## Planning pages and article freshness
+
+The public context lists `/tr`, the two Turkish planning services, and their
+English equivalents. Prefer these exact local pages for Turkish budgeting and
+IBM Planning Analytics questions. Context key is `chat-context-v7`. Keep the
+existing four-article and prompt-size limits. Soro reads bypass upstream cached
+feeds and preserve old posts in the independent public `WebsiteArticle` archive;
+see `docs/SEO.md`. Do not imply automated feed content received expert review.
