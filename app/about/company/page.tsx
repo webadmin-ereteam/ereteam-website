@@ -1,5 +1,6 @@
+import { localizeTree } from "@/lib/website/localize";
+import type { SiteLocale } from "@/lib/website/locales";
 export const revalidate = 60;
-
 import { Metadata } from "next";
 import Link from "next/link";
 import { getPartnersBoard, SanityTeamMember } from "@/lib/sanity/queries";
@@ -10,72 +11,52 @@ import JsonLd from "@/components/seo/JsonLd";
 import { absoluteUrl, breadcrumbSchema, SITE_URL } from "@/lib/seo";
 import { Building2 } from "lucide-react";
 import EditorialOverviewHero from "@/components/sections/EditorialOverviewHero";
-
 export const metadata: Metadata = createPageMetadata({
-  title: "Company – About Ereteam",
-  description:
-    "Learn about Ereteam: our story, mission, approach, and partners. 25 years of enterprise data & analytics expertise.",
-  path: "/about/company",
-  image: "/images/ai/about_bg.png",
-  keywords: ["Ereteam company", "enterprise analytics consultancy", "data consulting USA", "data consulting Türkiye"],
+    title: "Company – About Ereteam",
+    description: "Learn about Ereteam: our story, mission, approach, and partners. 25 years of enterprise data & analytics expertise.",
+    path: "/about/company",
+    image: "/images/ai/about_bg.png",
+    keywords: ["Ereteam company", "enterprise analytics consultancy", "data consulting USA", "data consulting Türkiye"],
 });
-
 const stats = [
-  { value: "2001", label: "Founded" },
-  { value: "25+", label: "Years of expertise" },
-  { value: "80+", label: "Data professionals" },
-  { value: "100+", label: "Enterprise clients" },
-  { value: "17", label: "Countries served" },
-  { value: "3", label: "Proprietary products" },
+    { value: "2001", label: "Founded" },
+    { value: "25+", label: "Years of expertise" },
+    { value: "80+", label: "Data professionals" },
+    { value: "100+", label: "Enterprise clients" },
+    { value: "17", label: "Countries served" },
+    { value: "3", label: "Proprietary products" },
 ];
-
 const pillars = [
-  {
-    title: "Deep Specialization",
-    description:
-      "We focus exclusively on data and analytics — no infrastructure projects, no ERP implementations, no digital marketing. This singular focus means every engagement benefits from 25 years of accumulated patterns, accelerators, and hard-won lessons from the most complex data environments in the world.",
-  },
-  {
-    title: "Business First, Technology Second",
-    description:
-      "We start every engagement by understanding the business problem, not by recommending a technology. Our vendor-agnostic approach means we select the right tool for your needs, and our hands-on experience across 7+ platforms helps us put those choices into practice.",
-  },
-  {
-    title: "Outcomes Over Outputs",
-    description:
-      "We measure our success by your business outcomes — budget cycles shortened, revenues grown, costs reduced, risks mitigated. We stay engaged beyond implementation to ensure adoption, deliver training, and evolve solutions as your business evolves.",
-  },
+    {
+        title: "Deep Specialization",
+        description: "We focus exclusively on data and analytics — no infrastructure projects, no ERP implementations, no digital marketing. This singular focus means every engagement benefits from 25 years of accumulated patterns, accelerators, and hard-won lessons from the most complex data environments in the world.",
+    },
+    {
+        title: "Business First, Technology Second",
+        description: "We start every engagement by understanding the business problem, not by recommending a technology. Our vendor-agnostic approach means we select the right tool for your needs, and our hands-on experience across 7+ platforms helps us put those choices into practice.",
+    },
+    {
+        title: "Outcomes Over Outputs",
+        description: "We measure our success by your business outcomes — budget cycles shortened, revenues grown, costs reduced, risks mitigated. We stay engaged beyond implementation to ensure adoption, deliver training, and evolve solutions as your business evolves.",
+    },
 ];
-
-const LinkedInIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-  </svg>
-);
-
-export default async function CompanyPage() {
-  const partnersBoard = await getPartnersBoard();
-
-  return (
-    <>
-      <JsonLd data={[{
-        "@context": "https://schema.org",
-        "@type": "AboutPage",
-        "@id": `${absoluteUrl("/about/company")}#about`,
-        name: "About Ereteam",
-        url: absoluteUrl("/about/company"),
-        about: { "@id": `${SITE_URL}/#organization` },
-      }, breadcrumbSchema([{ name: "Home", path: "/" }, { name: "About", path: "/about" }, { name: "Company", path: "/about/company" }])]} />
-      <EditorialOverviewHero
-        eyebrow="Our company"
-        title="Built around data. Built for impact."
-        description="Since 2001, Ereteam has been at the forefront of enterprise data and analytics. We are specialists who believe that data, properly harnessed, has the power to transform organizations."
-        railLabel="One specialist focus"
-        railText="Enterprise data systems that improve real decisions—not technology implemented for its own sake."
-        icon={Building2}
-        backHref="/about"
-        backLabel="About Ereteam"
-      />
+const LinkedInIcon = () => (<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+  </svg>);
+export default async function CompanyPage({ locale = "en" }: {
+    locale?: SiteLocale;
+} = {}) {
+    const partnersBoard = await getPartnersBoard(locale);
+    return localizeTree((<>
+      <JsonLd locale={locale} data={[{
+                "@context": "https://schema.org",
+                "@type": "AboutPage",
+                "@id": `${absoluteUrl("/about/company")}#about`,
+                name: "About Ereteam",
+                url: absoluteUrl("/about/company"),
+                about: { "@id": `${SITE_URL}/#organization` },
+            }, breadcrumbSchema([{ name: "Home", path: "/" }, { name: "About", path: "/about" }, { name: "Company", path: "/about/company" }])]}/>
+      <EditorialOverviewHero eyebrow="Our company" title="Built around data. Built for impact." description="Since 2001, Ereteam has been at the forefront of enterprise data and analytics. We are specialists who believe that data, properly harnessed, has the power to transform organizations." railLabel="One specialist focus" railText="Enterprise data systems that improve real decisions—not technology implemented for its own sake." icon={Building2} backHref="/about" backLabel="About Ereteam" locale={locale}/>
 
       {/* 25th Anniversary Banner */}
       <section className="bg-brand-magenta/10 border-y border-brand-magenta/30 py-4">
@@ -117,21 +98,14 @@ export default async function CompanyPage() {
               </p>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {stats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className={`rounded-2xl p-6 text-center border ${
-                    stat.label === "Founded"
-                      ? "bg-brand-magenta/10 border-brand-magenta/30"
-                      : "bg-brand-light border-gray-200"
-                  }`}
-                >
+              {stats.map((stat) => (<div key={stat.label} className={`rounded-2xl p-6 text-center border ${stat.label === "Founded"
+                ? "bg-brand-magenta/10 border-brand-magenta/30"
+                : "bg-brand-light border-gray-200"}`}>
                   <div className={`text-3xl font-extrabold mb-1 ${stat.label === "Founded" ? "text-brand-magenta" : "text-brand-primary"}`}>
                     {stat.value}
                   </div>
                   <div className="text-xs text-text-muted font-medium">{stat.label}</div>
-                </div>
-              ))}
+                </div>))}
             </div>
           </div>
         </div>
@@ -149,92 +123,35 @@ export default async function CompanyPage() {
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {pillars.map((pillar) => (
-              <div
-                key={pillar.title}
-                className="bg-white rounded-2xl p-8 border border-gray-200 shadow-xs"
-              >
-                <div className="mb-5 h-1 w-10 bg-brand-primary/55" />
+            {pillars.map((pillar) => (<div key={pillar.title} className="bg-white p-8 border border-[#071A2A]/15">
+                <div className="mb-5 h-1 w-10 bg-brand-primary/55"/>
                 <h3 className="text-lg font-bold text-brand-dark mb-3">
                   {pillar.title}
                 </h3>
                 <p className="text-sm text-text-body leading-relaxed">
                   {pillar.description}
                 </p>
-              </div>
-            ))}
+              </div>))}
           </div>
         </div>
       </section>
 
       {/* Partners Board */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mx-auto text-center mb-14">
-            <p className="text-sm font-medium text-brand-magenta uppercase tracking-widest mb-2">
-              Ownership
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-dark">
-              Partners Board
-            </h2>
-            <p className="mt-4 text-text-muted leading-relaxed">
-              The partners shaping Ereteam&apos;s long-term direction, client commitment,
-              and specialist culture.
-            </p>
-          </div>
-          {partnersBoard.length === 0 ? (
-            <p className="text-center text-gray-400">Partners Board information coming soon.</p>
-          ) : (
-            <div className="mx-auto max-w-7xl overflow-hidden bg-brand-dark/15 p-px">
-              <div className="grid grid-cols-2 gap-px sm:grid-cols-3 lg:grid-cols-5">
-                {partnersBoard.map((person: SanityTeamMember) => (
-                  <article
-                    key={person._id}
-                    className="group flex min-w-0 flex-col bg-[#F4F0E8] p-3 transition-colors hover:bg-white sm:p-4"
-                  >
-                    {person.imagePartners || person.image ? (
-                      <div className="aspect-square w-full overflow-hidden bg-white">
-                        <Image
-                          src={urlFor(person.imagePartners || person.image).width(600).height(600).fit('crop').url()}
-                          alt={person.name}
-                          width={600}
-                          height={600}
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]"
-                        />
-                      </div>
-                    ) : (
-                      <div className="flex aspect-square w-full items-center justify-center bg-brand-primary/10 text-4xl font-bold text-brand-primary">
-                        {person.name.charAt(0)}
-                      </div>
-                    )}
-                    <div className="flex min-h-28 flex-1 items-start justify-between gap-3 pt-4 sm:min-h-32 sm:pt-5">
-                      <div className="min-w-0 text-left">
-                        <p className="text-base font-semibold leading-tight text-brand-dark sm:text-lg">
-                          {person.name}
-                        </p>
-                        {person.title && (
-                          <p className="mt-2 text-xs font-medium leading-5 text-brand-primary sm:text-sm">
-                            {person.title}
-                          </p>
-                        )}
-                      </div>
-                      {person.linkedIn && (
-                        <a
-                          href={person.linkedIn}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[#0A66C2]/22 text-[#0A66C2] transition-colors hover:bg-[#0A66C2] hover:text-white"
-                          aria-label={`${person.name} LinkedIn`}
-                        >
-                          <LinkedInIcon />
-                        </a>
-                      )}
-                    </div>
-                  </article>
-                ))}
+      <section id="partners-board" className="border-y border-[#071A2A]/15 bg-[#f9f7f2] py-20 lg:py-28">
+        <div className="site-container">
+          <header className="mb-12 grid gap-6 border-b border-[#071A2A]/15 pb-10 lg:grid-cols-[1fr_1fr] lg:items-end">
+            <div><p className="site-kicker">Ownership</p><h2 className="site-display mt-5 text-4xl text-brand-dark sm:text-5xl">Partners Board</h2></div>
+            <p className="max-w-xl text-base leading-8 text-text-muted lg:justify-self-end">The partners shaping Ereteam&apos;s long-term direction, client commitment, and specialist culture.</p>
+          </header>
+          {partnersBoard.length === 0 ? <p className="py-10 text-text-muted">Partners Board information coming soon.</p> : <div className="grid grid-cols-2 border-l border-t border-[#071A2A]/15 lg:grid-cols-3">
+            {partnersBoard.map((person: SanityTeamMember) => <article key={person._id} className="group flex min-w-0 flex-col border-b border-r border-[#071A2A]/15 bg-[#f3f0e8] p-4 transition-colors duration-300 hover:bg-white sm:p-6 lg:p-8">
+              {person.imagePartners || person.image ? <div className="aspect-square overflow-hidden bg-white"><Image src={urlFor(person.imagePartners || person.image).width(720).height(720).fit('crop').url()} alt={person.name} width={720} height={720} sizes="(min-width: 1024px) 30vw, 50vw" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]" /></div> : <div className="flex aspect-square items-center justify-center bg-[#071A2A]/5 text-4xl font-semibold text-brand-dark">{person.name.split(' ').map((part) => part[0]).slice(0, 2).join('')}</div>}
+              <div className="flex flex-1 flex-col items-start gap-4 pt-5 sm:min-h-28 sm:flex-row sm:justify-between lg:pt-7">
+                <div className="min-w-0"><h3 className="text-base font-semibold leading-snug tracking-tight text-brand-dark sm:text-xl lg:text-2xl">{person.name}</h3>{person.title && <p className="mt-2 max-w-[25ch] text-xs leading-6 text-[#80502e] sm:text-sm">{person.title}</p>}</div>
+                {person.linkedIn && <a href={person.linkedIn} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#071A2A]/20 text-brand-dark transition-colors hover:border-brand-dark hover:bg-brand-dark hover:text-white" aria-label={locale === "tr" ? `${person.name} LinkedIn profili` : `${person.name} LinkedIn profile`}><LinkedInIcon /></a>}
               </div>
-            </div>
-          )}
+            </article>)}
+          </div>}
         </div>
       </section>
 
@@ -252,21 +169,14 @@ export default async function CompanyPage() {
             Whether you&apos;re a potential client or looking to join the team.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/contact"
-              className="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-[#0284c7] to-brand-primary text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(56,189,248,0.4)] hover:-translate-y-1 transition-all"
-            >
+            <Link href="/contact" className="site-button site-button--light">
               Get in Touch
             </Link>
-            <Link
-              href="/about/careers"
-              className="inline-flex items-center justify-center px-8 py-4 bg-white/5 border border-white/10 text-white font-semibold rounded-lg hover:bg-white/10 transition-all"
-            >
+            <Link href="/about/careers" className="site-button site-button--ghost">
               View Careers
             </Link>
           </div>
         </div>
       </section>
-    </>
-  );
+    </>), locale);
 }

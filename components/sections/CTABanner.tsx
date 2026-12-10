@@ -1,8 +1,10 @@
+import { localizeTree } from "@/lib/website/localize";
+import type { SiteLocale } from "@/lib/website/locales";
 import Link from "next/link";
-
-export default function CTABanner() {
-  return (
-    <section className="relative overflow-hidden bg-[#B96F38] py-24 text-white lg:py-32">
+export default function CTABanner({ locale = "en" }: {
+    locale?: SiteLocale;
+} = {}) {
+    return localizeTree((<section className="relative overflow-hidden bg-[#B96F38] py-24 text-white lg:py-32">
       <div className="site-container relative text-center">
         <div>
           <span className="text-[10px] font-bold uppercase tracking-[.2em] text-white/75">The next conversation</span>
@@ -12,14 +14,10 @@ export default function CTABanner() {
           <p className="mx-auto mb-10 mt-7 max-w-xl text-base leading-7 text-white/80">
             Bring us the ambition, the complexity or the question. We will bring experienced perspective.
           </p>
-          <Link
-            href="/contact"
-            className="site-button site-button--light"
-          >
+          <Link href="/contact" className="site-button site-button--light">
             Start a conversation
           </Link>
         </div>
       </div>
-    </section>
-  );
+    </section>), locale);
 }

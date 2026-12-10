@@ -1,3 +1,4 @@
+import { localeFromPath } from "@/lib/website/locales";
 import { useState } from "react";
 import { Message } from "./useChat";
 
@@ -32,7 +33,7 @@ export function useLeadForm(pathname: string, setMessages: (fn: (prev: Message[]
       setLeadSent(true);
       setMessages((prev) => [...prev, {
         role: "assistant",
-        content: `Thanks, ${leadForm.name}! One of our experts will reach out to you at **${leadForm.email}** shortly. In the meantime, feel free to explore our [services](/services) or [use cases](/use-cases).`,
+        content: localeFromPath(pathname) === "tr" ? `Teşekkürler, ${leadForm.name}! Ekibimiz **${leadForm.email}** adresiniz üzerinden sizinle iletişime geçecek. Bu sırada [hizmetlerimizi](/tr/services) veya [başarı hikayelerimizi](/tr/use-cases) inceleyebilirsiniz.` : `Thanks, ${leadForm.name}! One of our experts will reach out to you at **${leadForm.email}** shortly. In the meantime, feel free to explore our [services](/services) or [use cases](/use-cases).`,
       }]);
       setShowLead(false);
     } catch {

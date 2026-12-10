@@ -5,7 +5,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Send, RotateCcw, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useChat } from "../hooks/useChat";
+import { localizeTree, translateText } from "@/lib/website/localize";
+import { localeFromPath } from "@/lib/website/locales";
+import { useChat, WELCOME_MESSAGE } from "../hooks/useChat";
 import { useLeadForm } from "../hooks/useLeadForm";
 
 const SUGGESTIONS = [
@@ -68,6 +70,7 @@ function BotAvatar() {
 
 export default function ChatWidget() {
   const pathname = usePathname();
+  const locale = localeFromPath(pathname);
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   
@@ -117,7 +120,7 @@ export default function ChatWidget() {
 
   if (pathname.startsWith("/presales") || pathname.startsWith("/spark")) return null;
 
-  return (
+  return localizeTree((
     <div className="fixed bottom-3 right-3 z-50 flex flex-col items-end sm:bottom-5 sm:right-5">
       <AnimatePresence>
         {open && (
@@ -165,7 +168,7 @@ export default function ChatWidget() {
                       ? { background: "#071A2A", color: "white" }
                       : { background: "#F0EEE8", color: "#213846" }
                     }>
-                    <MessageText content={msg.content} />
+                    <MessageText content={msg.role === "assistant" && msg.content === WELCOME_MESSAGE.content ? translateText(msg.content, locale) : msg.content} />
                   </div>
                 </div>
               ))}
@@ -183,7 +186,7 @@ export default function ChatWidget() {
               {!hasConversation && !loading && (
                 <div className="mt-2 divide-y divide-[#071A2A]/10 border-y border-[#071A2A]/10">
                   {SUGGESTIONS.map((s) => (
-                    <button key={s} onClick={() => handleSend(s)}
+                    <button key={s} onClick={() => handleSend(translateText(s, locale))}
                       className="flex w-full items-center px-1 py-3 text-left text-[12px] text-[#40515d] transition-colors hover:text-[#071A2A]">
                       <span>{s}</span>
                     </button>
@@ -276,5 +279,5 @@ export default function ChatWidget() {
         <span className="text-[12px] font-semibold tracking-[.04em]">Ereteam AI</span>
       </motion.button>
     </div>
-  );
+  ), locale);
 }

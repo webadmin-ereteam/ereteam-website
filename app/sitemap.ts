@@ -1,3 +1,4 @@
+import { corporatePaths, localizedPath } from "@/lib/website/locales";
 import { planningPages } from "@/lib/website/planning";
 import { getAllSuccessStories } from "@/lib/sanity/queries";
 import { caseStudySlug } from "@/lib/website/case-studies";
@@ -5,7 +6,7 @@ import { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { getSoroArticles } from "@/lib/soro";
 
-const CORPORATE_UPDATED = new Date("2026-08-21T00:00:00.000Z");
+const CORPORATE_UPDATED = new Date("2026-12-10T14:00:00.000Z");
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -32,10 +33,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   return [
-    ...routes.map((route) => [SITE_URL, `${SITE_URL}/services/financial-performance-intelligence`, `${SITE_URL}/use-cases`].includes(route.url) ? { ...route, lastModified: new Date("2026-12-10T12:00:00Z") } : route),
-    { url: `${SITE_URL}/tr`, lastModified: new Date("2026-12-10T12:00:00Z"), alternates: { languages: { en: SITE_URL, "tr-TR": `${SITE_URL}/tr` } } },
-    ...planningPages.map((page) => ({ url: `${SITE_URL}${page.path}`, lastModified: new Date(page.updated), ...(page.english ? { alternates: { languages: { en: `${SITE_URL}${page.english}`, "tr-TR": `${SITE_URL}${page.path}` } } } : {}) })),
-    ...stories.map((story) => ({ url: `${SITE_URL}/use-cases/${caseStudySlug(story.project)}`, ...(story._updatedAt ? { lastModified: new Date(story._updatedAt) } : {}) })),
+    ...routes.map((route) => ({ ...route, alternates: { languages: { en: route.url, "tr-TR": SITE_URL + localizedPath(route.url.replace(SITE_URL, "") || "/", "tr") } } })).map((route) => [SITE_URL, `${SITE_URL}/services/financial-performance-intelligence`, `${SITE_URL}/use-cases`].includes(route.url) ? { ...route, lastModified: new Date("2026-12-10T12:00:00Z") } : route),
+    ...corporatePaths.map((path) => ({ url: SITE_URL + localizedPath(path, "tr"), lastModified: new Date("2026-12-10T14:00:00Z"), alternates: { languages: { en: SITE_URL + path, "tr-TR": SITE_URL + localizedPath(path, "tr") } } })),
+    { url: `${SITE_URL}/tr/rehberler`, lastModified: new Date("2026-12-10T14:00:00Z") },
+    ...planningPages.filter((page) => page.kind !== "service").map((page) => ({ url: `${SITE_URL}${page.path}`, lastModified: new Date(page.updated), ...(page.english ? { alternates: { languages: { en: `${SITE_URL}${page.english}`, "tr-TR": `${SITE_URL}${page.path}` } } } : {}) })),
+    ...stories.flatMap((story) => ["en", "tr"].map((locale) => ({ url: `${SITE_URL}${locale === "tr" ? "/tr" : ""}/use-cases/${(story.slug || caseStudySlug(story.project))}`, ...(story._updatedAt ? { lastModified: new Date(story._updatedAt) } : {}), alternates: { languages: { en: `${SITE_URL}/use-cases/${story.slug || caseStudySlug(story.project)}`, "tr-TR": `${SITE_URL}/tr/use-cases/${story.slug || caseStudySlug(story.project)}` } } }))),
     ...articles.map((article) => ({
       url: `${SITE_URL}/insights/articles/${article.slug}`,
       ...(article.publishedAt ? { lastModified: new Date(article.publishedAt) } : {}),

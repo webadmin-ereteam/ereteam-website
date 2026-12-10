@@ -5,6 +5,7 @@ export const successStorySchema = defineType({
   title: "Success Stories",
   type: "document",
   fields: [
+    defineField({ name: "slug", title: "Canonical URL slug", type: "string", readOnly: true, description: "Shared across ENG and TR. Kept stable when the translated project name changes." }),
     defineField({
       name: "industry",
       title: "Industry",

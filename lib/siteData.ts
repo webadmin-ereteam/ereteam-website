@@ -149,10 +149,9 @@ export const products = [
 
 export const pages = [
   { label: "Türkçe içerikler", path: "/tr" },
-  { label: "Kurumsal bütçe planlama", path: "/tr/cozumler/butce-planlama" },
-  { label: "IBM Planning Analytics danışmanlığı", path: "/tr/cozumler/ibm-planning-analytics" },
-  { label: "IBM Planning Analytics consulting", path: "/services/ibm-planning-analytics" },
-  { label: "Enterprise budget planning", path: "/services/budget-planning" },
+  { label: "Finansal performans, bütçe planlama ve IBM Planning Analytics", path: "/tr/services/financial-performance-intelligence" },
+  { label: "Türkçe kurumsal site", path: "/tr" },
+  { label: "Türkçe planlama rehberleri", path: "/tr/rehberler" },
   { label: "Services overview", path: "/services" },
   { label: "Data, Cloud & AI service", path: "/services/data-cloud-ai" },
   { label: "Financial Performance & Intelligence service", path: "/services/financial-performance-intelligence" },

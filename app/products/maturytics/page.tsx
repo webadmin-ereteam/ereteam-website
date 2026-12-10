@@ -1,152 +1,129 @@
+import { localizeTree } from "@/lib/website/localize";
+import type { SiteLocale } from "@/lib/website/locales";
 import { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink, Globe, Target, BarChart2, Map, TrendingUp, ArrowRight } from "lucide-react";
 import ProductDetailHero from "@/components/detail/ProductDetailHero";
 import { createPageMetadata } from "@/lib/seo";
-
 export const metadata: Metadata = createPageMetadata({
-  title: "Maturytics – Data Maturity Assessment Platform",
-  description:
-    "Maturytics assesses your organization's data and analytics maturity across 5 dimensions and generates actionable roadmaps for data transformation.",
-  path: "/products/maturytics",
-  image: "/images/editorial/product-maturytics-v2.png",
-  keywords: ["data maturity assessment", "analytics maturity model", "data transformation roadmap", "Maturytics"],
+    title: "Maturytics – Data Maturity Assessment Platform",
+    description: "Maturytics assesses your organization's data and analytics maturity across 5 dimensions and generates actionable roadmaps for data transformation.",
+    path: "/products/maturytics",
+    image: "/images/editorial/product-maturytics-v2.png",
+    keywords: ["data maturity assessment", "analytics maturity model", "data transformation roadmap", "Maturytics"],
 });
-
 const steps = [
-  {
-    id: "ASSESS",
-    color: "bg-teal-600",
-    title: "Complete the Assessment",
-    description: "Answer structured questions across 5 dimensions in under 4 hours. Covers strategy, architecture, governance, culture, and analytics capability with granular sub-criteria.",
-  },
-  {
-    id: "BENCHMARK",
-    color: "bg-[#c44a1f]",
-    title: "See Where You Stand",
-    description: "Your scores are mapped against the Maturytics maturity framework, reflecting best practices across industries. See where each dimension stands and identify your biggest improvement opportunities.",
-  },
-  {
-    id: "ROADMAP",
-    color: "bg-[#e05520]",
-    title: "Get Your Roadmap",
-    description: "Maturytics automatically generates a prioritized improvement roadmap with sized initiatives, expected outcomes, and investment guidance — ready for executive presentation.",
-  },
-  {
-    id: "TRACK",
-    color: "bg-[#F15A29]",
-    title: "Track Progress Over Time",
-    description: "Run quarterly assessments to measure progress. Document milestones and share your data transformation progress with stakeholders.",
-  },
+    {
+        id: "ASSESS",
+        color: "bg-teal-600",
+        title: "Complete the Assessment",
+        description: "Answer structured questions across 5 dimensions in under 4 hours. Covers strategy, architecture, governance, culture, and analytics capability with granular sub-criteria.",
+    },
+    {
+        id: "BENCHMARK",
+        color: "bg-[#c44a1f]",
+        title: "See Where You Stand",
+        description: "Your scores are mapped against the Maturytics maturity framework, reflecting best practices across industries. See where each dimension stands and identify your biggest improvement opportunities.",
+    },
+    {
+        id: "ROADMAP",
+        color: "bg-[#e05520]",
+        title: "Get Your Roadmap",
+        description: "Maturytics automatically generates a prioritized improvement roadmap with sized initiatives, expected outcomes, and investment guidance — ready for executive presentation.",
+    },
+    {
+        id: "TRACK",
+        color: "bg-[#F15A29]",
+        title: "Track Progress Over Time",
+        description: "Run quarterly assessments to measure progress. Document milestones and share your data transformation progress with stakeholders.",
+    },
 ];
-
 const capabilities = [
-  {
-    icon: Target,
-    title: "5-Dimension Maturity Framework",
-    description:
-      "Maturytics assesses your organization across five critical dimensions: Data Strategy, Data Architecture, Data Governance, Data Culture, and Analytics Capability. Each dimension is scored on a 1–5 maturity scale with granular sub-criteria.",
-  },
-  {
-    icon: BarChart2,
-    title: "Industry-Calibrated Scoring",
-    description:
-      "Maturytics scores are calibrated against established best practices and maturity patterns across 12 industry sectors. Understand where each dimension stands on the 1–5 scale and identify which areas offer the highest improvement potential for your specific context.",
-  },
-  {
-    icon: Map,
-    title: "Automated Roadmap Generation",
-    description:
-      "Maturytics automatically generates a prioritized improvement roadmap based on your assessment results, business priorities, and available investment. Each initiative is sized, sequenced, and mapped to expected business outcomes.",
-  },
-  {
-    icon: TrendingUp,
-    title: "Progress Tracking & Reporting",
-    description:
-      "Run assessments quarterly to track progress over time. Compare assessment results, document milestones, and share progress reports with stakeholders to guide the next steps in your data transformation.",
-  },
+    {
+        icon: Target,
+        title: "5-Dimension Maturity Framework",
+        description: "Maturytics assesses your organization across five critical dimensions: Data Strategy, Data Architecture, Data Governance, Data Culture, and Analytics Capability. Each dimension is scored on a 1–5 maturity scale with granular sub-criteria.",
+    },
+    {
+        icon: BarChart2,
+        title: "Industry-Calibrated Scoring",
+        description: "Maturytics scores are calibrated against established best practices and maturity patterns across 12 industry sectors. Understand where each dimension stands on the 1–5 scale and identify which areas offer the highest improvement potential for your specific context.",
+    },
+    {
+        icon: Map,
+        title: "Automated Roadmap Generation",
+        description: "Maturytics automatically generates a prioritized improvement roadmap based on your assessment results, business priorities, and available investment. Each initiative is sized, sequenced, and mapped to expected business outcomes.",
+    },
+    {
+        icon: TrendingUp,
+        title: "Progress Tracking & Reporting",
+        description: "Run assessments quarterly to track progress over time. Compare assessment results, document milestones, and share progress reports with stakeholders to guide the next steps in your data transformation.",
+    },
 ];
-
 const metrics = [
-  { value: "4 hrs", label: "Time to complete assessment" },
-  { value: "5 dims", label: "Dimensions assessed" },
-  { value: "12", label: "Industry sectors covered" },
-  { value: "100%", label: "Actionable recommendations" },
+    { value: "4 hrs", label: "Time to complete assessment" },
+    { value: "5 dims", label: "Dimensions assessed" },
+    { value: "12", label: "Industry sectors covered" },
+    { value: "100%", label: "Actionable recommendations" },
 ];
-
 const dimensions = [
-  {
-    name: "Data Strategy",
-    description: "Vision, executive sponsorship, and business alignment",
-    levels: ["Ad-hoc", "Reactive", "Proactive", "Managed", "Optimized"],
-  },
-  {
-    name: "Data Architecture",
-    description: "Infrastructure, integration, and technology platforms",
-    levels: ["Ad-hoc", "Reactive", "Proactive", "Managed", "Optimized"],
-  },
-  {
-    name: "Data Governance",
-    description: "Quality, lineage, ownership, and compliance",
-    levels: ["Ad-hoc", "Reactive", "Proactive", "Managed", "Optimized"],
-  },
-  {
-    name: "Data Culture",
-    description: "Literacy, democratization, and data-driven decision-making",
-    levels: ["Ad-hoc", "Reactive", "Proactive", "Managed", "Optimized"],
-  },
-  {
-    name: "Analytics Capability",
-    description: "Reporting, advanced analytics, AI/ML adoption",
-    levels: ["Ad-hoc", "Reactive", "Proactive", "Managed", "Optimized"],
-  },
+    {
+        name: "Data Strategy",
+        description: "Vision, executive sponsorship, and business alignment",
+        levels: ["Ad-hoc", "Reactive", "Proactive", "Managed", "Optimized"],
+    },
+    {
+        name: "Data Architecture",
+        description: "Infrastructure, integration, and technology platforms",
+        levels: ["Ad-hoc", "Reactive", "Proactive", "Managed", "Optimized"],
+    },
+    {
+        name: "Data Governance",
+        description: "Quality, lineage, ownership, and compliance",
+        levels: ["Ad-hoc", "Reactive", "Proactive", "Managed", "Optimized"],
+    },
+    {
+        name: "Data Culture",
+        description: "Literacy, democratization, and data-driven decision-making",
+        levels: ["Ad-hoc", "Reactive", "Proactive", "Managed", "Optimized"],
+    },
+    {
+        name: "Analytics Capability",
+        description: "Reporting, advanced analytics, AI/ML adoption",
+        levels: ["Ad-hoc", "Reactive", "Proactive", "Managed", "Optimized"],
+    },
 ];
-
 const comparison = [
-  { criterion: "Time to Complete", internal: "Weeks of meetings", consulting: "2–3 months", maturytics: "4 hours" },
-  { criterion: "Industry Context", internal: "None", consulting: "Limited", maturytics: "Built-in" },
-  { criterion: "Roadmap Output", internal: "Opinions", consulting: "Slides", maturytics: "Automated" },
-  { criterion: "Progress Tracking", internal: "None", consulting: "Ad-hoc", maturytics: "Quarterly" },
-  { criterion: "Cost", internal: "High (staff time)", consulting: "Very High", maturytics: "Predictable" },
-  { criterion: "Executive Ready", internal: "Rarely", consulting: "Yes", maturytics: "Built-in" },
+    { criterion: "Time to Complete", internal: "Weeks of meetings", consulting: "2–3 months", maturytics: "4 hours" },
+    { criterion: "Industry Context", internal: "None", consulting: "Limited", maturytics: "Built-in" },
+    { criterion: "Roadmap Output", internal: "Opinions", consulting: "Slides", maturytics: "Automated" },
+    { criterion: "Progress Tracking", internal: "None", consulting: "Ad-hoc", maturytics: "Quarterly" },
+    { criterion: "Cost", internal: "High (staff time)", consulting: "Very High", maturytics: "Predictable" },
+    { criterion: "Executive Ready", internal: "Rarely", consulting: "Yes", maturytics: "Built-in" },
 ];
-
 const useCases = [
-  {
-    type: "Strategic Planning",
-    desc: "Use assessment results to build the business case for data transformation investment.",
-  },
-  {
-    type: "M&A Due Diligence",
-    desc: "Rapidly assess the data maturity of acquisition targets to quantify integration risk.",
-  },
-  {
-    type: "CDO Onboarding",
-    desc: "Give a new Chief Data Officer an objective baseline and 100-day action plan.",
-  },
-  {
-    type: "Program Governance",
-    desc: "Track progress of an ongoing transformation program with quarterly assessments.",
-  },
+    {
+        type: "Strategic Planning",
+        desc: "Use assessment results to build the business case for data transformation investment.",
+    },
+    {
+        type: "M&A Due Diligence",
+        desc: "Rapidly assess the data maturity of acquisition targets to quantify integration risk.",
+    },
+    {
+        type: "CDO Onboarding",
+        desc: "Give a new Chief Data Officer an objective baseline and 100-day action plan.",
+    },
+    {
+        type: "Program Governance",
+        desc: "Track progress of an ongoing transformation program with quarterly assessments.",
+    },
 ];
-
-export default function MaturyticsPage() {
-  return (
-    <div className="detail-page">
-      <ProductDetailHero
-        name="Maturytics"
-        logo="/logos/products/maturytics.svg"
-        label="Data Maturity Assessment Platform"
-        title="You can't improve"
-        highlight="what you can't measure."
-        description="Maturytics assesses data and analytics maturity across five dimensions, generates a prioritized roadmap and tracks transformation progress over time."
-        metrics={metrics}
-        image="/images/editorial/product-maturytics-v2.png"
-        imagePosition="object-center"
-        accent="#F47A45"
-        externalHref="https://maturytics.com"
-        primaryCta="Start assessment"
-      />
+export default function MaturyticsPage({ locale = "en" }: {
+    locale?: SiteLocale;
+} = {}) {
+    return localizeTree((<div className="detail-page">
+      <ProductDetailHero name="Maturytics" logo="/logos/products/maturytics.svg" label="Data Maturity Assessment Platform" title="You can't improve" highlight="what you can't measure." description="Maturytics assesses data and analytics maturity across five dimensions, generates a prioritized roadmap and tracks transformation progress over time." metrics={metrics} image="/images/editorial/product-maturytics-v2.png" imagePosition="object-center" accent="#F47A45" externalHref="https://maturytics.com" primaryCta="Start assessment" locale={locale}/>
 
       {/* The Problem */}
       <section className="py-20 bg-white">
@@ -162,31 +139,27 @@ export default function MaturyticsPage() {
           </div>
           <div className="space-y-2 mb-10">
             {[
-              { label: "Data Strategy", status: "Undocumented", note: "Exists in CDO's head, not aligned with business units" },
-              { label: "Data Architecture", status: "Fragmented", note: "14 different BI tools, no single source of truth" },
-              { label: "Data Governance", status: "Ad-hoc", note: "No data ownership, no quality standards, no lineage" },
-              { label: "Data Culture", status: "Low", note: "Decisions made on intuition, not data" },
-            ].map((row) => (
-              <div key={row.label} className="flex items-center gap-3 rounded-xl overflow-hidden border border-gray-200">
+            { label: "Data Strategy", status: "Undocumented", note: "Exists in CDO's head, not aligned with business units" },
+            { label: "Data Architecture", status: "Fragmented", note: "14 different BI tools, no single source of truth" },
+            { label: "Data Governance", status: "Ad-hoc", note: "No data ownership, no quality standards, no lineage" },
+            { label: "Data Culture", status: "Low", note: "Decisions made on intuition, not data" },
+        ].map((row) => (<div key={row.label} className="flex items-center gap-3 rounded-xl overflow-hidden border border-gray-200">
                 <div className="bg-[#3d1800] text-white text-xs font-semibold px-4 py-3 w-36 flex-shrink-0">{row.label}</div>
                 <div className="bg-[#F15A29] text-white text-xs font-bold px-3 py-3 w-28 flex-shrink-0">{row.status}</div>
                 <div className="bg-[#1e1e3f] text-white text-xs px-4 py-3 flex-1">{row.note}</div>
-              </div>
-            ))}
+              </div>))}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { chain: "No Baseline → Wrong Priorities → Wasted Investment", outcome: "Budget Waste", color: "bg-orange-50 border-orange-200" },
-              { chain: "No Benchmarks → No Context → No Board Buy-in", outcome: "Stalled Programs", color: "bg-red-50 border-red-200" },
-              { chain: "No Roadmap → No Direction → Low ROI", outcome: "Missed Value", color: "bg-yellow-50 border-yellow-200" },
-            ].map((item) => (
-              <div key={item.outcome} className={`rounded-xl p-4 border ${item.color}`}>
+            { chain: "No Baseline → Wrong Priorities → Wasted Investment", outcome: "Budget Waste", color: "bg-orange-50 border-orange-200" },
+            { chain: "No Benchmarks → No Context → No Board Buy-in", outcome: "Stalled Programs", color: "bg-red-50 border-red-200" },
+            { chain: "No Roadmap → No Direction → Low ROI", outcome: "Missed Value", color: "bg-yellow-50 border-yellow-200" },
+        ].map((item) => (<div key={item.outcome} className={`rounded-xl p-4 border ${item.color}`}>
                 <p className="text-xs text-text-muted mb-2">{item.chain}</p>
                 <p className="font-bold text-brand-dark flex items-center gap-1">
-                  <ArrowRight size={14} className="text-[#F15A29]" /> {item.outcome}
+                  <ArrowRight size={14} className="text-[#F15A29]"/> {item.outcome}
                 </p>
-              </div>
-            ))}
+              </div>))}
           </div>
         </div>
       </section>
@@ -201,18 +174,14 @@ export default function MaturyticsPage() {
             </h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {steps.map((step, i) => (
-              <div key={step.id} className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs relative">
+            {steps.map((step, i) => (<div key={step.id} className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs relative">
                 <span className={`inline-block text-xs font-bold text-white px-3 py-1 rounded-full mb-4 ${step.color}`}>
                   {step.id}
                 </span>
-                {i < steps.length - 1 && (
-                  <ArrowRight size={16} className="absolute -right-3 top-8 text-gray-300 hidden lg:block" />
-                )}
+                {i < steps.length - 1 && (<ArrowRight size={16} className="absolute -right-3 top-8 text-gray-300 hidden lg:block"/>)}
                 <h3 className="font-bold text-brand-dark mb-2 text-sm">{step.title}</h3>
                 <p className="text-xs text-text-muted leading-relaxed">{step.description}</p>
-              </div>
-            ))}
+              </div>))}
           </div>
         </div>
       </section>
@@ -226,20 +195,15 @@ export default function MaturyticsPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {capabilities.map((cap) => {
-              const Icon = cap.icon;
-              return (
-                <div
-                  key={cap.title}
-                  className="bg-brand-light rounded-2xl p-8 border border-gray-200 hover:border-[#F15A29] hover:shadow-md transition-all"
-                >
+            const Icon = cap.icon;
+            return (<div key={cap.title} className="bg-brand-light rounded-2xl p-8 border border-gray-200 hover:border-[#F15A29] hover:shadow-md transition-all">
                   <div className="w-12 h-12 bg-[#F15A29]/10 rounded-xl flex items-center justify-center mb-5">
-                    <Icon size={24} className="text-[#c4461e]" />
+                    <Icon size={24} className="text-[#c4461e]"/>
                   </div>
                   <h3 className="text-lg font-bold text-brand-dark mb-3">{cap.title}</h3>
                   <p className="text-sm text-text-body leading-relaxed">{cap.description}</p>
-                </div>
-              );
-            })}
+                </div>);
+        })}
           </div>
         </div>
       </section>
@@ -259,14 +223,12 @@ export default function MaturyticsPage() {
               <div className="p-4 bg-gray-50 border-b border-gray-200 text-center text-blue-600">Big Consulting</div>
               <div className="p-4 bg-[#F15A29]/10 border-b border-[#F15A29]/20 text-center text-[#F15A29]">maturytics</div>
             </div>
-            {comparison.map((row, i) => (
-              <div key={row.criterion} className={`grid grid-cols-4 text-sm ${i % 2 === 0 ? "bg-white" : "bg-gray-50/50"}`}>
+            {comparison.map((row, i) => (<div key={row.criterion} className={`grid grid-cols-4 text-sm ${i % 2 === 0 ? "bg-white" : "bg-gray-50/50"}`}>
                 <div className="p-4 font-medium text-brand-dark border-b border-gray-100">{row.criterion}</div>
                 <div className="p-4 text-center text-text-muted border-b border-gray-100">{row.internal}</div>
                 <div className="p-4 text-center text-text-muted border-b border-gray-100">{row.consulting}</div>
                 <div className="p-4 text-center font-semibold text-[#F15A29] bg-[#F15A29]/5 border-b border-[#F15A29]/10">{row.maturytics}</div>
-              </div>
-            ))}
+              </div>))}
           </div>
         </div>
       </section>
@@ -284,42 +246,30 @@ export default function MaturyticsPage() {
             </p>
           </div>
           <div className="space-y-4 max-w-4xl mx-auto">
-            {dimensions.map((dim) => (
-              <div
-                key={dim.name}
-                className="bg-brand-light rounded-xl p-6 border border-gray-200 shadow-xs"
-              >
+            {dimensions.map((dim) => (<div key={dim.name} className="bg-brand-light rounded-xl p-6 border border-gray-200 shadow-xs">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                   <div className="sm:w-48 flex-shrink-0">
                     <div className="mb-1 flex items-center gap-2">
-                      <span className="h-2 w-2 flex-none rounded-full bg-[#F15A29]" />
+                      <span className="h-2 w-2 flex-none rounded-full bg-[#F15A29]"/>
                       <span className="font-bold text-brand-dark text-sm">{dim.name}</span>
                     </div>
                     <p className="pl-4 text-xs text-text-muted">{dim.description}</p>
                   </div>
                   <div className="flex gap-2 flex-wrap">
-                    {dim.levels.map((level, i) => (
-                      <span
-                        key={level}
-                        className={`text-xs px-3 py-1.5 rounded-lg font-medium ${
-                          i === 0
-                            ? "bg-red-100 text-red-700"
-                            : i === 1
-                            ? "bg-orange-100 text-orange-700"
-                            : i === 2
+                    {dim.levels.map((level, i) => (<span key={level} className={`text-xs px-3 py-1.5 rounded-lg font-medium ${i === 0
+                    ? "bg-red-100 text-red-700"
+                    : i === 1
+                        ? "bg-orange-100 text-orange-700"
+                        : i === 2
                             ? "bg-yellow-100 text-yellow-700"
                             : i === 3
-                            ? "bg-blue-100 text-blue-700"
-                            : "bg-green-100 text-green-700"
-                        }`}
-                      >
+                                ? "bg-blue-100 text-blue-700"
+                                : "bg-green-100 text-green-700"}`}>
                         {i + 1}. {level}
-                      </span>
-                    ))}
+                      </span>))}
                   </div>
                 </div>
-              </div>
-            ))}
+              </div>))}
           </div>
         </div>
       </section>
@@ -332,13 +282,11 @@ export default function MaturyticsPage() {
             <h2 className="text-2xl font-extrabold text-brand-dark">How Organizations Use Maturytics</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {useCases.map((uc) => (
-              <div key={uc.type} className="bg-white rounded-xl p-6 border border-gray-200 hover:border-[#F15A29] transition-all">
-                <Globe size={20} className="text-[#F15A29] mb-3" />
+            {useCases.map((uc) => (<div key={uc.type} className="bg-white rounded-xl p-6 border border-gray-200 hover:border-[#F15A29] transition-all">
+                <Globe size={20} className="text-[#F15A29] mb-3"/>
                 <h3 className="font-bold text-brand-dark mb-2 text-sm">{uc.type}</h3>
                 <p className="text-xs text-text-muted leading-relaxed">{uc.desc}</p>
-              </div>
-            ))}
+              </div>))}
           </div>
         </div>
       </section>
@@ -357,23 +305,14 @@ export default function MaturyticsPage() {
             Start a free assessment and receive your personalized maturity report in hours — not months.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/contact"
-              className="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-[#e05520] to-[#F15A29] text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(241,90,41,0.4)] hover:-translate-y-1 transition-all"
-            >
+            <Link href="/contact" className="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-[#e05520] to-[#F15A29] text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(241,90,41,0.4)] hover:-translate-y-1 transition-all">
               Start Free Assessment
             </Link>
-            <a
-              href="https://maturytics.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/5 border border-white/10 text-white font-semibold rounded-lg hover:bg-white/10 transition-all"
-            >
-              Visit maturytics.com <ExternalLink size={14} />
+            <a href="https://maturytics.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/5 border border-white/10 text-white font-semibold rounded-lg hover:bg-white/10 transition-all">
+              Visit maturytics.com <ExternalLink size={14}/>
             </a>
           </div>
         </div>
       </section>
-    </div>
-  );
+    </div>), locale);
 }

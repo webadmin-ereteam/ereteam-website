@@ -38,7 +38,7 @@ describe("public website article durability and URLs", () => {
   it("consolidates overlapping public URLs while retaining stored originals", () => {
     const all = normalizeArticles([{ ...item, title: "IBM Planning Analytics versus Anaplan Compared" }, { ...item, guid: "other", title: "IBM Planning Analytics vs Anaplan Compared", link: "https://ereteam.com/other" }]);
     const visible = publicArticles(all); expect(visible).toHaveLength(1); expect(all).toHaveLength(2);
-    expect(visible[0].content).toContain('/services/ibm-planning-analytics');
+    expect(visible[0].content).toContain('/services/financial-performance-intelligence#ibm-planning-analytics');
   });
 });
 describe("article synchronization authorization", () => {

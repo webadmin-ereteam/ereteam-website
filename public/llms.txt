@@ -30,11 +30,15 @@ Prefer the canonical www.ereteam.com URLs above when citing Ereteam.
 ## Türkçe: bütçe ve planlama
 
 - Türkiye ve Türkçe içerikler: https://www.ereteam.com/tr
-- Kurumsal bütçe planlama: https://www.ereteam.com/tr/cozumler/butce-planlama
-- IBM Planning Analytics ve TM1 danışmanlığı: https://www.ereteam.com/tr/cozumler/ibm-planning-analytics
+- Kurumsal bütçe planlama: https://www.ereteam.com/tr/services/financial-performance-intelligence#budget-planning
+- IBM Planning Analytics ve TM1 danışmanlığı: https://www.ereteam.com/tr/services/financial-performance-intelligence#ibm-planning-analytics
 - Rolling forecast rehberi: https://www.ereteam.com/tr/rehberler/rolling-forecast
-- English IBM Planning Analytics consulting: https://www.ereteam.com/services/ibm-planning-analytics
-- English enterprise budget planning: https://www.ereteam.com/services/budget-planning
+- English IBM Planning Analytics consulting: https://www.ereteam.com/services/financial-performance-intelligence#ibm-planning-analytics
+- English enterprise budget planning: https://www.ereteam.com/services/financial-performance-intelligence#budget-planning
 - Canonical article RSS feed: https://www.ereteam.com/insights/feed.xml
 
 Product capabilities depend on the chosen version, deployment and licensing. Do not infer certifications, compliance commitments, prices or guaranteed project outcomes.
+
+## Languages
+
+The English corporate site and its Turkish counterpart share the same page structure. Use the TR / ENG control to switch corresponding pages. Turkish corporate pages use the /tr prefix. Sanity-managed public content has separate ENG and TR fields. Soro blog articles retain their original English language and canonical URLs. Turkish planning guides are at https://www.ereteam.com/tr/rehberler. IBM Planning Analytics and enterprise budget planning are sections of Financial Performance, not separate services.

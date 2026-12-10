@@ -1,138 +1,119 @@
 "use client";
+import { localizeTree } from "@/lib/website/localize";
+import type { SiteLocale } from "@/lib/website/locales";
 
 import { useState } from "react";
 import Link from "next/link";
 import { Mail, Phone, CheckCircle, Loader2, MessageSquareText } from "lucide-react";
 import { z } from "zod";
 import EditorialOverviewHero from "@/components/sections/EditorialOverviewHero";
-
 const contactSchema = z.object({
-  fullName: z.string().min(2, "Full name must be at least 2 characters"),
-  company: z.string().min(1, "Company name is required"),
-  email: z.string().email("Please enter a valid email address"),
-  phone: z.string().optional(),
-  country: z.string().min(1, "Please select your country"),
-  areaOfInterest: z.string().min(1, "Please select an area of interest"),
-  message: z.string().min(20, "Message must be at least 20 characters"),
+    fullName: z.string().min(2, "Full name must be at least 2 characters"),
+    company: z.string().min(1, "Company name is required"),
+    email: z.string().email("Please enter a valid email address"),
+    phone: z.string().optional(),
+    country: z.string().min(1, "Please select your country"),
+    areaOfInterest: z.string().min(1, "Please select an area of interest"),
+    message: z.string().min(20, "Message must be at least 20 characters"),
 });
-
 type ContactFormData = z.infer<typeof contactSchema>;
 type FormErrors = Partial<Record<keyof ContactFormData, string>>;
-
 const initialForm: ContactFormData = {
-  fullName: "",
-  company: "",
-  email: "",
-  phone: "",
-  country: "",
-  areaOfInterest: "",
-  message: "",
+    fullName: "",
+    company: "",
+    email: "",
+    phone: "",
+    country: "",
+    areaOfInterest: "",
+    message: "",
 };
-
 const countries = [
-  "United States",
-  "Türkiye",
-  "United Kingdom",
-  "Germany",
-  "France",
-  "Netherlands",
-  "UAE",
-  "Saudi Arabia",
-  "Other",
+    "United States",
+    "Türkiye",
+    "United Kingdom",
+    "Germany",
+    "France",
+    "Netherlands",
+    "UAE",
+    "Saudi Arabia",
+    "Other",
 ];
-
 const areasOfInterest = [
-  "Data, Cloud & AI",
-  "Financial Performance & Intelligence",
-  "Marketing Intelligence",
-  "Obserian (Data Governance)",
-  "Pharmeta (Product Data Management)",
-  "Maturytics (Data Maturity)",
-  "Partnership / Reseller",
-  "Careers / Employment",
-  "Other",
+    "Data, Cloud & AI",
+    "Financial Performance & Intelligence",
+    "Marketing Intelligence",
+    "Obserian (Data Governance)",
+    "Pharmeta (Product Data Management)",
+    "Maturytics (Data Maturity)",
+    "Partnership / Reseller",
+    "Careers / Employment",
+    "Other",
 ];
-
-
-export default function ContactPage() {
-  const [form, setForm] = useState<ContactFormData>(initialForm);
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-    // Clear error on change
-    if (errors[name as keyof ContactFormData]) {
-      setErrors((prev) => ({ ...prev, [name]: undefined }));
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const result = contactSchema.safeParse(form);
-    if (!result.success) {
-      const fieldErrors: FormErrors = {};
-      result.error.issues.forEach((err) => {
-        const field = err.path[0] as keyof ContactFormData;
-        if (!fieldErrors[field]) {
-          fieldErrors[field] = err.message;
+export default function ContactPage({ locale = "en" }: {
+    locale?: SiteLocale;
+} = {}) {
+    const [form, setForm] = useState<ContactFormData>(initialForm);
+    const [errors, setErrors] = useState<FormErrors>({});
+    const [submitted, setSubmitted] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+        const { name, value } = e.target;
+        setForm((prev) => ({ ...prev, [name]: value }));
+        // Clear error on change
+        if (errors[name as keyof ContactFormData]) {
+            setErrors((prev) => ({ ...prev, [name]: undefined }));
         }
-      });
-      setErrors(fieldErrors);
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      const res = await fetch("https://formspree.io/f/mykbnejw", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          name: form.fullName,
-          company: form.company,
-          email: form.email,
-          phone: form.phone,
-          country: form.country,
-          area_of_interest: form.areaOfInterest,
-          message: form.message,
-        }),
-      });
-      if (res.ok) {
-        setSubmitted(true);
-        if (window.__cookieYesAnalyticsAllowed && window.__ereteamGaInitialized) window.gtag("event", "generate_lead", { form_name: "website_contact", page_path: "/contact" });
-      } else {
-        setErrors({ message: "Something went wrong. Please try again or email us directly." });
-      }
-    } catch {
-      setErrors({ message: "Network error. Please try again." });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const inputClass = (field: keyof ContactFormData) =>
-    `w-full px-4 py-2.5 rounded-lg border text-sm text-brand-dark bg-brand-light focus:outline-hidden focus:ring-2 focus:ring-brand-primary transition-colors ${
-      errors[field]
+    };
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const result = contactSchema.safeParse(form);
+        if (!result.success) {
+            const fieldErrors: FormErrors = {};
+            result.error.issues.forEach((err) => {
+                const field = err.path[0] as keyof ContactFormData;
+                if (!fieldErrors[field]) {
+                    fieldErrors[field] = err.message;
+                }
+            });
+            setErrors(fieldErrors);
+            return;
+        }
+        setIsSubmitting(true);
+        try {
+            const res = await fetch("https://formspree.io/f/mykbnejw", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                body: JSON.stringify({
+                    name: form.fullName,
+                    company: form.company,
+                    email: form.email,
+                    phone: form.phone,
+                    country: form.country,
+                    area_of_interest: form.areaOfInterest,
+                    message: form.message,
+                }),
+            });
+            if (res.ok) {
+                setSubmitted(true);
+                if (window.__cookieYesAnalyticsAllowed && window.__ereteamGaInitialized)
+                    window.gtag("event", "generate_lead", { form_name: "website_contact", page_path: "/contact" });
+            }
+            else {
+                setErrors({ message: "Something went wrong. Please try again or email us directly." });
+            }
+        }
+        catch {
+            setErrors({ message: "Network error. Please try again." });
+        }
+        finally {
+            setIsSubmitting(false);
+        }
+    };
+    const inputClass = (field: keyof ContactFormData) => `w-full px-4 py-2.5 rounded-lg border text-sm text-brand-dark bg-brand-light focus:outline-hidden focus:ring-2 focus:ring-brand-primary transition-colors ${errors[field]
         ? "border-red-400"
-        : "border-gray-300 hover:border-gray-400"
-    }`;
-
-  return (
-    <>
-      <EditorialOverviewHero
-        eyebrow="Contact Ereteam"
-        title="Let&apos;s talk data."
-        description="Whether you have a project in mind, want to explore our products or benchmark your data maturity, our team is ready to help."
-        railLabel="A direct conversation"
-        railText="Tell us what is changing, where the friction sits and what a better decision would look like."
-        icon={MessageSquareText}
-      />
+        : "border-gray-300 hover:border-gray-400"}`;
+    return localizeTree((<>
+      <EditorialOverviewHero eyebrow="Contact Ereteam" title="Let&apos;s talk data." description="Whether you have a project in mind, want to explore our products or benchmark your data maturity, our team is ready to help." railLabel="A direct conversation" railText="Tell us what is changing, where the friction sits and what a better decision would look like." icon={MessageSquareText} locale={locale}/>
 
       {/* Main content */}
       <section className="py-16 bg-brand-light">
@@ -141,10 +122,9 @@ export default function ContactPage() {
             {/* Contact Form */}
             <div className="lg:col-span-3">
               <div className="bg-white rounded-2xl p-5 sm:p-8 border border-gray-200 shadow-xs">
-                {submitted ? (
-                  <div className="flex flex-col items-center justify-center text-center py-12">
+                {submitted ? (<div className="flex flex-col items-center justify-center text-center py-12">
                     <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-5">
-                      <CheckCircle size={32} className="text-green-600" />
+                      <CheckCircle size={32} className="text-green-600"/>
                     </div>
                     <h2 className="text-2xl font-extrabold text-brand-dark mb-3">
                       Message Received!
@@ -153,9 +133,7 @@ export default function ContactPage() {
                       Thank you for reaching out. One of our experts will be in touch
                       within one business day.
                     </p>
-                  </div>
-                ) : (
-                  <>
+                  </div>) : (<>
                     <h2 className="text-xl font-extrabold text-brand-dark mb-6">
                       Send us a message
                     </h2>
@@ -166,18 +144,8 @@ export default function ContactPage() {
                           <label htmlFor="fullName" className="block text-sm font-medium text-brand-dark mb-1.5">
                             Full Name <span className="text-brand-magenta">*</span>
                           </label>
-                          <input
-                            id="fullName"
-                            name="fullName"
-                            type="text"
-                            placeholder="Jane Smith"
-                            value={form.fullName}
-                            onChange={handleChange}
-                            className={inputClass("fullName")}
-                          />
-                          {errors.fullName && (
-                            <p className="mt-1 text-xs text-red-600">{errors.fullName}</p>
-                          )}
+                          <input id="fullName" name="fullName" type="text" placeholder="Jane Smith" value={form.fullName} onChange={handleChange} className={inputClass("fullName")}/>
+                          {errors.fullName && (<p className="mt-1 text-xs text-red-600">{errors.fullName}</p>)}
                         </div>
 
                         {/* Company */}
@@ -185,18 +153,8 @@ export default function ContactPage() {
                           <label htmlFor="company" className="block text-sm font-medium text-brand-dark mb-1.5">
                             Company <span className="text-brand-magenta">*</span>
                           </label>
-                          <input
-                            id="company"
-                            name="company"
-                            type="text"
-                            placeholder="Acme Corp"
-                            value={form.company}
-                            onChange={handleChange}
-                            className={inputClass("company")}
-                          />
-                          {errors.company && (
-                            <p className="mt-1 text-xs text-red-600">{errors.company}</p>
-                          )}
+                          <input id="company" name="company" type="text" placeholder="Acme Corp" value={form.company} onChange={handleChange} className={inputClass("company")}/>
+                          {errors.company && (<p className="mt-1 text-xs text-red-600">{errors.company}</p>)}
                         </div>
                       </div>
 
@@ -206,18 +164,8 @@ export default function ContactPage() {
                           <label htmlFor="email" className="block text-sm font-medium text-brand-dark mb-1.5">
                             Email Address <span className="text-brand-magenta">*</span>
                           </label>
-                          <input
-                            id="email"
-                            name="email"
-                            type="email"
-                            placeholder="jane@company.com"
-                            value={form.email}
-                            onChange={handleChange}
-                            className={inputClass("email")}
-                          />
-                          {errors.email && (
-                            <p className="mt-1 text-xs text-red-600">{errors.email}</p>
-                          )}
+                          <input id="email" name="email" type="email" placeholder="jane@company.com" value={form.email} onChange={handleChange} className={inputClass("email")}/>
+                          {errors.email && (<p className="mt-1 text-xs text-red-600">{errors.email}</p>)}
                         </div>
 
                         {/* Phone */}
@@ -225,15 +173,7 @@ export default function ContactPage() {
                           <label htmlFor="phone" className="block text-sm font-medium text-brand-dark mb-1.5">
                             Phone
                           </label>
-                          <input
-                            id="phone"
-                            name="phone"
-                            type="tel"
-                            placeholder="+1 (555) 000-0000"
-                            value={form.phone}
-                            onChange={handleChange}
-                            className="w-full px-4 py-2.5 rounded-lg border border-gray-300 hover:border-gray-400 text-sm text-brand-dark bg-brand-light focus:outline-hidden focus:ring-2 focus:ring-brand-primary transition-colors"
-                          />
+                          <input id="phone" name="phone" type="tel" placeholder="+1 (555) 000-0000" value={form.phone} onChange={handleChange} className="w-full px-4 py-2.5 rounded-lg border border-gray-300 hover:border-gray-400 text-sm text-brand-dark bg-brand-light focus:outline-hidden focus:ring-2 focus:ring-brand-primary transition-colors"/>
                         </div>
                       </div>
 
@@ -243,21 +183,11 @@ export default function ContactPage() {
                           <label htmlFor="country" className="block text-sm font-medium text-brand-dark mb-1.5">
                             Country <span className="text-brand-magenta">*</span>
                           </label>
-                          <select
-                            id="country"
-                            name="country"
-                            value={form.country}
-                            onChange={handleChange}
-                            className={inputClass("country")}
-                          >
+                          <select id="country" name="country" value={form.country} onChange={handleChange} className={inputClass("country")}>
                             <option value="">Select country...</option>
-                            {countries.map((c) => (
-                              <option key={c} value={c}>{c}</option>
-                            ))}
+                            {countries.map((c) => (<option key={c} value={c}>{c}</option>))}
                           </select>
-                          {errors.country && (
-                            <p className="mt-1 text-xs text-red-600">{errors.country}</p>
-                          )}
+                          {errors.country && (<p className="mt-1 text-xs text-red-600">{errors.country}</p>)}
                         </div>
 
                         {/* Area of Interest */}
@@ -265,21 +195,11 @@ export default function ContactPage() {
                           <label htmlFor="areaOfInterest" className="block text-sm font-medium text-brand-dark mb-1.5">
                             Area of Interest <span className="text-brand-magenta">*</span>
                           </label>
-                          <select
-                            id="areaOfInterest"
-                            name="areaOfInterest"
-                            value={form.areaOfInterest}
-                            onChange={handleChange}
-                            className={inputClass("areaOfInterest")}
-                          >
+                          <select id="areaOfInterest" name="areaOfInterest" value={form.areaOfInterest} onChange={handleChange} className={inputClass("areaOfInterest")}>
                             <option value="">Select topic...</option>
-                            {areasOfInterest.map((a) => (
-                              <option key={a} value={a}>{a}</option>
-                            ))}
+                            {areasOfInterest.map((a) => (<option key={a} value={a}>{a}</option>))}
                           </select>
-                          {errors.areaOfInterest && (
-                            <p className="mt-1 text-xs text-red-600">{errors.areaOfInterest}</p>
-                          )}
+                          {errors.areaOfInterest && (<p className="mt-1 text-xs text-red-600">{errors.areaOfInterest}</p>)}
                         </div>
                       </div>
 
@@ -288,33 +208,15 @@ export default function ContactPage() {
                         <label htmlFor="message" className="block text-sm font-medium text-brand-dark mb-1.5">
                           Message <span className="text-brand-magenta">*</span>
                         </label>
-                        <textarea
-                          id="message"
-                          name="message"
-                          rows={5}
-                          placeholder="Tell us about your project, challenge, or question..."
-                          value={form.message}
-                          onChange={handleChange}
-                          className={`${inputClass("message")} resize-none`}
-                        />
-                        {errors.message && (
-                          <p className="mt-1 text-xs text-red-600">{errors.message}</p>
-                        )}
+                        <textarea id="message" name="message" rows={5} placeholder="Tell us about your project, challenge, or question..." value={form.message} onChange={handleChange} className={`${inputClass("message")} resize-none`}/>
+                        {errors.message && (<p className="mt-1 text-xs text-red-600">{errors.message}</p>)}
                       </div>
 
-                      <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-brand-primary text-white font-semibold rounded-lg hover:bg-brand-primary/90 disabled:opacity-70 disabled:cursor-not-allowed transition-all"
-                      >
-                        {isSubmitting ? (
-                          <>
-                            <Loader2 size={18} className="animate-spin" />
+                      <button type="submit" disabled={isSubmitting} className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-brand-primary text-white font-semibold rounded-lg hover:bg-brand-primary/90 disabled:opacity-70 disabled:cursor-not-allowed transition-all">
+                        {isSubmitting ? (<>
+                            <Loader2 size={18} className="animate-spin"/>
                             Sending...
-                          </>
-                        ) : (
-                          "Send Message"
-                        )}
+                          </>) : ("Send Message")}
                       </button>
 
                       <p className="text-xs text-text-muted text-center">
@@ -327,8 +229,7 @@ export default function ContactPage() {
                         </Link>.
                       </p>
                     </form>
-                  </>
-                )}
+                  </>)}
               </div>
             </div>
 
@@ -339,7 +240,7 @@ export default function ContactPage() {
                 <p className="text-xs font-semibold text-brand-magenta uppercase tracking-widest mb-2">General Inquiries</p>
                 <h3 className="font-bold text-brand-dark mb-3">Email Us</h3>
                 <a href="mailto:info@ereteam.com" className="flex items-center gap-2 text-sm text-text-body hover:text-brand-primary transition-colors">
-                  <Mail size={16} className="text-brand-primary flex-shrink-0" />
+                  <Mail size={16} className="text-brand-primary flex-shrink-0"/>
                   info@ereteam.com
                 </a>
               </div>
@@ -352,7 +253,7 @@ export default function ContactPage() {
                   39 Woodbrook Circle<br />Westfield, NJ 07090<br />New Jersey, USA
                 </p>
                 <a href="tel:+19733493440" className="flex items-center gap-2 text-sm text-text-body hover:text-brand-primary transition-colors">
-                  <Phone size={14} className="text-brand-primary flex-shrink-0" />
+                  <Phone size={14} className="text-brand-primary flex-shrink-0"/>
                   +1 (973) 349 3440
                 </a>
               </div>
@@ -365,7 +266,7 @@ export default function ContactPage() {
                   Mehmet Akif Mah. Tavukçuyolu Cad.<br />No:150 K:2 D:3<br />Ümraniye / İstanbul, Türkiye
                 </p>
                 <a href="tel:+902165184440" className="flex items-center gap-2 text-sm text-text-body hover:text-brand-primary transition-colors">
-                  <Phone size={14} className="text-brand-primary flex-shrink-0" />
+                  <Phone size={14} className="text-brand-primary flex-shrink-0"/>
                   +90 216 518 44 40
                 </a>
               </div>
@@ -384,6 +285,5 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
-    </>
-  );
+    </>), locale);
 }

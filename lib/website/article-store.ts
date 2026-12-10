@@ -5,7 +5,7 @@ import type { WebsiteArticle } from "./article-model";
 const globalStore = globalThis as unknown as { websiteArticlePool?: Pool };
 function database() {
   if (!process.env.DATABASE_URL) return undefined;
-  return globalStore.websiteArticlePool ??= new Pool({ connectionString: process.env.DATABASE_URL, max: 2, connectionTimeoutMillis: 5000, idleTimeoutMillis: 10000 });
+  return globalStore.websiteArticlePool ??= new Pool({ connectionString: process.env.DATABASE_URL, max: 2, connectionTimeoutMillis: 5000, query_timeout: 5000, statement_timeout: 5000, idleTimeoutMillis: 10000 });
 }
 export async function readArticleArchive(): Promise<WebsiteArticle[]> {
   const pool = database();

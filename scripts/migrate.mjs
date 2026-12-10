@@ -55,7 +55,6 @@ const teamMembers = [
   { id: "abdulkadir", name: "Abdulkadir Kesimli", title: "Product & R&D", order: 4, linkedIn: "https://www.linkedin.com/in/abdulkadir-kesimli/", groups: ["leadership", "partners_board"] },
   { id: "kerem", name: "Kerem Arıtürk", title: "Revenue & Growth", order: 5, linkedIn: "https://www.linkedin.com/in/keremariturk/", groups: ["leadership", "partners_board"] },
   { id: "berrin", name: "Berrin Şimşek", title: "Finance & People", order: 6, linkedIn: "https://www.linkedin.com/in/berrin-%C5%9Fim%C5%9Fek-2b602973/", groups: ["leadership", "partners_board"] },
-  { id: "demirhan", name: "Demirhan Yenigün", title: "Partner", order: 7, linkedIn: "https://www.linkedin.com/in/demirhan-yenigun-ph-d-0782573/", groups: ["partners_board"] },
   { id: "mustafa", name: "Mustafa Tosun", title: "Partner", order: 8, linkedIn: "https://www.linkedin.com/in/mustafatosun/", groups: ["partners_board"] },
   { id: "metin", name: "Metin Ergün", title: "Partner", order: 9, linkedIn: null, groups: ["partners_board"] },
   { id: "hande", name: "Hande Ölmez", title: "Partner", order: 10, linkedIn: "https://www.linkedin.com/in/hande-o-3b03b4a4/", groups: ["partners_board"] },

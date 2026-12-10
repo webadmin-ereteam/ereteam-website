@@ -1,3 +1,4 @@
+import { languageAlternates } from "@/lib/website/locales";
 import type { Metadata } from "next";
 
 export const SITE_URL = "https://www.ereteam.com";
@@ -37,7 +38,7 @@ export function createPageMetadata({
     title: absoluteTitle ? { absolute: title } : title,
     description,
     keywords,
-    alternates: { canonical: path, ...(languages ? { languages } : {}) },
+    alternates: { canonical: path, ...((languages || languageAlternates(path)) ? { languages: languages || languageAlternates(path) } : {}) },
     openGraph: {
       type: "website",
       locale,

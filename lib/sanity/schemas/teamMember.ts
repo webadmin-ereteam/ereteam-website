@@ -5,6 +5,7 @@ export const teamMemberSchema = defineType({
   title: "Partners Board",
   type: "document",
   fields: [
+    defineField({ name: "isVisible", title: "Show on website / Sitede göster", type: "boolean", initialValue: true, description: "Turn off to hide this person from both website languages. The CMS record stays available." }),
     defineField({
       name: "name",
       title: "Full Name",
@@ -34,6 +35,7 @@ export const teamMemberSchema = defineType({
       type: "text",
       rows: 3,
     }),
+    defineField({ name: "imagePartners", title: "Website portrait / Web sitesi fotoğrafı", type: "image", options: { hotspot: true }, description: "Shared by ENG and TR. This image is used on the Partners Board; the Photo field below is a fallback." }),
     defineField({
       name: "image",
       title: "Photo",

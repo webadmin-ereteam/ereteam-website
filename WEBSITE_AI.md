@@ -71,9 +71,14 @@ commit status to succeed and repeat the POST against
 
 ## Planning pages and article freshness
 
-The public context lists `/tr`, the two Turkish planning services, and their
-English equivalents. Prefer these exact local pages for Turkish budgeting and
-IBM Planning Analytics questions. Context key is `chat-context-v7`. Keep the
+The public context lists the English corporate pages, `/tr`, the combined Turkish financial performance page and Turkish guides. Prefer these exact local pages for Turkish budgeting and
+IBM Planning Analytics questions. Context key is `chat-context-v9`. Keep the
 existing four-article and prompt-size limits. Soro reads bypass upstream cached
 feeds and preserve old posts in the independent public `WebsiteArticle` archive;
 see `docs/SEO.md`. Do not imply automated feed content received expert review.
+
+## Corporate languages
+
+The English corporate site has a matching Turkish version at `/tr` with the same route structure. TR / ENG switches the current page. Financial Performance contains IBM Planning Analytics / TM1 and budget planning; use `/services/financial-performance-intelligence` or `/tr/services/financial-performance-intelligence` rather than the redirected standalone URLs. Soro articles remain in their original English; do not describe them as translated. Turkish planning guides are at `/tr/rehberler`.
+
+The public chat interface, starter questions and welcome message follow the selected corporate language. Existing conversation messages remain in their original language. Lead-form acknowledgement links follow the current language.

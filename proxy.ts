@@ -4,6 +4,11 @@ import { createSessionToken, SESSION_COOKIE_NAME, SESSION_MAX_AGE_SECONDS, verif
 const SPARK_SESSION_COOKIE = "spark_session";
 
 export async function proxy(req: NextRequest) {
+  if (req.nextUrl.pathname === "/tr" || req.nextUrl.pathname.startsWith("/tr/")) {
+    const requestHeaders = new Headers(req.headers);
+    requestHeaders.set("x-ereteam-locale", "tr");
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
   const isSpark = req.nextUrl.pathname === "/spark" || req.nextUrl.pathname.startsWith("/spark/");
   if (req.nextUrl.pathname === "/spark/login") return NextResponse.next();
   const token = req.cookies.get(isSpark ? SPARK_SESSION_COOKIE : SESSION_COOKIE_NAME)?.value;
@@ -33,5 +38,5 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/presales/admin/:path*", "/api/presales/admin/:path*", "/spark/:path*"],
+  matcher: ["/tr/:path*", "/presales/admin/:path*", "/api/presales/admin/:path*", "/spark/:path*"],
 };

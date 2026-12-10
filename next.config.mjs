@@ -31,7 +31,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      { source: "/solutions/planning-forecasting", destination: "/services/budget-planning", permanent: true },
+      { source: "/solutions/planning-forecasting", destination: "/services/financial-performance-intelligence", permanent: true },
       { source: "/contact-us", destination: "/contact", permanent: true },
       { source: "/ereteam", destination: "/about/company", permanent: true },
       { source: "/buyuk_veri.asp", destination: "/services/data-cloud-ai", permanent: true },

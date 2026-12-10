@@ -1,6 +1,8 @@
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
+import SkipLink from "@/components/layout/SkipLink";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import LazyChatWidget from "@/components/LazyChatWidget";
@@ -59,13 +61,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = (await headers()).get("x-ereteam-locale") === "tr" ? "tr" : "en";
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang={locale} data-scroll-behavior="smooth">
       <head>
         <link rel="alternate" type="application/rss+xml" title="Ereteam Articles" href="https://www.ereteam.com/insights/feed.xml" />
         <script
@@ -111,7 +114,7 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased bg-[#f7f5ef] text-text-body">
         <JsonLd data={[organizationSchema, websiteSchema]} />
-        <a href="#main-content" className="site-skip-link">Skip to content</a>
+        <SkipLink />
         <CookieBannerGate />
         <GoogleAnalytics />
         <Navbar />

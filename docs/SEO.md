@@ -10,11 +10,11 @@ the resulting Git-triggered Vercel deployment. Do not create preview deployments
 ## Planning information architecture
 
 - English umbrella: `/services/financial-performance-intelligence`
-- English product implementation: `/services/ibm-planning-analytics`
-- English business need: `/services/budget-planning`
+- English product implementation: `/services/financial-performance-intelligence#ibm-planning-analytics`
+- English business need: `/services/financial-performance-intelligence#budget-planning`
 - Turkish overview: `/tr`
-- Turkish product implementation: `/tr/cozumler/ibm-planning-analytics`
-- Turkish business need: `/tr/cozumler/butce-planlama`
+- Turkish product implementation: `/tr/services/financial-performance-intelligence#ibm-planning-analytics`
+- Turkish business need: `/tr/services/financial-performance-intelligence#budget-planning`
 - Six Turkish implementation guides: `/tr/rehberler/*`
 - Two anonymous Turkish summaries: `/tr/basari-hikayeleri/*`
 - Existing Sanity case records have detail URLs `/use-cases/[project-slug]`.
@@ -135,3 +135,15 @@ Check mobile layout, Turkish content language, canonical/hreflang, pagination,
 legacy aliases, feed, stored-record counts, unauthorized cron rejection, public
 assistant response and the live deployment commit. Stop temporary local servers
 and the isolated test database after verification.
+
+## Bilingual corporate site and consolidated finance page
+
+English URLs are unchanged. Their Turkish counterparts use `/tr` plus the same path and the same components, sections, images and forms. The TR / ENG control switches corresponding pages; it does not always send visitors to the homepage. `lib/website/locales.ts` owns route correspondence, `content/website/tr.json` owns translated interface copy. The server HTML sets the document language before hydration. Both variants have self-canonicals and reciprocal language alternates.
+
+IBM Planning Analytics / TM1 and enterprise budget planning are sections of `/services/financial-performance-intelligence` and `/tr/services/financial-performance-intelligence`. Earlier standalone service URLs permanently redirect to the appropriate combined page and are excluded from the sitemap. Turkish planning guides remain under `/tr/rehberler`.
+
+Soro continues publishing in English. Blog content, article canonical URLs and source language are preserved; the Turkish article index explicitly identifies the English publications. No automatic duplicate Turkish blog pages are created.
+
+Sanity public content uses ENG (existing fields), TR (`tr` object) and shared fields. Shared images, identifiers, taxonomy keys and order remain intact. Public queries select TR fields when present and use the bundled translation of existing published copy as a fallback. Empty translated fields do not erase English content. Success-story URL slugs are shared and kept stable across translations.
+
+Partners Board visibility is controlled by the shared Sanity `isVisible` field. Hidden members are excluded from both language versions and the public assistant context. Records remain in the CMS for editorial history.
