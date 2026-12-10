@@ -1,5 +1,5 @@
 import { localizeTree } from "@/lib/website/localize";
-import type { SiteLocale } from "@/lib/website/locales";
+import { localizedPath, type SiteLocale } from "@/lib/website/locales";
 import Image from "next/image";
 import Link from "next/link";
 import JsonLd from "@/components/seo/JsonLd";
@@ -12,7 +12,10 @@ export default function PlanningPage({ page, locale = "en" }: {
     locale?: SiteLocale;
 }) {
     const tr = page.path.startsWith("/tr");
-    const related = planningPages.filter((p) => p.path !== page.path && p.path.startsWith(tr ? "/tr/" : "/services/") && (p.kind === "case"));
+    const related = [
+      { path: "/use-cases/integrated-budget-planning-forecasting-platform", title: tr ? "Bankacılıkta bütçe planlama" : "Budget planning in banking" },
+      { path: "/use-cases/hr-analytics-workforce-planning", title: tr ? "Bankacılıkta iş gücü planlama" : "Workforce planning in banking" },
+    ];
     return localizeTree(<div lang={tr ? "tr" : "en"}>
     <JsonLd locale={locale} data={[{
                 "@context": "https://schema.org", "@type": page.kind === "service" ? "Service" : "Article",
@@ -26,13 +29,13 @@ export default function PlanningPage({ page, locale = "en" }: {
         <div className="relative hidden aspect-[4/5] overflow-hidden border border-white/20 lg:block"><Image src="/images/editorial/service-finance-v2.png" alt={tr ? "Finansal planlama ve bütçe çalışması" : "Financial planning and budgeting"} fill sizes="30vw" className="object-cover"/></div>
       </div>
     </section>
-    <nav aria-label={tr ? "Türkçe içerikler" : "Planning resources"} className="border-b border-[#071A2A]/15 bg-[#f0ece3]"><div className="site-container flex flex-wrap gap-x-7 gap-y-3 py-5 text-sm font-medium text-brand-dark"><Link href="/tr">Türkçe</Link><Link href="/tr/services/financial-performance-intelligence#budget-planning">Bütçe planlama</Link><Link href="/tr/services/financial-performance-intelligence#ibm-planning-analytics">IBM Planning Analytics</Link><Link href="/tr/rehberler/rolling-forecast">Rolling forecast</Link>{tr && page.english && <Link href={page.english} hrefLang="en">English</Link>}</div></nav>
+    <nav aria-label={tr ? "Planlama kaynakları" : "Planning resources"} className="border-b border-[#071A2A]/15 bg-[#f0ece3]"><div className="site-container flex flex-wrap gap-x-7 gap-y-3 py-5 text-sm font-medium text-brand-dark"><Link href={localizedPath("/insights/guides", locale)}>{tr ? "Tüm planlama rehberleri" : "All planning guides"}</Link><Link href={localizedPath("/services/financial-performance-intelligence#budget-planning", locale)}>{tr ? "Bütçe planlama" : "Budget planning"}</Link><Link href={localizedPath("/services/financial-performance-intelligence#ibm-planning-analytics", locale)}>IBM Planning Analytics</Link><Link href={localizedPath("/insights/guides/rolling-forecast", locale)}>Rolling forecast</Link></div></nav>
     <div className="site-container grid gap-12 py-14 lg:grid-cols-[minmax(0,760px)_1fr] lg:gap-20 lg:py-20">
       <article>{page.sections.map((section, i) => <section key={section.heading} className="mb-12 border-t border-[#071A2A]/15 pt-7"><p className="text-xs font-semibold tracking-widest text-[#946038]">{String(i + 1).padStart(2, "0")}</p><h2 className="mt-3 text-2xl font-semibold tracking-tight text-brand-dark sm:text-3xl">{section.heading}</h2>{section.paragraphs.map((p) => <p key={p} className="mt-5 text-[16px] leading-8 text-text-body">{p}</p>)}</section>)}
         {page.faqs.length > 0 && <section className="border-t border-[#071A2A]/15 pt-8"><h2 className="mb-6 text-3xl font-semibold text-brand-dark">{tr ? "Sık sorulan sorular" : "Frequently asked questions"}</h2>{page.faqs.map((faq) => <details key={faq.question} className="border-b border-[#071A2A]/15 py-5"><summary className="cursor-pointer text-lg font-semibold text-brand-dark">{faq.question}</summary><p className="mt-4 leading-8 text-text-body">{faq.answer}</p></details>)}</section>}
         <section className="mt-12 border-t border-[#071A2A]/15 pt-7"><h2 className="text-xl font-semibold text-brand-dark">{tr ? "Kaynaklar" : "Sources"}</h2><ul className="mt-4 space-y-3">{page.sources.map((s) => <li key={s.url}><a href={s.url} className="text-sm text-[#80502e] underline underline-offset-4" {...(s.url.startsWith("https:") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{s.label}</a></li>)}</ul><p className="mt-5 text-xs text-text-muted">{tr ? "Yayın ve güncelleme: 10 Aralık 2026 · Ereteam" : "Published and updated: 10 December 2026 · Ereteam"}</p></section>
       </article>
-      <aside className="border-t border-[#071A2A]/15 pt-7 lg:border-l lg:border-t-0 lg:pl-8"><h2 className="text-xs font-bold uppercase tracking-widest text-[#946038]">{tr ? "İlgili çözümler ve uygulamalar" : "Related services"}</h2><ul className="mt-5 space-y-5">{related.map((p) => <li key={p.path}><Link href={p.path} className="text-sm leading-6 text-brand-dark underline underline-offset-4">{p.title}</Link></li>)}</ul><h2 className="mt-10 text-xs font-bold uppercase tracking-widest text-[#946038]">{tr ? "Planlama rehberleri" : "Planning insights"}</h2><ul className="mt-5 space-y-4">{planningPages.filter((p) => p.kind === "article" && p.path !== page.path).map((p) => <li key={p.path}><Link href={p.path} className="text-sm leading-6 text-brand-dark">{p.title}</Link></li>)}</ul><Link href={tr ? "/tr/services/financial-performance-intelligence" : "/services/financial-performance-intelligence"} className="mt-8 block text-sm text-brand-dark underline">{tr ? "Tüm finansal planlama hizmetleri" : "All financial planning services"}</Link></aside>
+      <aside className="border-t border-[#071A2A]/15 pt-7 lg:border-l lg:border-t-0 lg:pl-8"><h2 className="text-xs font-bold uppercase tracking-widest text-[#946038]">{tr ? "İlgili çözümler ve uygulamalar" : "Related services"}</h2><ul className="mt-5 space-y-5">{related.map((p) => <li key={p.path}><Link href={localizedPath(p.path, locale)} className="text-sm leading-6 text-brand-dark underline underline-offset-4">{p.title}</Link></li>)}</ul><h2 className="mt-10 text-xs font-bold uppercase tracking-widest text-[#946038]">{tr ? "Planlama rehberleri" : "Planning guides"}</h2><ul className="mt-5 space-y-4">{planningPages.filter((p) => p.kind === "article" && p.path !== page.path && p.path.startsWith("/tr/") === tr).map((p) => <li key={p.path}><Link href={p.path} className="text-sm leading-6 text-brand-dark">{p.title}</Link></li>)}</ul><Link href={tr ? "/tr/services/financial-performance-intelligence" : "/services/financial-performance-intelligence"} className="mt-8 block text-sm text-brand-dark underline">{tr ? "Tüm finansal planlama hizmetleri" : "All financial planning services"}</Link></aside>
     </div>
   </div>, locale);
 }

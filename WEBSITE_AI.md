@@ -71,14 +71,21 @@ commit status to succeed and repeat the POST against
 
 ## Planning pages and article freshness
 
-The public context lists the English corporate pages, `/tr`, the combined Turkish financial performance page and Turkish guides. Prefer these exact local pages for Turkish budgeting and
-IBM Planning Analytics questions. Context key is `chat-context-v9`. Keep the
+The public context lists the English corporate pages, `/tr`, the combined Turkish financial performance page and bilingual planning guides. Prefer these exact local pages for Turkish budgeting and
+IBM Planning Analytics questions. Context key is `chat-context-v10`. Keep the
 existing four-article and prompt-size limits. Soro reads bypass upstream cached
 feeds and preserve old posts in the independent public `WebsiteArticle` archive;
 see `docs/SEO.md`. Do not imply automated feed content received expert review.
 
 ## Corporate languages
 
-The English corporate site has a matching Turkish version at `/tr` with the same route structure. TR / ENG switches the current page. Financial Performance contains IBM Planning Analytics / TM1 and budget planning; use `/services/financial-performance-intelligence` or `/tr/services/financial-performance-intelligence` rather than the redirected standalone URLs. Soro articles remain in their original English; do not describe them as translated. Turkish planning guides are at `/tr/rehberler`.
+The English corporate site has a matching Turkish version at `/tr` with the same route structure. TR / ENG switches the current page. Financial Performance contains IBM Planning Analytics / TM1 and budget planning; use `/services/financial-performance-intelligence` or `/tr/services/financial-performance-intelligence` rather than the redirected standalone URLs. Soro articles remain in their original English; do not describe them as translated. The six planning guides are paired at `/insights/guides/*` and `/tr/rehberler/*`. Discover / Keşfet is the shared resource navigation at `/insights` and `/tr/insights`.
 
 The public chat interface, starter questions and welcome message follow the selected corporate language. Existing conversation messages remain in their original language. Lead-form acknowledgement links follow the current language.
+
+
+## Reviewed content and retrieval
+
+The context accepts the current corporate locale and reads reviewed Sanity case titles/results in that language. It includes links to all public cases and all six matching guides. `/api/chat` adds a bounded excerpt from a relevant published guide or finance FAQ and, for case/project questions, the relevant case summary and outcome. Turkish answers use the reviewed sector terminology and exact local URLs. Budget planning and IBM Planning Analytics remain within Financial Performance; the integrated budget case is a success story, not a separate service.
+
+This is source/context maintenance, not fine-tuning. Sanity-backed context has a 60-second revalidation interval and shares the existing authenticated `/api/revalidate` hook. Future Sanity publications are read on cache refresh; authored guides and bundled copy update with the Git-triggered production release. Do not run the reviewed-copy migration automatically over later editorial changes. Keep the four-post/article limits and 8,000-character maximum history; the route lowers the history allowance when retrieved context grows. Verify actual provider calls in both languages after changes.

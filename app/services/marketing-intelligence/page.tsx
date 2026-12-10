@@ -115,7 +115,7 @@ const featuredUseCases = [
     },
 ];
 const processSteps = [
-    { title: "Discover", description: "Audit current marketing tech stack and campaign workflows" },
+    { title: "Discovery", description: "Audit current marketing tech stack and campaign workflows" },
     { title: "Design", description: "Define audience model, offer catalogue, and channel strategy" },
     { title: "Build", description: "Implement marketing capabilities, integrate data sources, and configure rules" },
     { title: "Optimize", description: "A/B test, refine NBO models, and scale across channels" },

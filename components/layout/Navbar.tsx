@@ -53,10 +53,11 @@ const groups: readonly NavGroup[] = [
         ],
     },
     {
-        label: "Insights",
-        href: "/use-cases",
+        label: "Discover",
+        href: "/insights",
         items: [
             { label: "Articles", href: "/insights/articles" },
+            { label: "Planning guides", href: "/insights/guides" },
             { label: "Success Stories", href: "/use-cases" },
             { label: "Ereteam on LinkedIn", href: "/social-media" },
         ],
@@ -83,7 +84,7 @@ export default function Navbar() {
     }, [mobileOpen]);
     if (internal)
         return null;
-    const navGroups = groups.map((group) => group.label === "Insights" && locale === "tr" ? { ...group, items: [...group.items, { label: "Planning guides", href: "/tr/rehberler" }] } : group);
+    const navGroups = groups;
     const ink = overHero ? "text-white" : "text-brand-dark";
     return localizeTree((<header className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-all duration-500 ${overHero ? "border-white/20 bg-transparent" : "border-[#071A2A]/10 bg-[#f9f7f2]/95 backdrop-blur-xl"}`}>
       <nav className="site-container flex h-[74px] items-center justify-between lg:h-[86px]" aria-label="Primary navigation" lang={locale}>

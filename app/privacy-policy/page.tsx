@@ -132,6 +132,7 @@ export default function PrivacyPolicyPage({ locale = "en" }: {
 
           <div className="mt-12 p-6 bg-brand-light rounded-2xl border border-gray-200">
             <p className="text-sm text-text-muted leading-relaxed">
+              {locale === "tr" ? <>Kişisel verilerinizle ilgili soru ve talepleriniz için <a href="mailto:info@ereteam.com" className="text-brand-primary font-medium hover:underline">info@ereteam.com</a> adresine yazabilir veya <Link href="/tr/contact" className="text-brand-primary font-medium hover:underline">iletişim sayfamızdan</Link> bize ulaşabilirsiniz.</> : <>
               For any questions or requests regarding your personal data, please contact us at{" "}
               <a href="mailto:info@ereteam.com" className="text-brand-primary font-medium hover:underline">
                 info@ereteam.com
@@ -139,7 +140,7 @@ export default function PrivacyPolicyPage({ locale = "en" }: {
               or visit our{" "}
               <Link href="/contact" className="text-brand-primary font-medium hover:underline">
                 Contact page
-              </Link>.
+              </Link>.</>}
             </p>
           </div>
         </div>

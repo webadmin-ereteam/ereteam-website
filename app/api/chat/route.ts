@@ -5,6 +5,10 @@ import { generateChatResponse, ChatMessage } from "@/lib/services/llmService";
 import { logChatExchange } from "@/lib/services/chatLogService";
 import { getClientIp, rateLimit } from "@/lib/rateLimit";
 import { z } from "zod";
+import { englishPath, localeFromPath, localizedPath } from "@/lib/website/locales";
+import { translateText } from "@/lib/website/localize";
+import { planningChatContext, storyChatContext } from "@/lib/website/chat-resources";
+import { getAllSuccessStories } from "@/lib/sanity/queries";
 
 const PAGE_LABELS: Record<string, string> = Object.fromEntries(
   pages.map((p) => [p.path, p.label])
@@ -70,18 +74,25 @@ export async function POST(req: NextRequest) {
       question: latestQuestion,
     };
 
-    const systemPrompt = await getChatContext();
+    const locale = localeFromPath(currentPage || "/");
+    const systemPrompt = await getChatContext(locale);
 
-    const pageContext = currentPage && PAGE_LABELS[currentPage]
-      ? `\nCURRENT PAGE: The user is currently on the "${PAGE_LABELS[currentPage]}". Tailor your response accordingly.`
+    const pageLabel = PAGE_LABELS[englishPath(currentPage || "/")];
+    const pageContext = pageLabel
+      ? `\nCURRENT PAGE: ${translateText(pageLabel, locale)} (${localizedPath(currentPage || "/", locale)}). Default interface language: ${locale}. Follow the user's message language.`
       : "";
 
+    const storyQuestion = englishPath(currentPage || "/").startsWith("/use-cases/") || /case|story|stories|hik[aâ]ye|proje|project|uygulama|implementation/i.test(latestQuestion);
+    const stories = storyQuestion ? await getAllSuccessStories(locale).catch(() => []) : [];
+    const resourceContext = planningChatContext(latestQuestion, currentPage || "/", locale) + storyChatContext(latestQuestion, currentPage || "/", locale, stories);
+
+    const historyBudget = Math.min(8_000, Math.max(2_000, 24_000 - systemPrompt.length - pageContext.length - resourceContext.length));
     const mappedMessages = recentMessagesWithinBudget(messages.map((m) => ({
       role: m.role,
       content: m.content,
-    })));
+    })), historyBudget);
 
-    const text = await generateChatResponse(systemPrompt, mappedMessages, apiKey, pageContext, {
+    const text = await generateChatResponse(systemPrompt, mappedMessages, apiKey, pageContext + resourceContext, {
       model: process.env.SITE_CHAT_MODEL || "openai/gpt-oss-20b",
       temperature: 0.55,
       maxTokens: 700,

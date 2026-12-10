@@ -14,6 +14,8 @@ import Partners from "@/app/partners/page";
 import Stories from "@/app/use-cases/page";
 import Contact from "@/app/contact/page";
 import Privacy from "@/app/privacy-policy/page";
+import Discover from "@/app/insights/page";
+import Guides from "@/app/insights/guides/page";
 import type { SiteLocale } from "./locales";
 import type { ComponentType } from "react";
 
@@ -29,10 +31,12 @@ export const corporatePages: Record<string, Page> = {
   "/products/pharmeta": { component: Pharmeta, title: "Pharmeta – Yapay Zekâ Destekli Veri Platformu", description: "Ürün ve müşteri verilerini eşleştirme, standartlaştırma ve ortak kayıtlarda birleştirme için Pharmeta." },
   "/products/maturytics": { component: Maturytics, title: "Maturytics – Veri ve Analitik Olgunluk Değerlendirmesi", description: "Veri, analitik ve yapay zekâ yetkinliklerini değerlendirerek öncelikli dönüşüm yol haritası oluşturun." },
   "/about": { component: About, title: "Ereteam Hakkında", description: "2001'den bu yana kurumsal veri ve analitik alanında çalışan Ereteam'i, ekibimizi ve yaklaşımımızı tanıyın." },
-  "/about/company": { component: Company, title: "Şirketimiz", description: "Ereteam'in hikayesi, uzmanlık alanları, yaklaşımı ve ortaklar kurulu." },
+  "/about/company": { component: Company, title: "Şirketimiz", description: "Ereteam’in hikâyesi, uzmanlık alanları, yaklaşımı ve ortaklar kurulu." },
   "/about/careers": { component: Careers, title: "Kariyer", description: "Ereteam'de veri, analitik, finansal planlama ve yazılım alanındaki kariyer fırsatlarını inceleyin." },
   "/partners": { component: Partners, title: "Teknoloji İş Ortaklarımız", description: "IBM, AWS, Databricks, Alteryx, Tableau ve diğer teknoloji platformlarıyla kurumsal uygulama deneyimimiz." },
-  "/use-cases": { component: Stories, title: "Başarı Hikayeleri", description: "Bankacılık, sigortacılık, telekom, ilaç, perakende ve üretim alanlarındaki veri ve analitik uygulamalarımız." },
+  "/use-cases": { component: Stories, title: "Başarı Hikâyeleri", description: "Bankacılık, sigortacılık, telekom, ilaç, perakende ve üretim alanlarındaki veri ve analitik uygulamalarımız." },
+  "/insights": { component: Discover, title: "Ereteam’i Keşfedin", description: "Veri ve analitik yazıları, planlama rehberleri, başarı hikâyeleri ve Ereteam’den güncel paylaşımlar." },
+  "/insights/guides": { component: Guides, title: "Finansal Planlama Rehberleri", description: "Kurumsal bütçe, rolling forecast, senaryo, personel ve nakit akışı planlaması için uygulama rehberleri." },
   "/insights/articles": { title: "Makaleler", description: "Kurumsal veri, bulut, yapay zekâ ve finansal planlama üzerine özgün İngilizce makalelerimiz; ayrıca Türkçe planlama rehberleri." },
   "/social-media": { title: "Ereteam'den Güncel Paylaşımlar", description: "Ereteam'in veri, yapay zekâ, finansal planlama ve şirket yaşamı üzerine LinkedIn paylaşımlarını takip edin." },
   "/contact": { component: Contact, title: "İletişim", description: "Kurumsal veri, analitik veya finansal planlama projenizi Ereteam ile görüşün. ABD ve Türkiye ofislerimize ulaşın." },

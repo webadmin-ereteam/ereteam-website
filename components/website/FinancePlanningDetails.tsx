@@ -25,7 +25,7 @@ export default function FinancePlanningDetails({ locale = "en" }: { locale?: Sit
         <div className="mt-5 grid gap-x-14 lg:grid-cols-2">{pages.flatMap((page) => page.faqs).map((faq) => <details key={faq.question} className="border-b border-[#071A2A]/15 py-5"><summary className="cursor-pointer text-base font-semibold leading-6 text-brand-dark">{faq.question}</summary><p className="mt-4 text-sm leading-7 text-text-muted">{faq.answer}</p></details>)}</div>
       </div>
       <div className="mt-10 flex flex-wrap items-center gap-6">
-        <Link href={tr ? "/tr/rehberler" : "/insights/articles?topic=planning"} className="text-sm font-semibold text-brand-dark underline underline-offset-4">{tr ? "Planlama rehberlerini inceleyin" : "Explore planning articles"}</Link>
+        <Link href={tr ? "/tr/rehberler" : "/insights/guides"} className="text-sm font-semibold text-brand-dark underline underline-offset-4">{tr ? "Planlama rehberlerini inceleyin" : "Explore planning guides"}</Link>
         <Link href={tr ? "/tr/contact" : "/contact"} className="site-button" data-analytics-event="planning_contact_click">{tr ? "Projenizi konuşalım" : "Discuss your project"}</Link>
       </div>
     </div>

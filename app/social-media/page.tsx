@@ -50,7 +50,7 @@ export default async function SocialMediaPage({ searchParams: searchParamsPromis
                 url: absoluteUrl("/social-media"),
                 isPartOf: { "@id": `${SITE_URL}/#website` },
                 sameAs: "https://www.linkedin.com/company/ereteam",
-            }, breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Insights", path: "/social-media" }])]}/>
+            }, breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Discover", path: "/insights" }, { name: "Ereteam on LinkedIn", path: "/social-media" }])]}/>
       <section className="site-overview-hero !min-h-[430px] !pb-10 !pt-24 overflow-hidden bg-[#071A2A] text-white lg:!min-h-[460px] lg:!pb-12 lg:!pt-28">
         <div className="site-container grid w-full items-center gap-8 lg:grid-cols-[1.25fr_.75fr] lg:gap-12">
           <div className="max-w-4xl">

@@ -81,7 +81,7 @@ export default async function ArticlePage({ params }: PageProps) {
               {finance ? <>
               <Link className="block underline" href="/services/financial-performance-intelligence#ibm-planning-analytics">IBM Planning Analytics &amp; TM1 consulting</Link>
               <Link className="block underline" href="/services/financial-performance-intelligence#budget-planning">Budget planning and forecasting</Link>
-              <Link className="block underline" href="/tr">Türkçe planlama rehberleri</Link>
+              <Link className="block underline" href="/insights/guides">Planning guides</Link>
               <a className="block underline" href="https://www.ibm.com/products/planning-analytics" target="_blank" rel="noopener noreferrer">IBM Planning Analytics: official product documentation</a>
               </> : <><Link className="block underline" href="/services/data-cloud-ai">Data, cloud and AI consulting</Link><Link className="block underline" href="/products/obserian">Data quality and governance with Obserian</Link><Link className="block underline" href="/use-cases">Published enterprise implementations</Link></>}
             </div>

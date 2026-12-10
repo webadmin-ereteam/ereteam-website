@@ -166,7 +166,7 @@
       }
     ],
     "faqs": [],
-    "english": null,
+    "english": "/insights/guides/rolling-forecast",
     "sources": [
       {
         "label": "IBM Planning Analytics — resmî ürün bilgisi",
@@ -214,7 +214,7 @@
       }
     ],
     "faqs": [],
-    "english": null,
+    "english": "/insights/guides/moving-from-excel-to-budget-planning",
     "sources": [
       {
         "label": "IBM Planning Analytics — resmî ürün bilgisi",
@@ -262,7 +262,7 @@
       }
     ],
     "faqs": [],
-    "english": null,
+    "english": "/insights/guides/scenario-planning",
     "sources": [
       {
         "label": "IBM Planning Analytics — resmî ürün bilgisi",
@@ -310,7 +310,7 @@
       }
     ],
     "faqs": [],
-    "english": null,
+    "english": "/insights/guides/workforce-budgeting",
     "sources": [
       {
         "label": "IBM Planning Analytics — resmî ürün bilgisi",
@@ -358,7 +358,7 @@
       }
     ],
     "faqs": [],
-    "english": null,
+    "english": "/insights/guides/cash-flow-planning",
     "sources": [
       {
         "label": "IBM Planning Analytics — resmî ürün bilgisi",
@@ -406,7 +406,7 @@
       }
     ],
     "faqs": [],
-    "english": null,
+    "english": "/insights/guides/budget-planning-implementation-checklist",
     "sources": [
       {
         "label": "IBM Planning Analytics — resmî ürün bilgisi",
@@ -420,7 +420,7 @@
     "title": "Bankacılıkta Entegre Bütçe Planlama Uygulaması",
     "description": "Ereteam’in yayımlanmış bankacılık uygulamasından: bütçe şablonlarının IBM Planning Analytics üzerinde ortak çalışma alanında birleştirilmesi.",
     "kind": "case",
-    "intro": "Bir Türk perakende bankası için bütçe planlama ve tahminleme platformu tasarlandı ve uygulandı. Bu özet, Ereteam’in mevcut başarı hikâyesinde yayımlanan kapsamı aktarır; müşteri adı paylaşılmaz.",
+    "intro": "Türkiye’de bireysel bankacılık alanında faaliyet gösteren bir banka için bütçe planlama ve tahmin platformu tasarlandı ve kuruldu. Bu özet, Ereteam’in mevcut başarı hikâyesinde yayımlanan kapsamı aktarır; müşteri adı paylaşılmaz.",
     "sections": [
       {
         "heading": "Uygulama kapsamı",
@@ -442,7 +442,7 @@
       }
     ],
     "faqs": [],
-    "english": null,
+    "english": "/use-cases/integrated-budget-planning-forecasting-platform",
     "sources": [
       {
         "label": "Ereteam yayımlanmış başarı hikâyeleri",
@@ -482,7 +482,7 @@
       }
     ],
     "faqs": [],
-    "english": null,
+    "english": "/use-cases/hr-analytics-workforce-planning",
     "sources": [
       {
         "label": "Ereteam yayımlanmış başarı hikâyeleri",
@@ -503,32 +503,53 @@
     "intro": "Ereteam designs and implements IBM Planning Analytics models that connect finance and operational planning. We work on process design, data integration, TM1 models, user testing and support through the first planning cycle.",
     "sections": [
       {
-        "heading": "Planning Analytics and TM1",
+        "heading": "What is IBM Planning Analytics?",
         "paragraphs": [
-          "IBM Planning Analytics uses the TM1 multidimensional calculation engine. It can connect finance, workforce, sales and operational plans through shared dimensions and business rules. Platform fit depends on planning complexity, users and the existing data architecture."
+          "IBM Planning Analytics is an enterprise planning platform built on the TM1 multidimensional calculation engine. It connects finance, sales, operations and workforce plans through shared dimensions and business rules. Platform selection should consider model complexity, user requirements and the existing data architecture."
         ]
       },
       {
-        "heading": "Implementation scope",
+        "heading": "Where Ereteam can help",
         "paragraphs": [
-          "Our work includes revenue and expense planning, OPEX and CAPEX, cash flow, workforce plans, rolling forecasts and scenario modelling. We define dimensions, hierarchies, calculation rules and source-to-model mappings around the decisions finance needs to make.",
-          "Web and Excel interfaces are assessed against the selected edition and licensing scope. Source-system connectivity depends on available interfaces, required update frequency and project scope; not every connection is a ready-made or real-time integration."
+          "Our work covers comparing budgets and actuals against a common chart of accounts; modelling revenue, expenses, OPEX, CAPEX and cash flow; analysing scenarios by department and entity; and connecting workforce and sales plans to financial outcomes.",
+          "TM1 consulting goes beyond building cubes. Dimensions, hierarchies, calculation rules, data-loading processes and reports are designed around the finance team’s planning calendar and decision needs."
         ]
       },
       {
-        "heading": "Delivery and ownership",
+        "heading": "Excel, Workspace and data integration",
         "paragraphs": [
-          "We begin with the planning process, data dependencies and expected outputs. A focused model is tested with finance users against actuals and representative business cases. Training, first-cycle support and ongoing model ownership are agreed as part of delivery."
+          "We assess Excel and web interfaces for planning users. The aim is to maintain the official plan in the shared model, with local Excel analysis drawing on that model. Available interfaces and features depend on the selected product edition and licensing scope.",
+          "Source-to-model mappings are defined for ERP and accounting actuals, workforce data and operational sources. The connection method depends on the source system’s interfaces, update frequency and project scope. A connection should not be assumed to be ready-made or real time."
         ]
       },
       {
-        "heading": "Discuss your planning model",
+        "heading": "How implementation works",
         "paragraphs": [
-          "Bring your current budget templates, data-source list and the steps that create the most manual work. We can use these to define an initial scope, acceptance criteria and the appropriate deployment and support options."
+          "We first agree the planning scope, data sources, user roles and expected outputs. Models and reports are then designed around a representative budget period. After development, finance users compare model calculations with actual data and expected results.",
+          "Go-live includes user training, support through the first planning cycle and a process for managing changes. Project timing, cost and support scope are agreed after discovery."
+        ]
+      },
+      {
+        "heading": "Is it a fit for your organisation?",
+        "paragraphs": [
+          "Budgets spanning multiple entities or departments, connected revenue and cost models, and frequent scenario changes are good reasons to assess the platform. A simpler solution may be sufficient for a basic budget with few users. Bring your current budget templates, data-source list and the three steps that take the most time to help define an initial scope."
         ]
       }
     ],
-    "faqs": [],
+    "faqs": [
+      {
+        "question": "How are TM1 and IBM Planning Analytics related?",
+        "answer": "TM1 is the multidimensional calculation engine behind IBM Planning Analytics. Planning Analytics adds planning, analysis and user-interface capabilities around that engine."
+      },
+      {
+        "question": "Should we move our existing Excel budget exactly as it is?",
+        "answer": "We first assess the business rules and the purpose of each template. Combining files that serve the same need and removing unnecessary complexity can be more useful than simply recreating every spreadsheet."
+      },
+      {
+        "question": "How can I get licensing and project pricing?",
+        "answer": "User numbers, deployment options, model scope, integrations and support requirements are assessed together. Contact Ereteam to discuss a price based on your project scope."
+      }
+    ],
     "english": null,
     "sources": [
       {
@@ -550,27 +571,97 @@
     "intro": "Ereteam helps finance teams connect corporate targets to operational assumptions and build a shared process for budgets, actuals and forecasts. The engagement covers planning design, data flows, models, reporting and user acceptance.",
     "sections": [
       {
-        "heading": "A shared planning framework",
+        "heading": "What belongs in a budget model?",
         "paragraphs": [
-          "Accounts, legal entities, departments, currencies, periods and versions provide a common structure. Revenue volumes and prices, hiring dates, compensation assumptions and investment schedules can then be linked to financial outcomes."
+          "Define the chart of accounts, entities, departments, periods, currencies and scenarios together. Not every item needs the same level of detail; the model should reflect the decisions users need to make.",
+          "Sales volumes and prices, open positions and pay assumptions, and investment timing should be connected to the income statement and cash flow. This makes the financial effect of a change in an operational assumption easier to follow."
         ]
       },
       {
-        "heading": "Budgets, actuals and forecasts",
+        "heading": "Moving from Excel to a shared planning model",
         "paragraphs": [
-          "The approved budget remains a reference point. Actuals are mapped from source systems, while the latest forecast reflects current assumptions. Keep these versions separate so management can explain what changed and why."
+          "Before selecting a tool, identify the official budget file, source data and the owner of each input. A shared model brings assumptions and calculations together while allowing users to work through the agreed Excel, web and reporting interfaces."
         ]
       },
       {
-        "heading": "From spreadsheets to connected planning",
+        "heading": "Reviewing budgets, actuals and forecasts together",
         "paragraphs": [
-          "Begin by identifying the official plan, the owner of each input and the rules behind the spreadsheets. Preserve useful Excel analysis while bringing shared assumptions and calculations into a defined model. IBM Planning Analytics is one platform we assess against the business requirements."
+          "The approved budget remains the reference plan. Actuals come from source systems, while the latest forecast reflects current conditions. Compare them using the same account and organisational structures so variances can be explained.",
+          "A rolling forecast replaces closed periods with actuals and adds new periods to the planning horizon. Keep the updated forecast separate from the approved budget version."
         ]
       },
       {
-        "heading": "Acceptance and support",
+        "heading": "Currency and inflation assumptions in Türkiye",
         "paragraphs": [
-          "Test a full planning cycle: data loading, input, review, scenario changes and management reporting. Agree reconciliation checks, training and support responsibilities before go-live. Cost and timing depend on the chosen scope and integrations."
+          "Exchange rates, pay-review dates, price changes and collection terms should be explicit assumptions. Applying one general inflation rate to every budget item may not be sufficient. Separate price, volume and timing assumptions so the differences between scenarios remain clear."
+        ]
+      },
+      {
+        "heading": "Working with Ereteam",
+        "paragraphs": [
+          "We assess your budgeting process and data sources, design shared dimensions and calculation rules, and develop integrations and reports. IBM Planning Analytics is one of the platforms considered when it fits the requirements and existing architecture.",
+          "Acceptance criteria should cover practical outcomes: data reconciliation, correct calculations, users completing their plans and management reports being produced. Timing and cost are assessed once the scope is defined."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What problem does budget planning software address?",
+        "answer": "It can help manage versions across scattered files, maintain shared assumptions and consolidate plans. Data ownership and process responsibilities also need to be defined for the model to produce useful results."
+      },
+      {
+        "question": "Are a budget and a forecast the same thing?",
+        "answer": "A budget is an approved plan for targets and resources. A forecast shows the expected outcome based on current data and assumptions. They should be tracked separately."
+      },
+      {
+        "question": "Is the model only for the finance team?",
+        "answer": "Sales, human resources and operations teams can plan their own inputs. Access and responsibilities are designed around the shared financial model."
+      }
+    ],
+    "english": null,
+    "sources": [
+      {
+        "label": "IBM Planning Analytics",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/insights/guides/rolling-forecast",
+    "title": "What Is a Rolling Forecast and How Do You Implement It?",
+    "description": "Build a rolling forecast alongside the annual budget by defining data, periods, assumptions and version management.",
+    "kind": "article",
+    "intro": "Build a rolling forecast alongside the annual budget by defining data, periods, assumptions and version management.",
+    "sections": [
+      {
+        "heading": "How it differs from the annual budget",
+        "paragraphs": [
+          "An annual budget sets targets and allocates resources. A rolling forecast maintains an up-to-date outlook over a defined horizon. For example, with a continuous 12-month view, a new month is added at the end whenever a month closes. This is one design option, rather than a required horizon for every company."
+        ]
+      },
+      {
+        "heading": "Which data should you start with?",
+        "paragraphs": [
+          "Identify accounting actuals, sales volumes, order or demand expectations, workforce plans and key cost assumptions. Each dataset needs an owner, an update schedule and defined checks. Use consistent account and organisational mappings for actuals and forecasts."
+        ]
+      },
+      {
+        "heading": "Do you need to forecast every line again?",
+        "paragraphs": [
+          "No. Start with the drivers that explain the results, such as sales volumes, prices, headcount or exchange rates. Some expenses can be planned through direct input. Users should be able to see the assumption behind each item and which outcomes it affects when it changes."
+        ]
+      },
+      {
+        "heading": "Running the first cycle",
+        "paragraphs": [
+          "Choose a scope and forecast horizon. Replace the closed period with actuals and update the main assumptions for the remaining periods. Review differences with finance and business teams, then save the new forecast version with explanations. Retain the previous forecast so changes can be traced."
+        ]
+      },
+      {
+        "heading": "Measuring success",
+        "paragraphs": [
+          "Forecast error is only one measure. Also track the time needed for updates, manual reconciliation work, whether key assumptions are current and whether variances can be explained. Starting with a focused area such as revenue or workforce planning helps reveal data and process gaps before a wider rollout."
         ]
       }
     ],
@@ -578,7 +669,247 @@
     "english": null,
     "sources": [
       {
-        "label": "IBM Planning Analytics",
+        "label": "IBM Planning Analytics — official product information",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/insights/guides/moving-from-excel-to-budget-planning",
+    "title": "Moving from Excel to a Shared Budget Planning Model",
+    "description": "Assess spreadsheet rules, source data, a pilot model and acceptance checks before moving to shared budget planning.",
+    "kind": "article",
+    "intro": "Assess spreadsheet rules, source data, a pilot model and acceptance checks before moving to shared budget planning.",
+    "sections": [
+      {
+        "heading": "When is it time to change?",
+        "paragraphs": [
+          "Managing many files, repeating consolidation work and uncertainty about which version is approved can signal the need for a shared planning model. The starting point is to identify the steps causing difficulty and the decisions the budget needs to support."
+        ]
+      },
+      {
+        "heading": "Document the rules behind the files",
+        "paragraphs": [
+          "List the templates, formulas, source data and the people responsible for them. Understand why a calculation exists before moving it. Separate repeated calculations from genuine exceptions and identify differences in account and organisational structures."
+        ]
+      },
+      {
+        "heading": "Start with a focused pilot",
+        "paragraphs": [
+          "Choose one business unit or budget module and compare a past period in the existing files with the new model. Check calculation results, rounding, currency conversion and account mappings. Explain differences before extending the scope."
+        ]
+      },
+      {
+        "heading": "Excel can remain part of the process",
+        "paragraphs": [
+          "A shared planning model does not necessarily mean giving up Excel. Excel can remain an analysis or input interface, while the official plan and version are maintained in the shared model. Available features depend on the chosen product edition and licensing scope."
+        ]
+      },
+      {
+        "heading": "Agree acceptance and first-cycle support",
+        "paragraphs": [
+          "Define checks for input, calculations, data reconciliation and reporting. Users should be able to complete a representative budget cycle. Agree who will answer questions and resolve issues during the first cycle, alongside training and model ownership."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "IBM Planning Analytics — official product information",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/insights/guides/scenario-planning",
+    "title": "How to Build Financial Planning Scenarios",
+    "description": "Compare the financial effects of exchange rates, prices, volumes and workforce assumptions in a consistent scenario model.",
+    "kind": "article",
+    "intro": "Compare the financial effects of exchange rates, prices, volumes and workforce assumptions in a consistent scenario model.",
+    "sections": [
+      {
+        "heading": "A scenario is more than a copy of a file",
+        "paragraphs": [
+          "A scenario evaluates a set of business assumptions using consistent calculation rules. Before applying labels such as upside, base case or downside, define the decision each scenario should support. Keep the model’s rules consistent while changing the assumptions."
+        ]
+      },
+      {
+        "heading": "Define variables and dependencies",
+        "paragraphs": [
+          "Sales volumes, prices, exchange rates, pay and investment dates are common variables. Does a price change affect demand? In which month does a new hire create a cost? How do collection terms change cash flow? Without explicit relationships, scenarios may appear comparable while using different business logic."
+        ]
+      },
+      {
+        "heading": "Look beyond the income statement",
+        "paragraphs": [
+          "A scenario can improve profit while putting pressure on cash through inventory, receivables or investment needs. Review the income statement, balance sheet and cash flow together where required. Make clear which results the model calculates and which are entered from other sources."
+        ]
+      },
+      {
+        "heading": "Make comparisons easy to understand",
+        "paragraphs": [
+          "Record each scenario’s name, assumption owner, date and explanation. Management reports should show the main drivers of the difference as well as the total outcome. When the baseline changes, check that the other scenarios use the same data period."
+        ]
+      },
+      {
+        "heading": "Connect scenarios to decisions and follow-up",
+        "paragraphs": [
+          "Define the expected management decision and the conditions for reassessing each scenario. Which scenario should be rerun if exchange rates or volumes move away from an assumption? The model should support this review cycle; a scenario result should not be presented as a certain prediction."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "IBM Planning Analytics — official product information",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/insights/guides/workforce-budgeting",
+    "title": "Workforce Budgeting and Headcount Planning",
+    "description": "Connect pay, benefits, hiring and organisational assumptions to a shared financial planning model.",
+    "kind": "article",
+    "intro": "Connect pay, benefits, hiring and organisational assumptions to a shared financial planning model.",
+    "sections": [
+      {
+        "heading": "Define the starting scope",
+        "paragraphs": [
+          "Agree the positions, departments, locations, periods and cost types to include. Assess separately whether employee-level detail is needed. Start with the minimum level of detail sufficient for planning and allocate access according to business responsibilities."
+        ]
+      },
+      {
+        "heading": "Separate the cost components",
+        "paragraphs": [
+          "Treat gross pay, bonuses, benefits and employer costs as separate items. Validate statutory rates and practices against the relevant period’s authoritative payroll or HR sources. Applying one fixed rate to every employee and period can produce incorrect results."
+        ]
+      },
+      {
+        "heading": "Model hiring and pay scenarios",
+        "paragraphs": [
+          "Define the start month, pay range and cost centre for each new position. Make the effective month of a pay change explicit. Showing the timing of costs, rather than spreading an annual total equally across months, makes expense and cash forecasts easier to interpret."
+        ]
+      },
+      {
+        "heading": "Create a shared view with finance",
+        "paragraphs": [
+          "Map HR’s position plan to finance’s cost centres. Explain organisational changes and vacancies when comparing actual payroll with the budget. IBM Planning Analytics can be assessed as a way to connect these plans through common dimensions."
+        ]
+      },
+      {
+        "heading": "Set acceptance criteria",
+        "paragraphs": [
+          "Reconcile payroll totals with model results for a representative period. Changing a hire date should affect the expected months, and users without the appropriate access should not see employee or departmental detail. Agree the access design and data retention approach within the project; this guide does not provide a legal compliance assurance."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "IBM Planning Analytics — official product information",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/insights/guides/cash-flow-planning",
+    "title": "Connecting Cash Flow Planning to the Budget",
+    "description": "Build a cash flow plan by connecting the revenue and expense budget to collection, payment and investment timing.",
+    "kind": "article",
+    "intro": "Build a cash flow plan by connecting the revenue and expense budget to collection, payment and investment timing.",
+    "sections": [
+      {
+        "heading": "Profit and cash measure different things",
+        "paragraphs": [
+          "A sale may be recorded in a different period from its collection. Expense recognition, payment and capital expenditure can also occur at different times. The cash plan needs to make these timing differences visible; copying income statement totals is not enough."
+        ]
+      },
+      {
+        "heading": "Identify the planning inputs",
+        "paragraphs": [
+          "Define opening cash, expected collections, supplier payments, payroll, investment schedules and financing movements. Specify the currency, due date and data source for each input. Validate tax and other statutory payment assumptions with the responsible company sources."
+        ]
+      },
+      {
+        "heading": "Model payment and collection terms",
+        "paragraphs": [
+          "Keep the sales plan separate from collection terms. Users should be able to see which periods change when a new collection assumption is entered. Choose a payment schedule or terms-based approach for suppliers as well. State clearly which payments fall outside the model."
+        ]
+      },
+      {
+        "heading": "Review scenarios and funding needs",
+        "paragraphs": [
+          "Assess a fall in sales volumes, delayed collections or a change in investment timing together. When reviewing funding needs, consider critical cash levels within a period as well as the closing balance. Model outputs support management review; they do not replace investment or financing advice."
+        ]
+      },
+      {
+        "heading": "Update the plan with actuals",
+        "paragraphs": [
+          "Reconcile bank and accounting records for closed periods. Check how opening cash relates to the previous closing balance and how actuals replace planned collections and payments. Clear rules to prevent duplicate entries help maintain a dependable view."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "IBM Planning Analytics — official product information",
+        "url": "https://www.ibm.com/products/planning-analytics"
+      }
+    ],
+    "updated": "2026-12-10"
+  },
+  {
+    "path": "/insights/guides/budget-planning-implementation-checklist",
+    "title": "Budget Planning Implementation Checklist",
+    "description": "Clarify scope, data, model design, user acceptance and go-live decisions before implementing a budget planning solution.",
+    "kind": "article",
+    "intro": "Clarify scope, data, model design, user acceptance and go-live decisions before implementing a budget planning solution.",
+    "sections": [
+      {
+        "heading": "Define scope through business decisions",
+        "paragraphs": [
+          "Which budget modules belong in the first release? Which entities and departments will take part? Which management decisions will each report support? Building a detailed screen list before answering these questions can move the project away from its purpose."
+        ]
+      },
+      {
+        "heading": "Assess data readiness",
+        "paragraphs": [
+          "List source systems, account and organisational mappings, historical periods and update frequency. Identify source-data owners and document expected totals and reconciliation points. Track data-quality issues as a workstream alongside model development."
+        ]
+      },
+      {
+        "heading": "Make the model explainable",
+        "paragraphs": [
+          "Document dimensions, assumptions, calculation rules and exceptions. Prepare sample data and an expected result for each critical calculation. Clarify which steps will change when a new entity, account or department is added."
+        ]
+      },
+      {
+        "heading": "Test user acceptance across a budget cycle",
+        "paragraphs": [
+          "Can users enter a plan and their managers review it? Do the relevant results update when a shared assumption changes? Can actual data be loaded and reconciled with reports? Opening individual screens does not establish that the full budget cycle works."
+        ]
+      },
+      {
+        "heading": "Plan go-live and ongoing operation",
+        "paragraphs": [
+          "Agree who will support users during the first cycle, how changes will be requested and how often the model will be updated. Document operational responsibilities and training outcomes alongside project delivery. Use this scope to agree timing, cost and acceptance criteria."
+        ]
+      }
+    ],
+    "faqs": [],
+    "english": null,
+    "sources": [
+      {
+        "label": "IBM Planning Analytics — official product information",
         "url": "https://www.ibm.com/products/planning-analytics"
       }
     ],

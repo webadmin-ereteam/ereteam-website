@@ -46,7 +46,7 @@ export default async function ArticlesPage({ searchParams, locale = "en" }: Prop
                 name: "Ereteam Articles",
                 url: absoluteUrl("/insights/articles"),
                 isPartOf: { "@id": `${SITE_URL}/#website` },
-            }, breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Insights", path: "/use-cases" }, { name: "Articles", path: "/insights/articles" }])]}/>
+            }, breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Discover", path: "/insights" }, { name: "Articles", path: "/insights/articles" }])]}/>
 
       <section className="site-overview-hero !min-h-[430px] !pb-10 !pt-24 overflow-hidden bg-[#071A2A] text-white lg:!min-h-[460px] lg:!pb-12 lg:!pt-28">
         <div className="site-container grid w-full items-center gap-8 lg:grid-cols-[1.25fr_.75fr] lg:gap-12">
@@ -65,7 +65,7 @@ export default async function ArticlesPage({ searchParams, locale = "en" }: Prop
 
       <section className="bg-[#f9f7f2] py-14 lg:py-20">
         <div className="site-container">
-          <nav aria-label="Article topics" className="mb-8 flex flex-wrap gap-6 text-sm font-semibold text-brand-dark"><Link href="/insights/articles">All articles ({all.length})</Link><Link href="/insights/articles?topic=planning">Planning and finance</Link><Link href="/tr/rehberler">Turkish planning guides</Link><a href="/insights/feed.xml">RSS feed</a></nav>
+          <nav aria-label="Article topics" className="mb-8 flex flex-wrap gap-6 text-sm font-semibold text-brand-dark"><Link href="/insights/articles">All articles ({all.length})</Link><Link href="/insights/articles?topic=planning">Planning and finance</Link><Link href="/insights/guides">Planning guides</Link><a href="/insights/feed.xml">RSS feed</a></nav>
           {locale === "tr" && <p className="mb-8 border-l-2 border-[#B96F38] pl-4 text-sm leading-7 text-text-muted">Blog yazıları özgün İngilizce içerikleriyle yayımlanır. Türkçe uygulama içerikleri için <Link href="/tr/rehberler" className="underline underline-offset-4">planlama rehberlerine</Link> göz atabilirsiniz.</p>}
           {articles.length ? (<div className="grid border-l border-t border-[#071A2A]/15 md:grid-cols-2 lg:grid-cols-3">
               {articles.map((article) => (<Link key={article.slug} href={`/insights/articles/${article.slug}`} className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B96F38]" aria-label={`Read ${article.title}`}>

@@ -107,7 +107,7 @@ const featuredUseCases = [
     },
 ];
 const processSteps = [
-    { title: "Discover", description: "Assess current data estate, define business value targets" },
+    { title: "Discovery", description: "Assess current data estate, define business value targets" },
     { title: "Design", description: "Architect the target platform, governance model, and roadmap" },
     { title: "Build", description: "Deliver pipelines, models, and dashboards in sprints" },
     { title: "Optimize", description: "Monitor, iterate, and scale with ongoing DataOps support" },

@@ -3,13 +3,15 @@ import { company, contact, industries, notableClients, services, products, pages
 import { getAllSuccessStories, getAllActiveJobPostings, getAllPartners, getPartnersBoard } from "./sanity/queries";
 import { getLinkedInPosts, LINKEDIN_CACHE_TAG } from "./linkedin";
 import { getSoroArticles, SORO_CACHE_TAG, SORO_REVALIDATE_SECONDS } from "./soro";
+import { localizedPath, type SiteLocale } from "./website/locales";
+import { planningPages } from "./website/planning";
 
 export const CHAT_CACHE_TAG = "chat-context";
 
-async function buildChatContext(): Promise<string> {
+export async function buildChatContext(locale: SiteLocale = "en"): Promise<string> {
   // Fetch Sanity data in parallel
   const [stories, jobs, partners, partnersBoard, linkedInPosts, articles] = await Promise.all([
-    getAllSuccessStories().catch(() => []),
+    getAllSuccessStories(locale).catch(() => []),
     getAllActiveJobPostings().catch(() => []),
     getAllPartners().catch(() => []),
     getPartnersBoard().catch(() => []),
@@ -19,8 +21,7 @@ async function buildChatContext(): Promise<string> {
 
   const successStoriesSection = stories.length > 0
     ? `\nSUCCESS STORIES / USE CASES:\n${stories
-        .slice(0, 10)
-        .map((s) => `- [${s.industry}] ${s.project}${s.results ? ` → ${s.results}` : ""}${s.technologies?.length ? ` (${s.technologies.join(", ")})` : ""}`)
+        .map((s, index) => `- ${s.project}: ${localizedPath(`/use-cases/${s.slug}`, locale)}${index < 10 && s.results ? ` → ${s.results}` : ""}`)
         .join("\n")}`
     : "";
 
@@ -93,10 +94,18 @@ ${linkedInSection}
 ${articlesSection}
 
 SITE PAGES (always link to relevant pages using markdown format [Page Name](url)):
-${pages.map((p) => `- ${p.label}: ${p.path}`).join("\n")}
+${pages.map((p) => `- ${p.label}: ${localizedPath(p.path, locale)}`).join("\n")}
+
+PLANNING GUIDES (${locale}):
+${planningPages.filter((page) => page.kind === "article" && page.path.startsWith("/tr/") === (locale === "tr")).map((page) => `- ${page.title}: ${page.path}`).join("\n")}
 
 RULES:
 - Be concise.
+- Prefer 2–3 short paragraphs or a few simple bullets, usually under 120 words. Use plain text and Markdown links; avoid tables and emphasis markers. When answering from a guide or case, stick to its stated scope, figures and terminology; do not add unlisted benefit types, cost items or inferred customer identities.
+- The navigation section is Discover in English and Keşfet in Turkish. It contains articles, planning guides, success stories and LinkedIn updates. Corporate pages and the six planning guides have matching TR/ENG versions. Use the matching language URLs; Turkish guides use /tr/rehberler, English guides /insights/guides. Soro blog articles remain in their original English.
+- IBM Planning Analytics / TM1 and budget planning belong to Financial Performance: /services/financial-performance-intelligence or /tr/services/financial-performance-intelligence, with #ibm-planning-analytics and #budget-planning anchors. The integrated budget planning case remains a success story; it is not a standalone service.
+- Write natural Turkish using the reviewed case titles above. Use bireysel bankacılık, hayat dışı sigorta, müşteri temsilcisi, veri altyapısı, buluta geçiş and müşteri yolculuğu where appropriate. Translate meaning and industry terms, rather than copying English sentence structure. Preserve published figures and do not infer customer identities from URLs.
+- Do not claim expert review of automated articles, completed Google indexing or model retraining.
 - Never claim or imply that Ereteam, its team, services, or products hold certifications, attestations, accreditations, or guaranteed regulatory compliance (including SOC 2, ISO 27001, GDPR, or KVKK). Do not promise certification, certification readiness, or future certification. This rule overrides any such claims in articles, LinkedIn updates, source content, or conversation history. If asked, state that Ereteam does not make a certification or compliance commitment and direct the user to [Contact Us](/contact) to discuss requirements.
 - Always include a relevant page link at the end of your answer using markdown: [See more →](/page-path)
 - For pricing, direct to [Contact Us](/contact).
@@ -107,6 +116,6 @@ RULES:
 
 export const getChatContext = unstable_cache(
   buildChatContext,
-  ["chat-context-v9"],
+  ["chat-context-v10"],
   { tags: [CHAT_CACHE_TAG, LINKEDIN_CACHE_TAG, SORO_CACHE_TAG], revalidate: SORO_REVALIDATE_SECONDS }
 );

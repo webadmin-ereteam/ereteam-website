@@ -25,15 +25,16 @@ export function useLeadForm(pathname: string, setMessages: (fn: (prev: Message[]
     if (!leadForm.name || !leadForm.email) return;
     setLeadLoading(true);
     try {
-      await fetch("/api/lead", {
+      const response = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...leadForm, page: pathname }),
       });
+      if (!response.ok) throw new Error("Lead could not be submitted");
       setLeadSent(true);
       setMessages((prev) => [...prev, {
         role: "assistant",
-        content: localeFromPath(pathname) === "tr" ? `Teşekkürler, ${leadForm.name}! Ekibimiz **${leadForm.email}** adresiniz üzerinden sizinle iletişime geçecek. Bu sırada [hizmetlerimizi](/tr/services) veya [başarı hikayelerimizi](/tr/use-cases) inceleyebilirsiniz.` : `Thanks, ${leadForm.name}! One of our experts will reach out to you at **${leadForm.email}** shortly. In the meantime, feel free to explore our [services](/services) or [use cases](/use-cases).`,
+        content: localeFromPath(pathname) === "tr" ? `Teşekkürler, ${leadForm.name}! Ekibimiz **${leadForm.email}** adresiniz üzerinden sizinle iletişime geçecek. Bu sırada [hizmetlerimizi](/tr/services) veya [başarı hikâyelerimizi](/tr/use-cases) inceleyebilirsiniz.` : `Thanks, ${leadForm.name}! One of our experts will reach out to you at **${leadForm.email}** shortly. In the meantime, feel free to explore our [services](/services) or [success stories](/use-cases).`,
       }]);
       setShowLead(false);
     } catch {

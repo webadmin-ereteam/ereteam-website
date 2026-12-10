@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import PlanningGuides from "@/components/website/PlanningGuides";
 import PlanningPage from "@/components/website/PlanningPage";
 import CaseStudy from "@/app/use-cases/[slug]/page";
 import ArticlesPage from "@/app/insights/articles/page";
@@ -26,7 +25,6 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     const slug = en.slice("/use-cases/".length); const story = (await getAllSuccessStories("tr")).find((s) => (s.slug || caseStudySlug(s.projectKey || s.project)) === slug);
     return story ? createPageMetadata({ title: story.project, description: story.summary || story.project, path, locale: "tr_TR", languages: languageAlternates(en) }) : {};
   }
-  if (path === "/tr/rehberler") return createPageMetadata({ title: "Finansal Planlama Rehberleri", description: "Kurumsal bütçe, rolling forecast, personel ve nakit akışı planlama rehberleri.", path, locale: "tr_TR" });
   const guide = planningPage(path);
   return guide && guide.kind !== "service" ? createPageMetadata({ title: guide.title, description: guide.description, path, locale: "tr_TR" }) : {};
 }
@@ -38,7 +36,6 @@ export default async function TurkishPage({ params, searchParams }: Props) {
   if (en.startsWith("/use-cases/")) return <CaseStudy locale="tr" params={Promise.resolve({ slug: en.slice("/use-cases/".length) })} />;
   if (en === "/insights/articles") return <ArticlesPage locale="tr" searchParams={searchParams} />;
   if (en === "/social-media") return <SocialMediaPage locale="tr" searchParams={searchParams} />;
-  if (path === "/tr/rehberler") return <PlanningGuides />;
   const Component = corporatePages[en]?.component;
   if (Component) return <Component locale="tr" />;
   const guide = planningPage(path); if (!guide || guide.kind === "service") notFound();

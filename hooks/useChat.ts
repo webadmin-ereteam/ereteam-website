@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useLocalStorage } from "./useLocalStorage";
+import { localeFromPath } from "@/lib/website/locales";
+import { translateText } from "@/lib/website/localize";
 
 export interface Message {
   role: "user" | "assistant";
@@ -57,7 +59,7 @@ export function useChat(pathname: string) {
       setMessages([...history, { role: "assistant", content: data.content }]);
       return true;
     } catch {
-      setMessages([...history, { role: "assistant", content: "Something went wrong. Please try again." }]);
+      setMessages([...history, { role: "assistant", content: translateText("Something went wrong. Please try again.", localeFromPath(pathname)) }]);
       return false;
     } finally {
       setLoading(false);

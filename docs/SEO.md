@@ -15,14 +15,14 @@ the resulting Git-triggered Vercel deployment. Do not create preview deployments
 - Turkish overview: `/tr`
 - Turkish product implementation: `/tr/services/financial-performance-intelligence#ibm-planning-analytics`
 - Turkish business need: `/tr/services/financial-performance-intelligence#budget-planning`
-- Six Turkish implementation guides: `/tr/rehberler/*`
-- Two anonymous Turkish summaries: `/tr/basari-hikayeleri/*`
+- Discover / Keşfet: `/insights` and `/tr/insights`
+- Six paired implementation guides: `/insights/guides/*` and `/tr/rehberler/*`
+- Two older Turkish summaries `/tr/basari-hikayeleri/*` permanently redirect to the corresponding Turkish Sanity case pages.
 - Existing Sanity case records have detail URLs `/use-cases/[project-slug]`.
 
 `content/website/planning.json` is the source for authored planning pages.
 Reciprocal language alternates are included only for actual language equivalents.
-Turkish main content declares `lang=tr`; the shared navigation/footer remain
-English. The navigation updates the document language during browser navigation.
+Turkish pages, including shared navigation and footer, declare and render Turkish. The server sets the document language before hydration; navigation also updates it during browser navigation.
 Do not relabel untranslated English content as Turkish or canonicalize Turkish
 content to English equivalents.
 
@@ -147,3 +147,12 @@ Soro continues publishing in English. Blog content, article canonical URLs and s
 Sanity public content uses ENG (existing fields), TR (`tr` object) and shared fields. Shared images, identifiers, taxonomy keys and order remain intact. Public queries select TR fields when present and use the bundled translation of existing published copy as a fallback. Empty translated fields do not erase English content. Success-story URL slugs are shared and kept stable across translations.
 
 Partners Board visibility is controlled by the shared Sanity `isVisible` field. Hidden members are excluded from both language versions and the public assistant context. Records remain in the CMS for editorial history.
+
+
+## Reviewed bilingual content, 10 December 2026
+
+The Discover / Keşfet menu links to articles, planning guides, success stories and LinkedIn updates in both languages. The six authored guides and the two finance implementation sections have equal English/Turkish coverage (five sections per area and three FAQs per area). Guide language switches use explicit route pairs because their slugs differ. Soro article bodies are unchanged.
+
+All 34 Sanity success-story records (33 public; the existing Government exclusion is unchanged) were compared with their English sources and their Turkish titles, summaries and outcomes reviewed. Preserve published figures, technologies, IDs and stable shared slugs. The integrated budget planning case stays public in both languages; only its direct link from the finance service navigation was removed. The older duplicate Turkish summaries resolve to the existing bilingual case pages and do not appear separately in the sitemap.
+
+General Turkish copy was reviewed across corporate pages, service examples, products, contact, careers, partner areas and navigation. Sanity partner translations were updated as well, since stored TR fields take precedence over the bundled dictionary. `scripts/update-success-story-translations.ts` applies these reviewed case/partner translations with revision guards, a required local backup, shared/English-field verification and a dry-run default. It is an explicit editorial migration, not a background process that overwrites future CMS edits.

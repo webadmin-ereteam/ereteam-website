@@ -11,7 +11,7 @@ export const company = {
   projects: "200+",
   proprietaryProducts: 3,
   hq: "New Jersey, USA",
-  operations: "Istanbul, Turkey",
+  operations: "Istanbul, Türkiye",
 };
 
 export const contact = {
@@ -148,10 +148,8 @@ export const products = [
 ];
 
 export const pages = [
-  { label: "Türkçe içerikler", path: "/tr" },
-  { label: "Finansal performans, bütçe planlama ve IBM Planning Analytics", path: "/tr/services/financial-performance-intelligence" },
+  { label: "Home", path: "/" },
   { label: "Türkçe kurumsal site", path: "/tr" },
-  { label: "Türkçe planlama rehberleri", path: "/tr/rehberler" },
   { label: "Services overview", path: "/services" },
   { label: "Data, Cloud & AI service", path: "/services/data-cloud-ai" },
   { label: "Financial Performance & Intelligence service", path: "/services/financial-performance-intelligence" },
@@ -161,8 +159,11 @@ export const pages = [
   { label: "Pharmeta product", path: "/products/pharmeta" },
   { label: "Maturytics product", path: "/products/maturytics" },
   { label: "Use Cases & client work", path: "/use-cases" },
+  { label: "Discover / Keşfet", path: "/insights" },
+  { label: "Planning guides / Planlama rehberleri", path: "/insights/guides" },
   { label: "Articles", path: "/insights/articles" },
   { label: "About Ereteam", path: "/about" },
+  { label: "Company & Partners Board", path: "/about/company" },
   { label: "Careers", path: "/about/careers" },
   { label: "Contact", path: "/contact" },
   { label: "Partners", path: "/partners" },

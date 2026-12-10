@@ -6,12 +6,14 @@ const mocks = vi.hoisted(() => ({
   generate: vi.fn(),
   context: vi.fn(),
   log: vi.fn(),
+  stories: vi.fn(),
 }));
 
 vi.mock("@/lib/rateLimit", () => ({ getClientIp: () => "203.0.113.8", rateLimit: mocks.rateLimit }));
 vi.mock("@/lib/getChatContext", () => ({ getChatContext: mocks.context }));
 vi.mock("@/lib/services/llmService", () => ({ generateChatResponse: mocks.generate }));
 vi.mock("@/lib/services/chatLogService", () => ({ logChatExchange: mocks.log }));
+vi.mock("@/lib/sanity/queries", () => ({ getAllSuccessStories: mocks.stories }));
 
 import { POST } from "@/app/api/chat/route";
 
@@ -30,6 +32,7 @@ describe("POST /api/chat", () => {
     mocks.context.mockResolvedValue("site context");
     mocks.generate.mockResolvedValue("Yanıt");
     mocks.log.mockResolvedValue(undefined);
+    mocks.stories.mockResolvedValue([]);
   });
 
   it("rejects malformed conversation roles", async () => {
@@ -50,5 +53,13 @@ describe("POST /api/chat", () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ content: "Yanıt" });
     expect(mocks.log).toHaveBeenCalledOnce();
+  });
+
+  it("uses the Turkish context and the matching published guide", async () => {
+    const response = await POST(request({ messages: [{ role: "user", content: "Bu rehberde veri hazırlığı için ne öneriliyor?" }], currentPage: "/tr/rehberler/butce-planlama-uygulama-kontrol-listesi", sessionId: "tr-guide" }));
+    expect(response.status).toBe(200);
+    expect(mocks.context).toHaveBeenCalledWith("tr");
+    expect(mocks.generate.mock.lastCall?.[3]).toContain("Kaynak sistemler");
+    expect(mocks.generate.mock.lastCall?.[3]).toContain("/tr/rehberler/butce-planlama-uygulama-kontrol-listesi");
   });
 });

@@ -113,10 +113,7 @@ export default function UseCasesClient({ stories, locale = "en" }: {
       <section className="py-12 bg-brand-light min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-6 text-sm text-text-muted">
-            Showing{" "}
-            <span className="font-semibold text-brand-dark">{filtered.length}</span>{" "}
-            use case{filtered.length !== 1 ? "s" : ""}
-            {activeFilter !== "All" ? ` in ${activeFilter}` : ""}
+            {locale === "tr" ? <><span className="font-semibold text-brand-dark">{filtered.length}</span> başarı hikâyesi gösteriliyor{activeFilter !== "All" ? ` · ${stories.find((story) => story.industry === activeFilter)?.industryLabel || activeFilter}` : ""}</> : <>Showing <span className="font-semibold text-brand-dark">{filtered.length}</span> success {filtered.length === 1 ? "story" : "stories"}{activeFilter !== "All" ? ` in ${activeFilter}` : ""}</>}
           </div>
 
           <motion.div key={activeFilter} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
