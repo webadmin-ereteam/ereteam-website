@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { useVisibleMotion } from "@/hooks/useVisibleMotion";
 const slides = [
     {
         eyebrow: "Financial Planning & Reporting",
@@ -39,6 +40,7 @@ export default function HeroSection({ locale = "en" }: {
     const [autoPlay, setAutoPlay] = useState(true);
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
+    const { ref, active: motionActive } = useVisibleMotion<HTMLElement>();
     useEffect(() => {
         const media = window.matchMedia("(prefers-reduced-motion: reduce)");
         const update = () => { if (media.matches) setAutoPlay(false); };
@@ -47,13 +49,13 @@ export default function HeroSection({ locale = "en" }: {
         return () => media.removeEventListener("change", update);
     }, []);
     useEffect(() => {
-        if (!autoPlay || hovered || focused) return;
+        if (!autoPlay || hovered || focused || !motionActive) return;
         const interval = window.setInterval(() => setActive((current) => (current + 1) % slides.length), 7500);
         return () => window.clearInterval(interval);
-    }, [autoPlay, hovered, focused]);
+    }, [autoPlay, hovered, focused, motionActive]);
     const select = (index: number) => { setAutoPlay(false); setActive(index); };
     const move = (direction: number) => select((active + direction + slides.length) % slides.length);
-    return localizeTree((<section className="relative min-h-[720px] bg-[#071A2A] text-white lg:min-h-[820px]" aria-roledescription="carousel" aria-label="Ereteam expertise" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={(event) => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
+    return localizeTree((<section ref={ref} className="relative min-h-[720px] overflow-hidden bg-[#071A2A] text-white lg:min-h-[820px]" aria-roledescription="carousel" aria-label="Ereteam expertise" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={(event) => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
       <div className="absolute inset-0">
         <div key={slides[active].image} className="absolute inset-0 animate-[hero-bg-in_1s_ease-out_both]">
           <Image src={slides[active].image} alt="" fill priority={active === 0} quality={65} sizes="100vw" className={`object-cover ${slides[active].position}`}/>

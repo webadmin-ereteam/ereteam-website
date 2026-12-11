@@ -278,6 +278,13 @@ body:has(.site-header) main a[class*="bg-gradient-to-r"] {
 @keyframes ticker-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 .animate-ticker-left { animation: ticker-left 48s linear infinite; }
 .animate-ticker-right { animation: ticker-right 48s linear infinite; }
+.site-logo-ticker { contain: layout paint; }
+.site-logo-ticker .animate-ticker-left,
+.site-logo-ticker .animate-ticker-right { animation-play-state: paused; }
+.site-logo-ticker[data-motion-active="true"] .animate-ticker-left,
+.site-logo-ticker[data-motion-active="true"] .animate-ticker-right { animation-play-state: running; }
+.site-logo-ticker[data-motion-active="true"] .animate-ticker-left:hover,
+.site-logo-ticker[data-motion-active="true"] .animate-ticker-right:hover { animation-play-state: paused; }
 .animate-ticker-left:hover, .animate-ticker-right:hover { animation-play-state: paused; }
 
 ::-webkit-scrollbar { width: 7px; }

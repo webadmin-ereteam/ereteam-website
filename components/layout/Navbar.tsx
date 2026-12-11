@@ -74,11 +74,19 @@ export default function Navbar() {
     const overHero = (pathname === "/" || pathname === "/tr") && !scrolled && !mobileOpen;
     useEffect(() => { document.documentElement.lang = pathname.startsWith("/tr") ? "tr" : "en"; }, [pathname]);
     useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 24);
+        if (pathname !== "/" && pathname !== "/tr") return;
+        let previous: boolean | undefined;
+        const onScroll = () => {
+            const next = window.scrollY > 24;
+            if (next !== previous) {
+                previous = next;
+                setScrolled(next);
+            }
+        };
         onScroll();
         window.addEventListener("scroll", onScroll, { passive: true });
         return () => window.removeEventListener("scroll", onScroll);
-    }, []);
+    }, [pathname]);
     const menuRef = useRef<HTMLElement>(null);
     const menuButtonRef = useRef<HTMLButtonElement>(null);
     const closeMenu = useCallback(() => setMobileOpen(false), []);
@@ -93,7 +101,7 @@ export default function Navbar() {
         return null;
     const navGroups = groups;
     const ink = overHero ? "text-white" : "text-brand-dark";
-    return localizeTree((<header ref={menuRef} role={mobileOpen ? "dialog" : undefined} aria-modal={mobileOpen ? true : undefined} aria-label={mobileOpen ? "Site menu" : undefined} data-mobile-menu-open={mobileOpen ? "true" : undefined} className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-all duration-500 ${overHero ? "border-white/20 bg-transparent" : "border-[#071A2A]/10 bg-[#f9f7f2]/95 backdrop-blur-xl"}`}>
+    return localizeTree((<header ref={menuRef} role={mobileOpen ? "dialog" : undefined} aria-modal={mobileOpen ? true : undefined} aria-label={mobileOpen ? "Site menu" : undefined} data-mobile-menu-open={mobileOpen ? "true" : undefined} className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500 ${overHero ? "border-white/20 bg-transparent" : "border-[#071A2A]/10 bg-[#f9f7f2]"}`}>
       <nav className="site-container flex h-[74px] items-center justify-between lg:h-[86px]" aria-label="Primary navigation" lang={locale}>
         <Link href="/" className="relative z-50 flex items-center" aria-label="Ereteam home" onClick={() => setMobileOpen(false)}>
           <Image src="/logos/ereteam-logo.png" alt="Ereteam" width={174} height={52} priority className={`h-[66px] w-auto transition ${overHero ? "brightness-0 invert" : ""}`}/>
