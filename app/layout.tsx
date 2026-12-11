@@ -70,6 +70,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} data-scroll-behavior="smooth">
       <head>
+        <meta name="business-profile-verification" content="GtDSSrWQpSSr7up_RjMbtqL1GzXa5OGArwE8LwzwPQ0" />
         <link rel="alternate" type="application/rss+xml" title="Ereteam Articles" href="https://www.ereteam.com/insights/feed.xml" />
         <script
           id="google-consent-default"
