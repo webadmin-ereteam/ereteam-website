@@ -1,0 +1,62 @@
+{
+  "/insights/guides/rolling-forecast": {
+    "en": {
+      "title": "Worked example: keeping the next 12 months in view",
+      "intro": "Assume the starting forecast covers January–December 2027 and the team updates it monthly. Closed-month actuals are retained separately; each refreshed forecast covers the next 12 open months.",
+      "columns": ["After closing", "Actuals just loaded", "New forecast horizon"],
+      "rows": [["January 2027", "January 2027", "February 2027–January 2028"], ["February 2027", "February 2027", "March 2027–February 2028"], ["March 2027", "March 2027", "April 2027–March 2028"]],
+      "note": "Illustrative process example, not a customer result. A 12-month horizon is a design choice; select the horizon and update frequency for your decisions.",
+      "checklistTitle": "Checks for the first update",
+      "checks": ["Reconcile the closed month's actuals to the source and record the close date.", "Retain the previous forecast version before replacing assumptions.", "Explain whether each material change comes from actuals, volume, price or another driver.", "Confirm that one new period was added and that the forecast still covers the agreed horizon."]
+    },
+    "tr": {
+      "title": "Temsili örnek: gelecek 12 ayı görünür tutmak",
+      "intro": "İlk tahminin Ocak–Aralık 2027 dönemini kapsadığını ve her ay güncellendiğini varsayalım. Kapanan ayın gerçekleşen verileri ayrıca korunur; yenilenen tahmin, önümüzdeki 12 açık ayı kapsar.",
+      "columns": ["Kapanan dönem", "Yeni yüklenen gerçekleşen", "Yeni tahmin ufku"],
+      "rows": [["Ocak 2027", "Ocak 2027", "Şubat 2027–Ocak 2028"], ["Şubat 2027", "Şubat 2027", "Mart 2027–Şubat 2028"], ["Mart 2027", "Mart 2027", "Nisan 2027–Mart 2028"]],
+      "note": "Bu, süreci açıklamak için hazırlanmış temsili bir örnektir; müşteri sonucu değildir. 12 aylık ufuk bir tasarım tercihidir; tahmin ufkunu ve güncelleme sıklığını desteklenecek kararlara göre seçin.",
+      "checklistTitle": "İlk güncellemede kontrol edin",
+      "checks": ["Kapanan ayın gerçekleşenlerini kaynak sistemle karşılaştırın ve kapanış tarihini kaydedin.", "Varsayımları değiştirmeden önce bir önceki tahmin sürümünü koruyun.", "Önemli farkların gerçekleşen veriden, satış hacminden, fiyattan veya başka bir etkenden kaynaklanıp kaynaklanmadığını açıklayın.", "Ufkun sonuna yeni dönemin eklendiğini ve tahminin kararlaştırılan süreyi kapsadığını doğrulayın."]
+    }
+  },
+  "/insights/guides/moving-from-excel-to-budget-planning": {
+    "en": {
+      "title": "Worked example: distinguish a unit difference from a model error",
+      "intro": "A workbook and a shared model use the same month, budget version and business unit. Both calculate revenue from 1,000 units at TRY 100 each, but one report displays TRY and the other displays thousands of TRY.",
+      "columns": ["Check", "Existing workbook", "Shared model"],
+      "rows": [["Sales volume", "1,000 units", "1,000 units"], ["Unit price", "TRY 100", "TRY 100"], ["Report unit", "TRY", "Thousand TRY"], ["Displayed revenue", "100,000", "100"], ["Revenue normalised to TRY", "100,000", "100,000"]],
+      "note": "Illustrative data, not a customer implementation. The displayed difference disappears when the units are aligned. Currency, rounding, period and version differences need separate checks.",
+      "checklistTitle": "Acceptance checks before expanding the model",
+      "checks": ["Fix the same source extract, period, entity and budget version in both calculations.", "Document currency and display units before comparing report totals.", "Trace a representative value from input through the calculation to the management report.", "Record each difference, its explanation, the responsible person and acceptance status."]
+    },
+    "tr": {
+      "title": "Temsili örnek: birim farkını model hatasından ayırmak",
+      "intro": "Excel dosyası ve ortak model aynı ayı, bütçe sürümünü ve iş birimini kullanıyor olsun. İkisinde de 1.000 adet satış ve 100 TL birim fiyatla gelir hesaplanıyor; ancak raporlardan biri TL, diğeri bin TL gösteriyor.",
+      "columns": ["Kontrol", "Mevcut Excel", "Ortak model"],
+      "rows": [["Satış hacmi", "1.000 adet", "1.000 adet"], ["Birim fiyat", "100 TL", "100 TL"], ["Raporlama birimi", "TL", "Bin TL"], ["Raporda görünen gelir", "100.000", "100"], ["TL cinsinden karşılaştırılan gelir", "100.000", "100.000"]],
+      "note": "Veriler temsili olarak hazırlanmıştır; bir müşteri uygulamasına ait değildir. Birimler eşitlendiğinde görünen fark ortadan kalkar. Kur, yuvarlama, dönem ve sürüm farkları ayrıca kontrol edilmelidir.",
+      "checklistTitle": "Modeli yaygınlaştırmadan önce kontrol edin",
+      "checks": ["İki hesaplamada da aynı kaynak veri örneğini, dönemi, şirketi ve bütçe sürümünü kullanın.", "Rapor toplamlarını karşılaştırmadan önce para birimini ve gösterim birimini belgeleyin.", "Örnek bir tutarı veri girişinden hesaplamaya, oradan yönetim raporuna kadar izleyin.", "Her farkın açıklamasını, sorumlusunu ve kabul durumunu kaydedin."]
+    }
+  },
+  "/insights/guides/scenario-planning": {
+    "en": {
+      "title": "Worked example: the combined effect of price and volume",
+      "intro": "Assume a single product, a single period and a variable cost of TRY 60 per unit. The downside scenario reduces sales volume and unit price while keeping that unit cost unchanged.",
+      "columns": ["Assumption or result", "Base case", "Lower-sales scenario"],
+      "rows": [["Sales volume", "1,000 units", "900 units"], ["Unit selling price", "TRY 100", "TRY 95"], ["Variable cost per unit", "TRY 60", "TRY 60"], ["Revenue: volume × price", "TRY 100,000", "TRY 85,500"], ["Variable cost: volume × unit cost", "TRY 60,000", "TRY 54,000"], ["Contribution: revenue − variable cost", "TRY 40,000", "TRY 31,500"]],
+      "note": "Illustrative assumptions, not a forecast or customer result. Contribution is not net profit. Fixed costs, tax, financing, working capital and cash-flow timing are excluded from this simplified example.",
+      "checklistTitle": "Questions to ask before using the scenario",
+      "checks": ["Does the assumed volume response reflect the business question, or was it entered independently of price?", "Which costs change with volume, and which stay fixed or change in steps?", "How would payment terms and inventory requirements affect cash, even if contribution remains positive?", "What decision or trigger would lead the team to revisit this scenario?"]
+    },
+    "tr": {
+      "title": "Temsili örnek: fiyat ve satış hacminin birlikte etkisi",
+      "intro": "Tek ürün, tek dönem ve birim başına 60 TL değişken maliyet varsayalım. Düşük satış senaryosunda satış adedi ve birim fiyat azalırken birim değişken maliyet aynı kalıyor.",
+      "columns": ["Varsayım veya sonuç", "Baz senaryo", "Düşük satış senaryosu"],
+      "rows": [["Satış hacmi", "1.000 adet", "900 adet"], ["Birim satış fiyatı", "100 TL", "95 TL"], ["Birim değişken maliyet", "60 TL", "60 TL"], ["Gelir: adet × fiyat", "100.000 TL", "85.500 TL"], ["Değişken maliyet: adet × birim maliyet", "60.000 TL", "54.000 TL"], ["Katkı payı: gelir − değişken maliyet", "40.000 TL", "31.500 TL"]],
+      "note": "Varsayımlar temsili olarak hazırlanmıştır; tahmin veya müşteri sonucu değildir. Katkı payı net kâr değildir. Bu basitleştirilmiş örnekte sabit giderler, vergi, finansman, işletme sermayesi ve nakit akışının zamanlaması hesaba katılmamıştır.",
+      "checklistTitle": "Senaryoyu kullanmadan önce değerlendirin",
+      "checks": ["Varsayılan satış hacmi işin koşullarını yansıtıyor mu, yoksa fiyattan bağımsız mı girildi?", "Hangi giderler satış hacmiyle değişiyor; hangileri sabit kalıyor veya belirli eşiklerde artıyor?", "Katkı payı pozitif kalsa bile vadeler ve stok ihtiyacı nakit akışını nasıl etkiler?", "Hangi karar veya koşul değişikliği bu senaryonun yeniden değerlendirilmesini gerektirir?"]
+    }
+  }
+}

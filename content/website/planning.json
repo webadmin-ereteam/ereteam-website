@@ -130,7 +130,7 @@
   {
     "path": "/tr/rehberler/rolling-forecast",
     "title": "Rolling Forecast Nedir, Nasıl Uygulanır?",
-    "description": "Yıllık bütçeye ek olarak güncel tahmin sürecini kurmak için veri, dönem, varsayım ve sürüm yönetimini birlikte ele alın.",
+    "description": "Rolling forecast için aylık tahmin ufku örneği, ilk güncelleme kontrol listesi ve veri/sürüm yönetimi önerileri.",
     "kind": "article",
     "intro": "Yıllık bütçeye ek olarak güncel tahmin sürecini kurmak için veri, dönem, varsayım ve sürüm yönetimini birlikte ele alın.",
     "sections": [
@@ -165,20 +165,34 @@
         ]
       }
     ],
-    "faqs": [],
+    "faqs": [
+      {
+        "question": "Rolling forecast her zaman 12 aylık mı olmalı?",
+        "answer": "Hayır. Örnekte 12 ay kullanılıyor; uygun ufuk, desteklenecek kararın süresine ve verinin güncellenme sıklığına göre seçilir. Yıllık bütçe hedef ve kaynak tahsisi için korunurken güncel tahmin ayrıca yönetilebilir."
+      },
+      {
+        "question": "Gerçekleşeni hangi tahmin sürümüyle karşılaştırmalıyız?",
+        "answer": "Karşılaştırılacak sürümü önceden belirleyip koruyun. Aynı dönem, hesap, organizasyon ve para birimiyle çalışın. Gerçekleşenler yüklendikten sonra değiştirilmiş bir tahmini kullanmak, önceki beklentinin ne kadar isabetli olduğunu göstermeyebilir."
+      }
+    ],
     "english": "/insights/guides/rolling-forecast",
     "sources": [
       {
         "label": "IBM Planning Analytics — resmî ürün bilgisi",
         "url": "https://www.ibm.com/products/planning-analytics"
+      },
+      {
+        "url": "https://www.ibm.com/think/topics/rolling-forecast",
+        "label": "IBM — rolling forecast yaklaşımı"
       }
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-11",
+    "published": "2026-12-10"
   },
   {
     "path": "/tr/rehberler/excelden-butce-planlamaya-gecis",
     "title": "Excel’den Kurumsal Bütçe Planlamaya Geçiş",
-    "description": "Excel bütçelerini ortak modele taşırken süreç, veri ve kullanıcı ihtiyaçlarını değerlendiren uygulama rehberi.",
+    "description": "Excel bütçesinden ortak modele geçiş: birim farklarını ayıran sayısal örnek, pilot kapsamı ve kabul kontrolleri.",
     "kind": "article",
     "intro": "Excel bütçelerini ortak modele taşırken süreç, veri ve kullanıcı ihtiyaçlarını değerlendiren uygulama rehberi.",
     "sections": [
@@ -213,20 +227,34 @@
         ]
       }
     ],
-    "faqs": [],
+    "faqs": [
+      {
+        "question": "Ortak modele geçince Excel’i tamamen bırakmak gerekir mi?",
+        "answer": "Hayır. Excel analiz veya veri girişi için kullanılmaya devam edebilir. Onaylı bütçe sürümünün, ortak varsayımların ve hesaplama kurallarının hangi ortamda yönetileceği net olmalıdır. Kullanılacak Excel bağlantısı ürün ve lisans kapsamına göre değerlendirilir."
+      },
+      {
+        "question": "Eski ve yeni rapor farklı toplam gösteriyorsa neye bakmalıyız?",
+        "answer": "Önce kaynak veriyi, dönemi, bütçe sürümünü, para ve gösterim birimlerini eşitleyin. Ardından hesap eşlemelerini, formülleri ve yuvarlama kurallarını inceleyin. Farkları açıklamadan ve kabul etmeden kapsamı genişletmeyin."
+      }
+    ],
     "english": "/insights/guides/moving-from-excel-to-budget-planning",
     "sources": [
       {
         "label": "IBM Planning Analytics — resmî ürün bilgisi",
         "url": "https://www.ibm.com/products/planning-analytics"
+      },
+      {
+        "url": "https://www.ibm.com/products/planning-analytics/excel",
+        "label": "IBM — Planning Analytics ve Excel"
       }
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-11",
+    "published": "2026-12-10"
   },
   {
     "path": "/tr/rehberler/senaryo-planlama",
     "title": "Finansal Senaryo Planlama Nasıl Yapılır?",
-    "description": "Kur, fiyat, hacim ve personel varsayımlarının finansal etkisini karşılaştırmak için senaryo planlama rehberi.",
+    "description": "Fiyat ve hacmin gelir ile katkı payına etkisini hesaplayan temsili örnek; senaryo varsayımları ve karar kontrol listesi.",
     "kind": "article",
     "intro": "Kur, fiyat, hacim ve personel varsayımlarının finansal etkisini karşılaştırmak için senaryo planlama rehberi.",
     "sections": [
@@ -261,15 +289,29 @@
         ]
       }
     ],
-    "faqs": [],
+    "faqs": [
+      {
+        "question": "Örnekte satış hacmi ve fiyat birlikte neden değişiyor?",
+        "answer": "İki varsayımın aynı anda değişmesinin etkisini göstermek için. Bu ilişki her işletmede aynı değildir. Kendi modelinizde fiyatın talebi nasıl etkilediğini ayrıca tanımlayın; örnekteki değerleri doğrudan iş tahmini olarak kullanmayın."
+      },
+      {
+        "question": "Pozitif katkı payı senaryonun kârlı olduğunu gösterir mi?",
+        "answer": "Tek başına göstermez. Örnekte katkı payı yalnızca gelirden değişken maliyet çıkarılarak hesaplanır. Net kâr ve nakit ihtiyacı için sabit giderler, vergi, finansman, vadeler ve gerekli diğer kalemler ayrıca değerlendirilmelidir."
+      }
+    ],
     "english": "/insights/guides/scenario-planning",
     "sources": [
       {
         "label": "IBM Planning Analytics — resmî ürün bilgisi",
         "url": "https://www.ibm.com/products/planning-analytics"
+      },
+      {
+        "url": "https://www.ibm.com/think/topics/scenario-planning",
+        "label": "IBM — senaryo planlama yaklaşımı"
       }
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-11",
+    "published": "2026-12-10"
   },
   {
     "path": "/tr/rehberler/personel-butcesi",
@@ -317,7 +359,8 @@
         "url": "https://www.ibm.com/products/planning-analytics"
       }
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-10",
+    "published": "2026-12-10"
   },
   {
     "path": "/tr/rehberler/nakit-akisi-planlama",
@@ -365,7 +408,8 @@
         "url": "https://www.ibm.com/products/planning-analytics"
       }
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-10",
+    "published": "2026-12-10"
   },
   {
     "path": "/tr/rehberler/butce-planlama-uygulama-kontrol-listesi",
@@ -413,7 +457,8 @@
         "url": "https://www.ibm.com/products/planning-analytics"
       }
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-10",
+    "published": "2026-12-10"
   },
   {
     "path": "/tr/basari-hikayeleri/bankacilik-butce-planlama",
@@ -453,7 +498,8 @@
         "url": "https://www.ibm.com/products/planning-analytics"
       }
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-10",
+    "published": "2026-12-10"
   },
   {
     "path": "/tr/basari-hikayeleri/bankacilik-is-gucu-planlama",
@@ -493,7 +539,8 @@
         "url": "https://www.ibm.com/products/planning-analytics"
       }
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-10",
+    "published": "2026-12-10"
   },
   {
     "path": "/services/ibm-planning-analytics",
@@ -630,7 +677,7 @@
   {
     "path": "/insights/guides/rolling-forecast",
     "title": "What Is a Rolling Forecast and How Do You Implement It?",
-    "description": "Build a rolling forecast alongside the annual budget by defining data, periods, assumptions and version management.",
+    "description": "A monthly forecast-horizon example, first-cycle checks and practical guidance on data, assumptions and version control.",
     "kind": "article",
     "intro": "Build a rolling forecast alongside the annual budget by defining data, periods, assumptions and version management.",
     "sections": [
@@ -665,20 +712,34 @@
         ]
       }
     ],
-    "faqs": [],
+    "faqs": [
+      {
+        "question": "Does a rolling forecast have to cover 12 months?",
+        "answer": "No. The example uses 12 months; choose a horizon that matches the decision lead time and update cadence. The annual budget can remain the target and resource-allocation baseline while the current outlook is managed separately."
+      },
+      {
+        "question": "Which forecast version should be compared with actuals?",
+        "answer": "Choose and retain the comparison version in advance. Use the same period, account, organisation and currency. A forecast changed after actuals were loaded may no longer show how accurate the earlier expectation was."
+      }
+    ],
     "english": null,
     "sources": [
       {
         "label": "IBM Planning Analytics — official product information",
         "url": "https://www.ibm.com/products/planning-analytics"
+      },
+      {
+        "url": "https://www.ibm.com/think/topics/rolling-forecast",
+        "label": "IBM — rolling forecast explained"
       }
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-11",
+    "published": "2026-12-10"
   },
   {
     "path": "/insights/guides/moving-from-excel-to-budget-planning",
     "title": "Moving from Excel to a Shared Budget Planning Model",
-    "description": "Assess spreadsheet rules, source data, a pilot model and acceptance checks before moving to shared budget planning.",
+    "description": "Move from spreadsheet budgets to a shared model with a worked unit-reconciliation example, pilot scope and acceptance checks.",
     "kind": "article",
     "intro": "Assess spreadsheet rules, source data, a pilot model and acceptance checks before moving to shared budget planning.",
     "sections": [
@@ -713,20 +774,34 @@
         ]
       }
     ],
-    "faqs": [],
+    "faqs": [
+      {
+        "question": "Does moving to a shared model mean giving up Excel?",
+        "answer": "No. Excel can remain an analysis or input interface. Define where the approved plan, shared assumptions and calculation rules are maintained. Assess the available Excel connection against the chosen product and licensing scope."
+      },
+      {
+        "question": "What should we check when old and new reports show different totals?",
+        "answer": "Align source data, period, budget version, currency and display units first. Then review account mappings, formulas and rounding rules. Explain and accept the differences before expanding the scope."
+      }
+    ],
     "english": null,
     "sources": [
       {
         "label": "IBM Planning Analytics — official product information",
         "url": "https://www.ibm.com/products/planning-analytics"
+      },
+      {
+        "url": "https://www.ibm.com/products/planning-analytics/excel",
+        "label": "IBM — Planning Analytics with Excel"
       }
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-11",
+    "published": "2026-12-10"
   },
   {
     "path": "/insights/guides/scenario-planning",
     "title": "How to Build Financial Planning Scenarios",
-    "description": "Compare the financial effects of exchange rates, prices, volumes and workforce assumptions in a consistent scenario model.",
+    "description": "A worked price-and-volume example showing revenue and contribution, with assumption checks and decisions to revisit.",
     "kind": "article",
     "intro": "Compare the financial effects of exchange rates, prices, volumes and workforce assumptions in a consistent scenario model.",
     "sections": [
@@ -761,15 +836,29 @@
         ]
       }
     ],
-    "faqs": [],
+    "faqs": [
+      {
+        "question": "Why do price and sales volume both change in the example?",
+        "answer": "To show the combined effect of two assumptions. The relationship is not the same in every business. Define how price affects demand in your model; do not treat the illustrative values as a business forecast."
+      },
+      {
+        "question": "Does positive contribution mean the scenario is profitable?",
+        "answer": "Not by itself. The example calculates contribution as revenue less variable cost only. Assess fixed costs, tax, financing, payment terms and other required items separately to understand net profit and cash needs."
+      }
+    ],
     "english": null,
     "sources": [
       {
         "label": "IBM Planning Analytics — official product information",
         "url": "https://www.ibm.com/products/planning-analytics"
+      },
+      {
+        "url": "https://www.ibm.com/think/topics/scenario-planning",
+        "label": "IBM — scenario planning explained"
       }
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-11",
+    "published": "2026-12-10"
   },
   {
     "path": "/insights/guides/workforce-budgeting",
@@ -817,7 +906,8 @@
         "url": "https://www.ibm.com/products/planning-analytics"
       }
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-10",
+    "published": "2026-12-10"
   },
   {
     "path": "/insights/guides/cash-flow-planning",
@@ -865,7 +955,8 @@
         "url": "https://www.ibm.com/products/planning-analytics"
       }
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-10",
+    "published": "2026-12-10"
   },
   {
     "path": "/insights/guides/budget-planning-implementation-checklist",
@@ -913,6 +1004,7 @@
         "url": "https://www.ibm.com/products/planning-analytics"
       }
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-10",
+    "published": "2026-12-10"
   }
 ]

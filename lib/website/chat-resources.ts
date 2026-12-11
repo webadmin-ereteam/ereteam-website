@@ -1,5 +1,6 @@
 import { planningPages } from "./planning";
 import buyerGuides from "@/content/website/buyer-guides.json";
+import { planningExampleContext } from "./planning-examples";
 import { localizedPath, type SiteLocale } from "./locales";
 import type { SanitySuccessStory } from "../sanity/queries";
 
@@ -20,7 +21,11 @@ export function planningChatContext(question: string, currentPage: string, local
   const pages = planningPages.filter((page) => page.path.startsWith("/tr/") === (locale === "tr"));
   const guide = pages.find((page) => page.kind === "article" && page.path === currentPage)
     || pages.filter((page) => page.kind === "article").map((page) => ({ page, score: relevance(question, `${page.title} ${page.description}`) })).filter(({ score }) => score >= 2).sort((a, b) => b.score - a.score)[0]?.page;
-  if (guide) return `\nPUBLISHED GUIDE: ${guide.title} (${guide.path})\n${guide.sections.map((section) => `${section.heading}: ${section.paragraphs.join(" ")}`).join("\n").slice(0, 1_600)}`;
+  if (guide) {
+    const example = /example|illustrat|calculation|calculate|worked|örnek|ornek|hesap|katkı|katki|birim fark|tahmin ufku/i.test(question) ? planningExampleContext(guide.path, locale) : "";
+    const content = example || guide.sections.map((section) => `${section.heading}: ${section.paragraphs.join(" ")}`).join("\n");
+    return `\nPUBLISHED GUIDE: ${guide.title} (${guide.path})\n${content.slice(0, 1_600)}`;
+  }
   if (!/budget|bütçe|butce|tm1|planning|planlama|forecast|tahmin/i.test(question)) return "";
   const service = pages.find((page) => page.kind === "service" && (/tm1|ibm|analytics/i.test(question) ? /ibm-planning-analytics$/.test(page.path) : /budget-planning$|butce-planlama$/.test(page.path)));
   return service ? `\nPUBLISHED PLANNING FAQS:\n${service.faqs.map((faq) => `${faq.question} ${faq.answer}`).join("\n").slice(0, 1_600)}` : "";
