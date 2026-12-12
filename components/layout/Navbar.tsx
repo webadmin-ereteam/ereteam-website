@@ -70,6 +70,7 @@ export default function Navbar() {
     const [scrolled, setScrolled] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const [openGroup, setOpenGroup] = useState<string | null>(null);
+    const [desktopGroup, setDesktopGroup] = useState<string | null>(null);
     const internal = pathname.startsWith("/presales") || pathname.startsWith("/spark");
     const overHero = (pathname === "/" || pathname === "/tr") && !scrolled && !mobileOpen;
     useEffect(() => { document.documentElement.lang = pathname.startsWith("/tr") ? "tr" : "en"; }, [pathname]);
@@ -90,10 +91,17 @@ export default function Navbar() {
     const menuRef = useRef<HTMLElement>(null);
     const menuButtonRef = useRef<HTMLButtonElement>(null);
     const closeMenu = useCallback(() => setMobileOpen(false), []);
-    useEffect(() => { setMobileOpen(false); }, [pathname]);
+    useEffect(() => {
+      setMobileOpen(false);
+      setOpenGroup(null);
+      setDesktopGroup(null);
+    }, [pathname]);
     usePublicOverlay(mobileOpen && !internal, menuRef, closeMenu, menuButtonRef);
     useEffect(() => {
-      const handleResize = () => { if (window.innerWidth >= 1280) setMobileOpen(false); };
+      const handleResize = () => {
+        if (window.innerWidth >= 1280) setMobileOpen(false);
+        else setDesktopGroup(null);
+      };
       window.addEventListener("resize", handleResize);
       return () => window.removeEventListener("resize", handleResize);
     }, []);
@@ -101,18 +109,34 @@ export default function Navbar() {
         return null;
     const navGroups = groups;
     const ink = overHero ? "text-white" : "text-brand-dark";
-    return localizeTree((<header ref={menuRef} role={mobileOpen ? "dialog" : undefined} aria-modal={mobileOpen ? true : undefined} aria-label={mobileOpen ? "Site menu" : undefined} data-mobile-menu-open={mobileOpen ? "true" : undefined} className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500 ${overHero ? "border-white/20 bg-transparent" : "border-[#071A2A]/10 bg-[#f9f7f2]"}`}>
+    return localizeTree((<header ref={menuRef} role={mobileOpen ? "dialog" : undefined} aria-modal={mobileOpen ? true : undefined} aria-label={mobileOpen ? "Site menu" : undefined} data-mobile-menu-open={mobileOpen ? "true" : undefined} onClickCapture={(event) => {
+      if (event.target instanceof Element && event.target.closest("a")) setDesktopGroup(null);
+    }} className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500 ${overHero ? "border-white/20 bg-transparent" : "border-[#071A2A]/10 bg-[#f9f7f2]"}`}>
       <nav className="site-container flex h-[74px] items-center justify-between lg:h-[86px]" aria-label="Primary navigation" lang={locale}>
         <Link href="/" className="relative z-50 flex items-center" aria-label="Ereteam home" onClick={() => setMobileOpen(false)}>
           <Image src="/logos/ereteam-logo.png" alt="Ereteam" width={174} height={52} priority className={`h-[66px] w-auto transition ${overHero ? "brightness-0 invert" : ""}`}/>
         </Link>
 
         <div className="hidden h-full items-center xl:flex">
-          {navGroups.map((group) => (<div key={group.label} className="group relative flex h-full items-center">
-              <Link href={group.href} className={`flex h-full items-center gap-1 px-4 text-[12px] font-semibold uppercase tracking-[.1em] ${ink}`}>
-                {group.label}<ChevronDown size={13} className="transition-transform group-hover:rotate-180"/>
+          {navGroups.map((group) => (<div key={group.label} className="relative flex h-full items-center"
+              onPointerEnter={(event) => { if (event.pointerType !== "touch") setDesktopGroup(group.label); }}
+              onPointerLeave={(event) => {
+                const focused = document.activeElement;
+                if (!(focused instanceof Element && event.currentTarget.contains(focused) && focused.matches(":focus-visible"))) setDesktopGroup(null);
+              }}
+              onFocusCapture={() => setDesktopGroup(group.label)}
+              onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setDesktopGroup(null); }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  event.currentTarget.querySelector("a")?.focus();
+                  setDesktopGroup(null);
+                }
+              }}>
+              <Link href={group.href} aria-expanded={desktopGroup === group.label} aria-controls={`desktop-group-${group.label.toLowerCase()}`} className={`flex h-full items-center gap-1 px-4 text-[12px] font-semibold uppercase tracking-[.1em] ${ink}`}>
+                {group.label}<ChevronDown size={13} className={`transition-transform ${desktopGroup === group.label ? "rotate-180" : ""}`}/>
               </Link>
-              <div className="invisible absolute left-0 top-full w-[310px] translate-y-2 border border-[#071A2A]/10 bg-[#f9f7f2] p-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+              <div id={`desktop-group-${group.label.toLowerCase()}`} className={`absolute left-0 top-full w-[310px] border border-[#071A2A]/10 bg-[#f9f7f2] p-2 transition-all duration-200 ${desktopGroup === group.label ? "visible translate-y-0 opacity-100" : "invisible translate-y-2 opacity-0"}`}>
                 {group.items.map((item) => (<div key={item.href} className="border-b border-[#071A2A]/10 last:border-0">
                     <Link href={item.href} className="flex items-center px-4 py-4 text-sm text-brand-dark transition-colors hover:bg-[#f3f0e8] hover:text-brand-primary">
                       {item.label}
