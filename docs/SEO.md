@@ -38,18 +38,30 @@ no human expert review is claimed.
 `lib/soro.ts` fetches the source RSS at request time with `cache: no-store`, a
 15-second timeout, and a minute `ereteam_refresh` upstream query key. That query
 key never enters canonical page URLs. Do not wrap this reader in persistent
-Next.js caching. Concurrent requests may share only their in-flight operation.
+Next.js caching. Concurrent requests share the in-flight feed request only.
 
 All source articles are preserved in PostgreSQL `WebsiteArticle` through an
 additive migration. Identity derives from RSS GUID (or source URL/title fallback).
 Existing slugs are immutable; aliases preserve source paths and title changes.
 Missing feed items are never deleted. `content/soro/archive.json` is a bundled
-96-article recovery snapshot from 10 December 2026. Database outages fall back to
+98-article recovery snapshot through 12 December 2026. Database outages fall back to
 this snapshot plus any currently readable feed; source outages fall back to the
 stored archive. Such fallbacks log a generic warning without credentials.
 
+To bound Neon transfer, PostgreSQL projects article headers without HTML or plain
+text. A server process can reuse this index for five minutes. The live RSS remains
+uncached. Detail requests resolve a single slug, while legacy aliases use headers.
+Article lists, search, feeds and chat use the fresh RSS and matching bundled
+bodies. Only absent or edited bodies use a targeted ID query. A process can
+reuse up to 256 such bodies while their share versions match. Only changes and
+new feed items are written. Writes invalidate the local index. A failed database
+read backs off for one minute without blocking fresh RSS or bundled content.
+
 Daily Vercel cron `/api/cron/articles` at 03:00 UTC (06:00 Istanbul) synchronizes
-the feed even without a page visit. `CRON_SECRET` must exist; the route requires
+the feed even without a page visit and seeds missing bundled IDs. It bypasses
+the header cache. The reader respects a numeric Retry-After on a rejected RSS
+request and serves the fallback during that interval. Failed archive reads, empty or failed feeds and failed writes
+return HTTP 503 from the cron even when the public fallback works. `CRON_SECRET` must exist; the route requires
 its bearer token. The existing production variable was verified present without
 reading its value. Inspect runtime warnings and verify table counts after release.
 
@@ -61,7 +73,7 @@ cannot become redirects. `/blog/[slug]` uses the same resolver.
 Two overlapping English article pairs are consolidated with permanent redirects
 in `lib/website/planning.ts`. Their originals stay archived. The primary pages
 retain the published content and add implementation considerations, service
-links and vendor sources. A 96-record archive currently produces 94 canonical
+links and vendor sources. A 98-record archive currently produces 96 canonical
 public articles; this is intentional, not a publication delay.
 
 The article index has 12 server-rendered cards per page. Pagination has its own

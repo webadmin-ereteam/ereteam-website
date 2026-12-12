@@ -95,7 +95,7 @@ Both financial planning and Obserian/data observability remain core topics. Prod
 
 ## Public audit corrections
 
-`lib/website/content-search.ts` ranks the full published article archive for each question. The current article takes priority; Turkish topic queries can find original English publications. At most three 900-character excerpts enter the model context. An unavailable archive or missing match must not become a claim that no such article exists. Guides and cases retain their separate bounded retrieval.
+`lib/website/content-search.ts` ranks the full published article archive for each question. The current article takes priority; Turkish topic queries can find original English publications. At most three 900-character excerpts enter the model context. Article discovery uses fresh RSS, bundled articles and version-matched archived text. The database returns only the additional bodies required. An unavailable archive or missing match must not become a claim that no such article exists. Guides and cases retain their separate bounded retrieval.
 
 The lead form shows a visible failure message and email alternative, preserves entered details for retry and only reports success after the delivery API confirms it. Lead events are consent gated and contain only the public page, language and form name, never contact details or messages. The user approved a one-business-day response statement. Maturytics now requests an assessment through the contact form; it does not claim that clicking starts a free assessment immediately.
 

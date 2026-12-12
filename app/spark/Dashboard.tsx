@@ -718,12 +718,14 @@ export default function Dashboard({
   availableYears,
   liveYear,
   reportMode,
+  temporary,
   sourceState,
 }: {
   data: SparkData;
   availableYears: number[];
   liveYear: number;
   reportMode: ReportMode;
+  temporary?: { hidden: boolean; selectYear: (year: number, hidden: boolean) => void };
   sourceState?: SparkSourceState;
 }) {
   const router = useRouter();
@@ -732,7 +734,7 @@ export default function Dashboard({
   const [hygiene, setHygiene] = useState(() => normalizeHygiene(data.hygiene));
   const [refreshing, setRefreshing] = useState(false);
   const [refreshMessage, setRefreshMessage] = useState("");
-  const [privacyMode, setPrivacyMode] = useState<PrivacyMode>("normal");
+  const [privacyMode, setPrivacyMode] = useState<PrivacyMode>(temporary?.hidden ? "hidden" : "normal");
   const [themeMode, setThemeMode] = useState<ThemeMode>("light");
   const [overviewCountry, setOverviewCountry] = useState<OverviewCountry>("all");
   const [overviewDomain, setOverviewDomain] = useState<OverviewDomain>("all");
@@ -743,7 +745,7 @@ export default function Dashboard({
   const isCurrent = reportMode === "current";
   const isPlanning = reportMode === "planning";
   const isArchive = reportMode === "archive";
-  const isMutable = !isArchive;
+  const isMutable = !isArchive && !temporary;
   const hasTarget = data.target > 0;
   const budgetFailure = sourceState?.budget && !sourceState.budget.ok ? sourceState.budget.message : undefined;
   const budgetPending = Boolean(budgetFailure && /tanımlı değil/.test(budgetFailure));
@@ -950,6 +952,7 @@ export default function Dashboard({
               onChange={(event) => {
                 const nextYear = Number(event.target.value);
                 setDetail(null);
+                if (temporary) return temporary.selectYear(nextYear, privacyMode === "hidden");
                 router.push(nextYear === liveYear ? "/spark" : `/spark?year=${nextYear}`);
               }}
             >
@@ -976,6 +979,17 @@ export default function Dashboard({
           {refreshMessage ? <small aria-live="polite">{refreshMessage}</small> : null}
         </div>
       </header>
+
+      {temporary ? (
+        <div className={styles.archiveBanner} role="status">
+          <Info size={16} />
+          <div><b>HubSpot · Geçici rapor</b>
+            <span>Veriler son güncelleme saatine aittir. Arşiv, sohbet ve CRM düzenleme geçici olarak kapalı.
+              {" "}<button type="button" className="cursor-pointer font-semibold underline" onClick={() => location.reload()}>Kayıtlı raporu tekrar dene</button>
+            </span>
+          </div>
+        </div>
+      ) : null}
 
       {isArchive ? (
         <div className={styles.archiveBanner} role="status">
@@ -1364,7 +1378,7 @@ export default function Dashboard({
 
       <footer>Ereteam · Spark Gelir ve Pipeline Raporu · {formatDate(data.generatedAt)}</footer>
         {detail && privacyMode === "normal" ? <RecordDialog title={detail.title} rows={detail.rows} showCountryBreakdown={detail.showCountryBreakdown} onClose={() => setDetail(null)} onRecordsUpdated={isMutable ? handleRecordsUpdated : undefined} allowEditing={isMutable} valueMode={detail.valueMode ?? "amount"} /> : null}
-        {isCurrent && privacyMode === "normal" ? <SparkChatWidget /> : null}
+        {isCurrent && !temporary && privacyMode === "normal" ? <SparkChatWidget /> : null}
       </main>
     </PrivacyContext.Provider>
   );

@@ -8,6 +8,7 @@ export type WebsiteArticle = {
   plainContent: string; publishedAt?: string; modifiedAt?: string; author?: string; category?: string;
   image?: string; sourceUrl?: string; aliases: string[]; shareVersion: string;
 };
+export type ArticleHeader = Omit<WebsiteArticle, "content" | "plainContent">;
 export type FeedArticle = {
   title?: string; guid?: string; link?: string; fullContent?: string; content?: string;
   contentSnippet?: string; summary?: string; description?: string; isoDate?: string;
@@ -25,7 +26,7 @@ export function sourceAlias(value?: string) {
     return decodeURIComponent(url.pathname).replace(/^\/+|\/+$/g, "");
   } catch { return undefined; }
 }
-export function normalizeArticles(items: FeedArticle[], stored: WebsiteArticle[] = []): WebsiteArticle[] {
+export function normalizeArticles(items: FeedArticle[], stored: ArticleHeader[] = []): WebsiteArticle[] {
   const byId = new Map(stored.map((a) => [a.id, a]));
   const bySource = new Map(stored.filter((a) => a.sourceUrl).map((a) => [a.sourceUrl, a]));
   const slugs = new Map(stored.map((a) => [a.slug, a.id]));
@@ -59,7 +60,7 @@ export function normalizeArticles(items: FeedArticle[], stored: WebsiteArticle[]
       shareVersion };
   });
 }
-export function mergeArticles(stored: WebsiteArticle[], incoming: WebsiteArticle[]) {
+export function mergeArticles<T extends ArticleHeader>(stored: T[], incoming: T[]) {
   return [...new Map([...stored, ...incoming].map((a) => [a.id, a])).values()]
     .sort((a, b) => (b.publishedAt || "").localeCompare(a.publishedAt || "") || a.slug.localeCompare(b.slug));
 }

@@ -31,3 +31,36 @@ it("also releases the lease after a snapshot transaction fails", async () => {
   m.tx.mockRejectedValue(new Error("transaction failed")); await expect(refreshSparkData()).rejects.toThrow("transaction failed");
   expect(m.release).toHaveBeenCalledTimes(1); expect(m.invalidate).not.toHaveBeenCalled();
 });
+
+it("reads only the selected payload and excludes corrupt or mismatched year aliases", async () => {
+  m.query.mockResolvedValue([
+    { id: "current", date: "2026-12-12" }, { id: "year:2026", date: "2026-12-12" },
+    { id: "year:2027", date: "2027-01-01" }, { id: "year:2024", date: null },
+    { id: "year:2023", date: "2025-01-01" }, { id: "year:2022", date: "unknown" },
+  ]);
+  m.read.mockResolvedValue({ payload: planning });
+  const { getSparkReport } = await import("@/lib/spark/cache");
+  const now = new Date("2026-12-31T21:01:00Z");
+  expect(await getSparkReport(undefined, now)).toMatchObject({
+    availableYears: [2026, 2027], year: 2027, liveYear: 2027, snapshot: planning,
+  });
+  expect(m.read).toHaveBeenCalledTimes(1);
+  expect(m.read.mock.calls[0][0].where.id).toBe("year:2027");
+  expect(await getSparkReport(2024, now)).toBeNull();
+  expect(m.read).toHaveBeenCalledTimes(1);
+  expect(m.collect).not.toHaveBeenCalled();
+});
+it("does not echo the JSON through upserts or read the just-saved report again", async () => {
+  await refreshSparkData();
+  expect(m.read).not.toHaveBeenCalled();
+  for (const [params] of m.write.mock.calls) expect(params.select).toEqual({ id: true });
+});
+it("still returns a newer report that won a concurrent refresh", async () => {
+  const newer = { data: { ...current.data, generatedAt: "2026-11-12T14:00:00Z" } };
+  m.tx.mockImplementationOnce(async fn => fn({ $queryRaw: vi.fn(), sparkDashboardSnapshot: {
+    findUnique: vi.fn().mockResolvedValue({ generatedAt: new Date(newer.data.generatedAt) }), upsert: m.write,
+  } }));
+  m.read.mockResolvedValue({ payload: newer });
+  expect(await refreshSparkData()).toEqual(newer);
+  expect(m.write).not.toHaveBeenCalled();
+});

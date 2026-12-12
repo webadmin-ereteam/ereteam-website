@@ -105,3 +105,6 @@ export type SparkData = {
     sameYearOrders: SparkRecord[];
   };
 };
+
+export type SparkSnapshot = { data: SparkData; sourceState: SparkSourceState };
+export type SparkReportPair = { current: SparkSnapshot; planning: SparkSnapshot };

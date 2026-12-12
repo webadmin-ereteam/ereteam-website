@@ -34,7 +34,11 @@ function formatDate(value?: string, locale = "en") {
 export default async function ArticlePage({ params }: PageProps) {
   const { slug } = await params;
   const article = await getSoroArticle(slug);
-  if (!article) { const alias = await getArticleByAlias(slug); if (alias) permanentRedirect(`/insights/articles/${alias.slug}`); notFound(); }
+  if (!article) {
+    const alias = await getArticleByAlias(slug);
+    if (alias && alias.slug !== slug) permanentRedirect(`/insights/articles/${alias.slug}`);
+    notFound();
+  }
   const path = `/insights/articles/${article.slug}`;
   const topic = articleTopic(article.title);
   const finance = topic === "finance";

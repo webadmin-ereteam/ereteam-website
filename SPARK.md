@@ -11,6 +11,7 @@ this file; do not use `PRESALES.md` as Spark documentation.
 - `/spark/login` — shared internal login
 - `/api/cron/spark` — Vercel Cron endpoint
 - `/api/spark/refresh` — Spark-session-protected manual refresh
+- `/api/spark/temporary` — explicit Spark-session-protected, read-only HubSpot report during a database outage
 - `/api/spark/hygiene` — Spark-session-protected CRM editors, active owners, native deal currencies and allowlisted record updates
 - `/api/spark/chat` — Spark-session-protected, salt-okunur canlı HubSpot veri asistanı
 - `/api/spark/amplemarket/webhook` — legacy authenticated Amplemarket meeting receiver; not used by the dashboard
@@ -66,14 +67,21 @@ for weighted and forecast modes, and the Excel export includes the same contribu
 column plus the calculation kind, with a scope-derived filename. The section navigation remains visible while scrolling and marks the currently active
 report section.
 
+### Stored reports and transfer costs
+
+The year selector uses a small PostgreSQL projection of the record ID and report date.
+Missing generation timestamps and mismatched annual aliases are excluded. The page reads the
+selected report only. Snapshot upserts return IDs. A successful collector returns
+the report it saved, while a superseded collector reads back the winning snapshot.
+The transaction, lease, current and annual aliases remain in place.
+
 The dashboard does not include an admin screen. The current snapshot and annual
 snapshot aliases are persisted in PostgreSQL. Every successful refresh fetches HubSpot
 once, derives both the current Istanbul year and the following planning year, and
 atomically writes `current`, `year:<currentYear>`, and `year:<nextYear>`. Opening the
 report only reads a snapshot and never queries HubSpot or changes `generatedAt`.
 Deployments and platform cache misses therefore do not trigger data collection.
-Cron and an explicit manual refresh are the only paths that collect HubSpot data
-and replace the persisted snapshot. A non-expiring platform read cache sits in front
+Cron and an explicit manual refresh are the only paths that replace the persisted snapshot. A non-expiring platform read cache sits in front
 of PostgreSQL for fast page loads; a cache miss falls back only to the persisted
 snapshot, never to HubSpot. The following year is labeled `Planlama` and remains mutable:
 its future-dated invoices, open orders, active deals, monthly plan, funnel, breakdowns,
@@ -99,7 +107,7 @@ expiry recovers abandoned runs. A concurrent attempt returns an explicit
 "already running" error instead of duplicating HubSpot reads. A refresh superseded by
 a newer concurrent run reports the newer stored snapshot, never its own older result.
 The browser does not poll or refresh Spark on an interval, but the stale-data check
-re-evaluates every minute while a mutable report stays open. Data collection runs
+re-evaluates every minute while a mutable report stays open. Stored report collection runs
 only from the `09:00` and `14:00 Europe/Istanbul` cron jobs or an explicit manual
 refresh. After a 75-minute delivery grace period, the dashboard shows a prominent
 stale-data warning if the latest successful snapshot predates the most recently
@@ -119,6 +127,28 @@ funnel meters) is flattened so proportions cannot be inferred from shapes. A pro
 banner makes the active state clear. The setting does not persist across a page reload,
 and it changes presentation only; normal-mode figures and persisted source data remain
 unchanged.
+
+### Temporary report during a database outage
+
+A failed read offers **HubSpot’tan raporu aç** for the current or next Istanbul
+year. Loading a page, an invalid year, or a missing archive never starts collection.
+The POST requires the signed Spark session and the explicit report header. It
+checks the database again and declines if the normal index is available. An
+authenticated click runs the existing read-only collector once for both years.
+There are no database or CRM writes, no Groq calls and no schedule changes.
+Concurrent requests share work in a single server process only. The compressed
+pair is reusable there for five minutes within the same Istanbul date, with a
+one-minute retry delay on collection failure. The response is private and no-store.
+The browser decompresses the pair in memory. Changing years reuses the pair and
+keeps the privacy setting. Reloading discards this view and retries the stored report.
+
+The temporary view retains filters, scenarios, details and Excel. It hides the
+chat, CRM editors, archives and normal refresh action. It does not replace a
+missed daily or year-end snapshot. Restore database access before the 31 December
+year-end job to preserve the final archive. After recovery, verify the timestamp,
+both years and the next successful persistent refresh.
+
+### Revenue data assistant
 
 The dashboard includes a password-protected Revenue Data Assistant. Groq is used
 only to translate the natural-language question into a constrained query plan.
