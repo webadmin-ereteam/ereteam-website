@@ -2,6 +2,7 @@ import "server-only";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { get, put } from "@vercel/blob";
+import { privateBlobForUpdate } from "@/lib/private-blob";
 import { reportDateKey } from "./time";
 import type { SparkSnapshot, SparkReports } from "./types";
 
@@ -50,8 +51,8 @@ function seal(report: SparkReports) {
   return Buffer.concat([nonce, cipher.update(payload), cipher.final(), cipher.getAuthTag()]);
 }
 
-export async function readBackup() {
-  const file = await get(path, { access: "private", useCache: false, abortSignal: AbortSignal.timeout(12_000) });
+export async function readBackup(forUpdate = false) {
+  const file = forUpdate ? await privateBlobForUpdate(path, 12_000) : await get(path, { access: "private", useCache: false, abortSignal: AbortSignal.timeout(12_000) });
   if (!file) return null;
   if (file.statusCode !== 200 || file.blob.size > maxBytes) throw new Error("Invalid Spark object");
   const bytes = Buffer.from(await new Response(file.stream).arrayBuffer());
@@ -61,7 +62,7 @@ export async function readBackup() {
   const payload = Buffer.concat([cipher.update(bytes.subarray(12, -16)), cipher.final()]);
   const report: SparkReports = JSON.parse(gunzipSync(payload, { maxOutputLength: 64 * 1024 * 1024 }).toString());
   validate(report);
-  return { report, etag: file.blob.etag };
+  return { report, etag: file.blob.etag, forUpdate };
 }
 
 export async function saveBackup(report: SparkReports, prior?: Awaited<ReturnType<typeof readBackup>>) {
@@ -71,20 +72,24 @@ export async function saveBackup(report: SparkReports, prior?: Awaited<ReturnTyp
   const bytes = seal(report);
   if (bytes.length > maxBytes) throw new Error("Spark backup too large");
   for (let attempt = 0; attempt < 2; attempt++) {
-    const previous = attempt === 0 && prior !== undefined ? prior : await readBackup();
+    const previous = attempt === 0 && (prior === null || prior?.forUpdate) ? prior : await readBackup(true);
     if (previous && newerOrEqual(previous.report)) return previous.report;
     if (previous && !previous.etag) throw new Error("Spark backup version unavailable");
     try {
       await put(path, bytes, {
         access: "private", addRandomSuffix: false, contentType: "application/octet-stream",
-        ...(previous ? { ifMatch: previous.etag } : { allowOverwrite: false }),
+        ...(previous ? { allowOverwrite: true, ifMatch: previous.etag } : { allowOverwrite: false }),
         abortSignal: AbortSignal.timeout(15_000),
       });
-    } catch {
+    } catch (error) {
+      console.warn("Spark backup write failed", {
+        attempt, updating: !!previous, reason: error instanceof Error ? error.constructor.name : "unknown",
+      });
       // A delayed response or competing writer can still have committed. Re-read before retrying.
     }
     const verified = await readBackup();
     if (verified && newerOrEqual(verified.report)) return verified.report;
+    console.warn("Spark backup verification pending", { attempt, stored: !!verified });
   }
   throw new Error("Spark backup could not be verified");
 }

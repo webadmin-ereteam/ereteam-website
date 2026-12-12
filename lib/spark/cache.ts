@@ -178,7 +178,7 @@ async function refresh() {
   try {
     const now = new Date();
     const liveYear = istanbulParts(now).year;
-    const previous = enabled ? await readBackup().catch(() => {
+    const previous = enabled ? await readBackup(true).catch(() => {
       console.warn("Spark backup read unavailable");
       return undefined;
     }) : null;
@@ -200,8 +200,10 @@ async function refresh() {
       if (lease && previous) await persistSparkReport(previous.report, liveYear, true);
       throw error;
     }
-    const backup = enabled ? await saveBackup(reports, previous).catch(() => {
-      console.error("Spark private backup not verified");
+    const backup = enabled ? await saveBackup(reports, previous).catch(error => {
+      console.error("Spark private backup not verified", {
+        reason: error instanceof Error ? error.constructor.name : "unknown",
+      });
       return null;
     }) : null;
     const winner = backup ?? reports;

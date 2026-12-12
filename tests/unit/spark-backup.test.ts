@@ -6,9 +6,9 @@ import { GET } from "@/app/api/cron/spark/route";
 import { getBackupReport, runSparkSchedule } from "@/lib/spark/cache";
 
 const m = vi.hoisted(() => ({
-  get: vi.fn(), put: vi.fn(), query: vi.fn(), release: vi.fn(), tx: vi.fn(), read: vi.fn(), fetch: vi.fn(),
+  Missing: class extends Error {}, head: vi.fn(), get: vi.fn(), put: vi.fn(), query: vi.fn(), release: vi.fn(), tx: vi.fn(), read: vi.fn(), fetch: vi.fn(),
 }));
-vi.mock("@vercel/blob", () => ({ get: m.get, put: m.put }));
+vi.mock("@vercel/blob", () => ({ BlobNotFoundError: m.Missing, head: m.head, get: m.get, put: m.put }));
 vi.mock("@/lib/presales/db", () => ({
   prisma: { $queryRaw: m.query, $executeRaw: m.release, $transaction: m.tx, sparkDashboardSnapshot: { findMany: m.read } },
 }));
@@ -33,9 +33,13 @@ beforeEach(() => {
   });
   bytes = undefined;
   version = 0;
+  m.head.mockImplementation(async () => {
+    if (!bytes) throw new m.Missing();
+    return { etag: String(version), size: bytes.length };
+  });
   m.get.mockImplementation(async (_, opts) => {
     expect(opts).toMatchObject({ access: "private", useCache: false });
-    return bytes ? { statusCode: 200, blob: { etag: String(version), size: bytes.length },
+    return bytes ? { statusCode: 200, blob: { etag: `"${version}"`, size: bytes.length },
       stream: new Response(new Uint8Array(bytes)).body } : null;
   });
   m.put.mockImplementation(async (_, body, opts) => {

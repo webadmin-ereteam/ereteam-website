@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { get, put } from "@vercel/blob";
+import { put } from "@vercel/blob";
+import { privateBlobForUpdate } from "@/lib/private-blob";
 import { getClientIp, rateLimit, type RateLimitResult } from "@/lib/rateLimit";
 
 const policies = { chat: [20, 600_000], lead: [5, 3600_000] } as const;
@@ -23,7 +24,7 @@ export async function websiteLimit(request: Request, action: Action): Promise<Ra
   const path = `website/limits/v1/${action}-${hash[0]}.json`;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const file = await get(path, { access: "private", useCache: false, abortSignal: AbortSignal.timeout(3000) });
+      const file = await privateBlobForUpdate(path, 3000);
       if (file && (file.statusCode !== 200 || !file.blob.etag || file.blob.size > 128_000)) return primary;
       const previous: Window = file ? await new Response(file.stream).json() : { start, counts: {} };
       if (!Number.isSafeInteger(previous.start) || previous.start > start) return primary;
@@ -35,7 +36,7 @@ export async function websiteLimit(request: Request, action: Action): Promise<Ra
       counts[hash] = count + 1;
       await put(path, JSON.stringify({ start, counts }), {
         access: "private", addRandomSuffix: false, contentType: "application/json",
-        ...(file ? { ifMatch: file.blob.etag } : { allowOverwrite: false }),
+        ...(file ? { allowOverwrite: true, ifMatch: file.blob.etag } : { allowOverwrite: false }),
         abortSignal: AbortSignal.timeout(3000),
       });
       return { allowed: true, retryAfterSeconds: 0 };

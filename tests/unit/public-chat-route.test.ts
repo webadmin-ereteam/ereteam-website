@@ -12,12 +12,15 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/rateLimit", () => ({ getClientIp: () => "203.0.113.8", rateLimit: mocks.rateLimit }));
 vi.mock("@/lib/getChatContext", () => ({ getChatContext: mocks.context }));
-vi.mock("@/lib/services/llmService", () => ({ generateChatResponse: mocks.generate }));
+vi.mock("@/lib/services/llmService", async original => ({
+  ...await original<typeof import("@/lib/services/llmService")>(), generateChatResponse: mocks.generate,
+}));
 vi.mock("@/lib/services/chatLogService", () => ({ logChatExchange: mocks.log }));
 vi.mock("@/lib/sanity/queries", () => ({ getAllSuccessStories: mocks.stories }));
 
 vi.mock("@/lib/soro", () => ({ getSoroArticles: mocks.articles }));
 
+import { LlmApiError } from "@/lib/services/llmService";
 import { POST } from "@/app/api/chat/route";
 
 function request(body: unknown) {
@@ -37,6 +40,16 @@ describe("POST /api/chat", () => {
     mocks.log.mockResolvedValue(undefined);
     mocks.stories.mockResolvedValue([]);
     mocks.articles.mockResolvedValue([]);
+  });
+
+  it("returns the upstream waiting period without including provider details", async () => {
+    mocks.generate.mockRejectedValueOnce(new LlmApiError("private provider detail", 429, undefined, 12));
+    const response = await POST(request({
+      messages: [{ role: "user", content: "Hello" }], currentPage: "/", sessionId: "session-1",
+    }));
+    expect(response.status).toBe(429);
+    expect(response.headers.get("Retry-After")).toBe("12");
+    expect(await response.text()).not.toContain("provider detail");
   });
 
   it("rejects malformed conversation roles", async () => {

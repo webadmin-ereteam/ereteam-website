@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getChatContext } from "@/lib/getChatContext";
 import { pages } from "@/lib/siteData";
-import { generateChatResponse, ChatMessage } from "@/lib/services/llmService";
+import { generateChatResponse, ChatMessage, LlmApiError } from "@/lib/services/llmService";
 import { logChatExchange } from "@/lib/services/chatLogService";
 import { websiteLimit } from "@/lib/website/request-limit";
 import { z } from "zod";
@@ -114,8 +114,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ content: text });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error("Chat API error:", message);
+    console.error("Chat API error", err instanceof LlmApiError ? err.status : "unavailable");
 
     if (logContext) {
       await logChatExchange({
@@ -125,6 +124,11 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    if (err instanceof LlmApiError && err.status === 429) {
+      return NextResponse.json({ error: "Please wait before retrying" }, {
+        status: 429, headers: { "Retry-After": String(Math.ceil(err.retryAfterSeconds ?? 60)) },
+      });
+    }
     return NextResponse.json({ error: "Unable to process the chat request" }, { status: 500 });
   }
 }

@@ -31,7 +31,7 @@ function restoredMessages() {
 export function useChat(pathname: string) {
   const [messages, setMessages] = useState<SiteMessage[]>(restoredMessages);
   const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<false | "busy" | "error">(false);
   const active = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -69,11 +69,15 @@ export function useChat(pathname: string) {
           messages: requestMessages(history.slice(1)), currentPage: pathname, sessionId: getSessionId(),
         }),
       });
+      if (res.status === 429) {
+        if (active.current === request) setFailed("busy");
+        return;
+      }
       const data = await res.json();
       if (!res.ok || typeof data.content !== "string" || !data.content.trim()) throw new Error("Chat unavailable");
       if (active.current === request) setMessages([...history, { role: "assistant", content: data.content }]);
     } catch {
-      if (active.current === request) setFailed(true);
+      if (active.current === request) setFailed("error");
     } finally {
       if (active.current === request) {
         active.current = null;

@@ -197,7 +197,9 @@ export default function ChatWidget() {
               )}
 
               {failed && <div role="alert" className="text-sm text-red-900">
-                {locale === "tr" ? "Yanıt alınamadı." : "Unable to get a reply."}{" "}
+                {failed === "busy"
+                  ? (locale === "tr" ? "Asistan şu an yoğun. Biraz bekleyip tekrar deneyin." : "The assistant is busy. Please wait a moment and retry.")
+                  : (locale === "tr" ? "Yanıt alınamadı." : "Unable to get a reply.")}{" "}
                 <button type="button" className="underline" onClick={() => void retry()}>{locale === "tr" ? "Tekrar dene" : "Try again"}</button>
               </div>}
 

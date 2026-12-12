@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { websiteLimit } from "@/lib/website/request-limit";
-const m = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), primary: vi.fn() }));
-vi.mock("@vercel/blob", () => ({ get: m.get, put: m.put }));
+const m = vi.hoisted(() => ({ Missing: class extends Error {}, head: vi.fn(), get: vi.fn(), put: vi.fn(), primary: vi.fn() }));
+vi.mock("@vercel/blob", () => ({ BlobNotFoundError: m.Missing, head: m.head, get: m.get, put: m.put }));
 vi.mock("@/lib/rateLimit", () => ({ rateLimit: m.primary, getClientIp: () => "192.0.2.55" }));
 const request = new Request("https://example.test/");
 const offline = { allowed: false, unavailable: true, retryAfterSeconds: 60 };
@@ -13,9 +13,14 @@ beforeEach(() => {
   vi.stubEnv("ADMIN_SESSION_SECRET", "fixture");
   m.primary.mockResolvedValue(offline);
   const store = new Map<string, { body: string; etag: string }>();
+  m.head.mockImplementation(async (path) => {
+    const f = store.get(path);
+    if (!f) throw new m.Missing();
+    return { etag: f.etag, size: f.body.length };
+  });
   m.get.mockImplementation(async (path) => {
     const f = store.get(path);
-    return f ? { statusCode: 200, blob: { size: f.body.length, etag: f.etag }, stream: new Response(f.body).body } : null;
+    return f ? { statusCode: 200, blob: { size: f.body.length, etag: "" }, stream: new Response(f.body).body } : null;
   });
   m.put.mockImplementation(async (path, body, options) => {
     if (store.get(path)?.etag !== options.ifMatch) throw new Error("overlapping write");
