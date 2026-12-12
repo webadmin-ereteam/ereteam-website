@@ -32,10 +32,11 @@ export function createPageMetadata({
   locale = "en_US",
   languages,
 }: PageMetadataOptions): Metadata {
-  const socialTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
+  const standalone = absoluteTitle || title === SITE_NAME || title.endsWith(` ${SITE_NAME}`);
+  const socialTitle = standalone ? title : `${title} | ${SITE_NAME}`;
 
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    title: standalone ? { absolute: title } : title,
     description,
     keywords,
     alternates: { canonical: path, ...((languages || languageAlternates(path)) ? { languages: languages || languageAlternates(path) } : {}) },

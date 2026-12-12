@@ -19,7 +19,7 @@ export default function ServiceDetailHero({ title, tagline, description, bullets
     return localizeTree((<section className="detail-hero detail-hero--service relative min-h-[700px] overflow-hidden bg-[#071A2A] text-white lg:min-h-[740px]">
       <Image src={image} alt={imageAlt} fill priority sizes="100vw" className={`object-cover ${imagePosition}`}/>
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,26,42,.98)_0%,rgba(7,26,42,.9)_42%,rgba(7,26,42,.32)_76%,rgba(7,26,42,.18)_100%)]"/>
-      <div className="absolute inset-0 bg-gradient-to-t from-[#071A2A] via-transparent to-[#071A2A]/35"/>
+      <div className="absolute inset-0 bg-gradient-to-t from-[#071A2A] via-[#071A2A]/65 to-[#071A2A]/85 xl:via-transparent"/>
 
       <div className="site-container relative flex min-h-[700px] flex-col pb-8 pt-28 lg:min-h-[740px] lg:pb-10 lg:pt-32">
         <div className="flex items-center justify-between gap-6">
@@ -27,7 +27,7 @@ export default function ServiceDetailHero({ title, tagline, description, bullets
             <ArrowLeft size={14}/> Services
           </Link>
           <div className="hidden items-center gap-5 sm:flex">
-            <span className="font-mono text-[10px] uppercase tracking-[.16em] text-white/50">25+ years of expertise</span>
+            <span className="font-mono text-[10px] uppercase tracking-[.16em] text-white/85">25+ years of expertise</span>
             <span className="h-px w-12" style={{ backgroundColor: accent }}/>
           </div>
         </div>

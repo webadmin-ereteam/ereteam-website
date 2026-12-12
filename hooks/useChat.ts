@@ -1,79 +1,90 @@
-import { useState } from "react";
-import { useLocalStorage } from "./useLocalStorage";
-import { localeFromPath } from "@/lib/website/locales";
-import { translateText } from "@/lib/website/localize";
-
-export interface Message {
-  role: "user" | "assistant";
-  content: string;
-}
+import { useEffect, useRef, useState } from "react";
+import { conversationMessages, MAX_MESSAGE_LENGTH, requestMessages, type SiteMessage } from "@/lib/website/chat-history";
 
 const STORAGE_KEY = "ereteam-iq-v1";
 const SESSION_STORAGE_KEY = "ereteam-ai-session-v1";
 
 function getSessionId() {
-  const existing = localStorage.getItem(SESSION_STORAGE_KEY);
-  if (existing) return existing;
-
-  const sessionId = crypto.randomUUID();
-  localStorage.setItem(SESSION_STORAGE_KEY, sessionId);
-  return sessionId;
+  const id = crypto.randomUUID();
+  try {
+    const existing = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (existing) return existing;
+    localStorage.setItem(SESSION_STORAGE_KEY, id);
+  } catch { /* Chat also works without browser storage. */ }
+  return id;
 }
 
-export const WELCOME_MESSAGE: Message = {
+export const WELCOME_MESSAGE: SiteMessage = {
   role: "assistant",
   content: "Hi, I'm Ereteam AI. Ask me anything about our services, products, clients, or expertise.",
 };
 
+function restoredMessages() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return [WELCOME_MESSAGE, ...conversationMessages(stored).filter(m => m.content !== WELCOME_MESSAGE.content)];
+  } catch {
+    return [WELCOME_MESSAGE];
+  }
+}
+
 export function useChat(pathname: string) {
-  const [messages, setMessages] = useLocalStorage<Message[]>(STORAGE_KEY, [WELCOME_MESSAGE]);
+  const [messages, setMessages] = useState<SiteMessage[]>(restoredMessages);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const active = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    try {
+      if (messages.length > 1) localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch { /* Private browsing or device storage quota. */ }
+  }, [messages]);
+
+  useEffect(() => () => { active.current?.abort(); active.current = null; }, []);
 
   const clearChat = () => {
+    active.current?.abort();
+    active.current = null;
+    setLoading(false);
+    setFailed(false);
     setMessages([WELCOME_MESSAGE]);
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(SESSION_STORAGE_KEY);
+    try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch { /* Optional storage. */ }
   };
 
-  const sendMessage = async (content: string) => {
-    if (!content.trim() || loading) return false;
-
-    const userMsg: Message = { role: "user", content: content.trim() };
-    const history = [...messages, userMsg];
+  const sendMessage = async (content: string, retry = false) => {
+    const text = content.trim();
+    if (!text || text.length > MAX_MESSAGE_LENGTH || active.current) return;
+    const request = new AbortController();
+    active.current = request;
+    const history = retry ? messages : [...messages, { role: "user" as const, content: text }];
     setMessages(history);
     setLoading(true);
-
+    setFailed(false);
     try {
       const res = await fetch("/api/chat", {
-        method: "POST",
+        method: "POST", signal: request.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: history.filter((m) => m.content !== WELCOME_MESSAGE.content),
-          currentPage: pathname,
-          sessionId: getSessionId(),
+          messages: requestMessages(history.slice(1)), currentPage: pathname, sessionId: getSessionId(),
         }),
       });
       const data = await res.json();
-      if (data.error) throw new Error(data.error);
-      
-      setMessages([...history, { role: "assistant", content: data.content }]);
-      return true;
+      if (!res.ok || typeof data.content !== "string" || !data.content.trim()) throw new Error("Chat unavailable");
+      if (active.current === request) setMessages([...history, { role: "assistant", content: data.content }]);
     } catch {
-      setMessages([...history, { role: "assistant", content: translateText("Something went wrong. Please try again.", localeFromPath(pathname)) }]);
-      return false;
+      if (active.current === request) setFailed(true);
     } finally {
-      setLoading(false);
+      if (active.current === request) {
+        active.current = null;
+        setLoading(false);
+      }
     }
   };
 
-  const hasConversation = messages.filter((m) => m.role === "user").length > 0;
-
   return {
-    messages,
-    loading,
-    hasConversation,
-    sendMessage,
-    clearChat,
-    setMessages // Expose this for the lead form bot response
+    messages, loading, failed, sendMessage, clearChat,
+    hasConversation: messages.some(m => m.role === "user"),
+    retry: () => failed && sendMessage(messages[messages.length - 1].content, true),
   };
 }

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useTransition } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -20,7 +20,12 @@ import {
   X,
 } from "lucide-react";
 import type { SparkBreakdownEntry, SparkData, SparkRecord, SparkSourceState } from "@/lib/spark/types";
+import { latestDueRefresh } from "@/lib/spark/time";
 import { hygieneIssueProperties, resolvedHygieneGroups, type HygieneProperty, type HygieneResolution } from "@/lib/spark/hygiene";
+import { countryGroup, recordKey, overviewFilters, type OverviewCountry, type OverviewDomain, type OverviewRevenue } from "@/lib/spark/overview";
+import { hygieneOutcome, refreshConfirmed, summarizePastMonths } from "@/lib/spark/reportView";
+import { useReportPrivacy, type PrivacyMode } from "./ReportPrivacy";
+import { sparkLoginPath, sparkSessionExpired } from "@/lib/spark/sessionPath";
 import SparkChatWidget from "./SparkChatWidget";
 import PipelineScenario from "./PipelineScenario";
 import styles from "./spark.module.css";
@@ -54,13 +59,7 @@ const isSparkDataStale = (generatedAt: string, now = Date.now()) => {
   const generated = new Date(generatedAt).getTime();
   if (!Number.isFinite(generated)) return true;
 
-  const current = new Date(now);
-  const schedules = [-1, 0].flatMap((dayOffset) => [6, 11].map((hour) => {
-    const scheduled = Date.UTC(current.getUTCFullYear(), current.getUTCMonth(), current.getUTCDate() + dayOffset, hour);
-    return { scheduled, due: scheduled + 75 * 60 * 1000 };
-  }));
-  const latestDue = schedules.filter((schedule) => schedule.due <= now).at(-1);
-  return latestDue ? generated < latestDue.scheduled : false;
+  return generated < latestDueRefresh(now);
 };
 
 const dataFileDate = () => {
@@ -76,28 +75,7 @@ const dataFileDate = () => {
 
 const sum = (rows: SparkRecord[]) => rows.reduce((total, row) => total + row.amount, 0);
 const pct = (part: number, whole: number) => whole ? (part / whole) * 100 : 0;
-const countryGroup = (value?: string) => {
-  const normalized = value?.trim().toLocaleLowerCase("tr-TR");
-  if (["turkiye", "türkiye", "turkey", "tr"].includes(normalized ?? "")) return "Turkiye";
-  if (["usa", "us", "abd", "united states", "united states of america"].includes(normalized ?? "")) return "USA";
-  return value;
-};
-const domainGroup = (value?: string) => {
-  if (value === "Data, Cloud & AI (DC&AI)") return "dcai";
-  if (value === "Enterprise Planning (EP)") return "ep";
-  if (value === "Intelligent MarTech (IM)") return "im";
-  return undefined;
-};
-const revenueGroup = (value?: string) => {
-  if (!value || value === "Belirtilmemiş") return undefined;
-  return ["license", "sns"].includes(value.trim().toLocaleLowerCase("en-US")) ? "license" : "service";
-};
-const recordKey = (row: SparkRecord) => `${row.objectType ?? ""}:${row.id}`;
-type PrivacyMode = "normal" | "hidden";
 type ThemeMode = "light" | "dark";
-type OverviewCountry = "all" | "Turkiye" | "USA";
-type OverviewDomain = "all" | "dcai" | "ep" | "im";
-type OverviewRevenue = "all" | "license" | "service";
 type ReportMode = "current" | "planning" | "archive";
 const sectionLinks = [
   { id: "overview", label: "Özet" },
@@ -112,18 +90,6 @@ const PrivacyContext = createContext<PrivacyMode>("normal");
 const privateMoney = (value: number, mode: PrivacyMode) => mode === "normal" ? shortMoney(value) : "••••";
 const privateCount = (value: number, mode: PrivacyMode) => mode === "normal" ? String(value) : "••••";
 const privatePercent = (value: number, mode: PrivacyMode) => mode === "normal" ? `%${value.toFixed(1)}` : "••••";
-const breakdownValuesByRecord = (entries: SparkBreakdownEntry[]) => {
-  const result = new Map<string, Set<string>>();
-  entries.forEach((entry) => {
-    [...entry.invoices, ...entry.orders, ...entry.deals].forEach((row) => {
-      const key = recordKey(row);
-      const values = result.get(key) ?? new Set<string>();
-      values.add(entry.key);
-      result.set(key, values);
-    });
-  });
-  return result;
-};
 const requiredHygieneChecks = [
   { key: "invoice-status-not-paid", label: "Invoice status Paid değil" },
   { key: "invoice-without-deal", label: "Deal bağlantısı olmayan fatura" },
@@ -164,6 +130,7 @@ function OpenRecordsButton({
   onOpen,
   showCountryBreakdown = false,
   valueMode = "amount",
+  displayedAmount,
   children,
 }: {
   rows: SparkRecord[];
@@ -171,17 +138,19 @@ function OpenRecordsButton({
   onOpen: (title: string, rows: SparkRecord[], showCountryBreakdown?: boolean, valueMode?: RecordValueMode) => void;
   showCountryBreakdown?: boolean;
   valueMode?: RecordValueMode;
+  displayedAmount?: number;
   children: React.ReactNode;
 }) {
   const privacyMode = useContext(PrivacyContext);
   const privateView = privacyMode !== "normal";
+  const amount = displayedAmount ?? rows.reduce((total, row) => total + recordContribution(row, valueMode), 0);
   return (
     <button
       type="button"
       className={styles.valueButton}
       disabled={!rows.length || privateView}
       onClick={() => onOpen(label, rows, showCountryBreakdown, valueMode)}
-      aria-label={privateView ? "Gizlilik modunda kayıt detayları kapalı" : `${label}: ${rows.length} kayıt`}
+      aria-label={privateView ? label + " · Gizlilik modunda kayıt detayları kapalı" : [label, shortMoney(amount), rows.length + " kayıt"].join(" · ")}
     >
       {children}
       {rows.length && !privateView ? <ArrowUpRight size={13} aria-hidden /> : null}
@@ -242,6 +211,8 @@ function HygieneEditor({
 }
 
 function RecordTable({
+  reportYear,
+  setMessage,
   rows,
   sort,
   onSort,
@@ -249,6 +220,8 @@ function RecordTable({
   allowEditing,
   valueMode,
 }: {
+  reportYear: number;
+  setMessage: (message: string) => void;
   rows: SparkRecord[];
   sort: RecordSort;
   onSort: (key: RecordSortKey) => void;
@@ -274,13 +247,13 @@ function RecordTable({
   const [dealId, setDealId] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState("");
-  const [message, setMessage] = useState("");
 
   useEffect(() => {
     if (!property || directPaidFix) return;
     const controller = new AbortController();
     fetch("/api/spark/hygiene", { signal: controller.signal })
       .then(async (response) => {
+        if (response.status === 401) throw new Error(sparkSessionExpired);
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Seçenekler alınamadı.");
         setCatalogs(result.objects);
@@ -289,7 +262,7 @@ function RecordTable({
         if (error instanceof Error && error.name !== "AbortError") setMessage(error.message);
       });
     return () => controller.abort();
-  }, [property, directPaidFix]);
+  }, [property, directPaidFix, setMessage]);
 
   useEffect(() => {
     if (!amountIds) return;
@@ -300,6 +273,7 @@ function RecordTable({
       for (let index = 0; index < ids.length; index += 50) {
         const batch = ids.slice(index, index + 50);
         const response = await fetch(`/api/spark/hygiene?resource=deal-amounts&ids=${batch.join(",")}`, { signal: controller.signal });
+        if (response.status === 401) throw new Error(sparkSessionExpired);
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Deal para birimleri alınamadı.");
         batch.forEach((id) => { currencies[id] = undefined; });
@@ -311,13 +285,14 @@ function RecordTable({
       if (error instanceof Error && error.name !== "AbortError") setMessage(error.message);
     });
     return () => controller.abort();
-  }, [amountIds]);
+  }, [amountIds, setMessage]);
 
   useEffect(() => {
     if (!dealLinkRows.length) return;
     const controller = new AbortController();
     fetch("/api/spark/hygiene?resource=deals", { signal: controller.signal })
       .then(async (response) => {
+        if (response.status === 401) throw new Error(sparkSessionExpired);
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Deal kayıtları alınamadı.");
         setDealOptions(result.deals);
@@ -326,7 +301,7 @@ function RecordTable({
         if (error instanceof Error && error.name !== "AbortError") setMessage(error.message);
       });
     return () => controller.abort();
-  }, [dealLinkRows.length]);
+  }, [dealLinkRows.length, setMessage]);
 
   useEffect(() => {
     setSelected((current) => new Set(Array.from(current).filter((url) => rows.some((row) => row.url === url))));
@@ -342,17 +317,25 @@ function RecordTable({
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          records: records.map((row) => ({ objectType: row.objectType, id: row.id })),
+          reportYear,
+          records: records.map((row) => ({
+            objectType: row.objectType, id: row.id,
+            ...(row.objectType === "Deal" && { expectedDate: row.date ?? null }),
+            ...(row.objectType === "Invoice" && { expectedStatus: row.invoiceStatus ?? null }),
+          })),
           property,
           values,
           ...(property === "amount" ? { currency } : {}),
         }),
       });
+      if (response.status === 401) throw new Error(sparkSessionExpired);
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Güncelleme başarısız.");
-      setMessage(`${records.length} kayıt HubSpot'ta güncellendi.`);
-      setSelected(new Set());
-      onRecordsUpdated?.(records, property);
+      if (!response.ok && !result.conflicts?.length && !result.failed?.length) {
+        throw new Error(result.error || "Güncelleme başarısız.");
+      }
+      const outcome = hygieneOutcome(records, result);
+      setMessage(outcome.message);
+      if (outcome.updated.length) onRecordsUpdated?.(outcome.updated, property);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Güncelleme başarısız.");
     } finally {
@@ -368,8 +351,9 @@ function RecordTable({
       const response = await fetch("/api/spark/hygiene", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ invoiceId: linkTarget.id, dealId }),
+        body: JSON.stringify({ invoiceId: linkTarget.id, dealId, reportYear }),
       });
+      if (response.status === 401) throw new Error(sparkSessionExpired);
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Deal bağlantısı kurulamadı.");
       setMessage(`${linkTarget.name} Deal'e bağlandı.`);
@@ -434,7 +418,6 @@ function RecordTable({
               <button type="button" disabled={!dealId || saving === linkTarget.url} onClick={linkDeal}>{saving === linkTarget.url ? "Bağlanıyor" : "Deal'e bağla"}</button>
             </div>
           ) : null}
-          {message ? <b className={styles.editorStatus} role="status">{message}</b> : null}
         </div>
       ) : null}
       {property ? (
@@ -445,7 +428,6 @@ function RecordTable({
             ? <div className={styles.enumEditor}><button type="button" disabled={Boolean(saving)} onClick={() => save(selectedRows, ["paid"], "bulk")}>{saving === "bulk" ? "Kaydediliyor" : "Seçilenleri Paid yap"}</button></div>
             : <HygieneEditor key={`${property}:${bulkCurrency ?? ""}`} catalog={bulkCatalog} currency={bulkCurrency} unavailable={bulkCurrencyIssue} saving={Boolean(saving)} onSave={(values) => save(selectedRows, values, "bulk", bulkCurrency)} />
           ) : <small>Toplu güncellemek için kayıt seçin.</small>}
-          {message ? <b className={styles.editorStatus} role="status">{message}</b> : null}
         </div>
       ) : null}
       <table>
@@ -499,7 +481,26 @@ function RecordTable({
   );
 }
 
+type CoverageSummary = {
+  target?: number;
+  guaranteed: number;
+  weighted: number;
+  filtered: boolean;
+};
+
+function CoverageDetails({ target, guaranteed, weighted, filtered }: CoverageSummary) {
+  return <div className={styles.coverageDetails}>
+    {target !== undefined && (filtered
+      ? <p><b>Şirket hedefi</b> {exactMoney(target)} · Seçili kapsamın garanti katkısı {exactMoney(guaranteed)}</p>
+      : <p><b>Hedefe kalan</b> {exactMoney(target)} hedef − {exactMoney(guaranteed)} garanti = {exactMoney(target - guaranteed)}
+          {guaranteed > target && <> · Hedef aşıldı, kalan {exactMoney(0)}</>}</p>)}
+    <p><b>Tahmin</b> {exactMoney(guaranteed)} garanti + {exactMoney(weighted)} ağırlıklı fırsat = {exactMoney(guaranteed + weighted)}</p>
+  </div>;
+}
+
 function RecordDialog({
+  reportYear,
+  coverage,
   title,
   rows,
   showCountryBreakdown,
@@ -508,6 +509,8 @@ function RecordDialog({
   allowEditing,
   valueMode,
 }: {
+  reportYear: number;
+  coverage?: CoverageSummary;
   title: string;
   rows: SparkRecord[];
   showCountryBreakdown?: boolean;
@@ -517,6 +520,14 @@ function RecordDialog({
   valueMode: RecordValueMode;
 }) {
   const [exporting, setExporting] = useState(false);
+  const [message, setMessage] = useState("");
+  const [showControls, setShowControls] = useState(() =>
+    typeof window === "undefined" || !window.matchMedia("(max-width: 700px), (max-height: 600px)").matches);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (message) statusRef.current?.scrollIntoView({ block: "nearest" });
+  }, [message]);
   const [query, setQuery] = useState("");
   const [objectType, setObjectType] = useState("");
   const [stage, setStage] = useState("");
@@ -649,28 +660,38 @@ function RecordDialog({
           <div>
             <span>Kayıt detayı</span>
             <h2>{title}</h2>
-            <div className={styles.dialogSummary}>
-              <div><span>Kayıt</span><b>{filteredRows.length === rows.length ? rows.length : `${filteredRows.length} / ${rows.length}`}</b><small>görüntülenen</small></div>
-              <div><span>{valueMode === "forecast" ? "Forecast toplamı" : valueMode === "weighted" ? "Weighted toplam" : "Toplam tutar"}</span><b>{exactMoney(filteredContribution)}</b><small>filtrelenmiş kayıt katkısı</small></div>
-              {hasWeighted && valueMode !== "weighted" ? <div><span>Pipeline weighted</span><b>{exactMoney(filteredWeighted)}</b><small>HubSpot projected</small></div> : null}
-              {(showCountryBreakdown || hasCountryData) ? countries.map((country) => <div key={country.key}><span>{country.label}</span><b>{exactMoney(country.amount)}</b><small>{country.count} kayıt</small></div>) : null}
-            </div>
           </div>
           <div className={styles.dialogHeadActions}>
             <button className={styles.exportButton} type="button" disabled={!filteredRows.length || exporting} onClick={exportExcel}><Download size={15} />{exporting ? "Hazırlanıyor" : "Excel indir"}</button>
             <button type="button" onClick={onClose} aria-label="Kapat"><X size={20} /></button>
           </div>
         </div>
-        {rows.length > 1 ? (
-          <div className={styles.recordFilters}>
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Kayıt ara" aria-label="Kayıtlarda ara" />
-            {objectTypes.length > 1 ? <select value={objectType} onChange={(event) => setObjectType(event.target.value)} aria-label="Kayıt türü"><option value="">Tüm türler</option>{objectTypes.map((value) => <option key={value} value={value}>{value}</option>)}</select> : null}
-            {stages.length ? <select value={stage} onChange={(event) => setStage(event.target.value)} aria-label="Stage"><option value="">Tüm stage&apos;ler</option>{stages.map((value) => <option key={value} value={value}>{value}</option>)}</select> : null}
-            {owners.length ? <select value={owner} onChange={(event) => setOwner(event.target.value)} aria-label="Owner"><option value="">Tüm owner&apos;lar</option>{owners.map((value) => <option key={value} value={value}>{value}</option>)}</select> : null}
-            {countryOptions.length ? <select value={country} onChange={(event) => setCountry(event.target.value)} aria-label="Ülke"><option value="">Tüm ülkeler</option>{countryOptions.map((value) => <option key={value} value={value}>{value}</option>)}</select> : null}
+        <button type="button" className={styles.dialogToggle} aria-expanded={showControls} aria-controls="spark-record-filters"
+          onClick={() => { setShowControls((current) => !current); bodyRef.current?.scrollTo(0, 0); }}>
+          Özet ve filtreler {showControls ? "−" : "+"} · {filteredRows.length} / {rows.length} kayıt
+        </button>
+        <div className={styles.dialogBody} ref={bodyRef}>
+          {coverage && <CoverageDetails {...coverage} />}
+          <div id="spark-record-filters" hidden={!showControls}>
+            <div className={styles.dialogSummary}>
+              <div><span>Kayıt</span><b>{filteredRows.length === rows.length ? rows.length : `${filteredRows.length} / ${rows.length}`}</b><small>görüntülenen</small></div>
+              <div><span>{valueMode === "forecast" ? "Forecast toplamı" : valueMode === "weighted" ? "Weighted toplam" : "Toplam tutar"}</span><b>{exactMoney(filteredContribution)}</b><small>filtrelenmiş kayıt katkısı</small></div>
+              {hasWeighted && valueMode !== "weighted" ? <div><span>Pipeline weighted</span><b>{exactMoney(filteredWeighted)}</b><small>HubSpot projected</small></div> : null}
+              {(showCountryBreakdown || hasCountryData) ? countries.map((country) => <div key={country.key}><span>{country.label}</span><b>{exactMoney(country.amount)}</b><small>{country.count} kayıt</small></div>) : null}
+            </div>
+            {rows.length > 1 ? (
+              <div className={styles.recordFilters}>
+                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Kayıt ara" aria-label="Kayıtlarda ara" />
+                {objectTypes.length > 1 ? <select value={objectType} onChange={(event) => setObjectType(event.target.value)} aria-label="Kayıt türü"><option value="">Tüm türler</option>{objectTypes.map((value) => <option key={value} value={value}>{value}</option>)}</select> : null}
+                {stages.length ? <select value={stage} onChange={(event) => setStage(event.target.value)} aria-label="Stage"><option value="">Tüm stage&apos;ler</option>{stages.map((value) => <option key={value} value={value}>{value}</option>)}</select> : null}
+                {owners.length ? <select value={owner} onChange={(event) => setOwner(event.target.value)} aria-label="Owner"><option value="">Tüm owner&apos;lar</option>{owners.map((value) => <option key={value} value={value}>{value}</option>)}</select> : null}
+                {countryOptions.length ? <select value={country} onChange={(event) => setCountry(event.target.value)} aria-label="Ülke"><option value="">Tüm ülkeler</option>{countryOptions.map((value) => <option key={value} value={value}>{value}</option>)}</select> : null}
+              </div>
+            ) : null}
           </div>
-        ) : null}
-        {sortedRows.length ? <RecordTable rows={sortedRows} sort={sort} onSort={changeSort} onRecordsUpdated={onRecordsUpdated} allowEditing={allowEditing} valueMode={valueMode} /> : <div className={styles.empty}>{rows.length ? "Filtrelerle eşleşen kayıt bulunmuyor." : "Kayıt bulunmuyor."}</div>}
+          {message && <p ref={statusRef} className={styles.editorStatus} role="status">{message} {message === sparkSessionExpired && <a href={sparkLoginPath(location.pathname + location.search)}>Giriş yap</a>}</p>}
+          {sortedRows.length ? <RecordTable reportYear={reportYear} setMessage={setMessage} rows={sortedRows} sort={sort} onSort={changeSort} onRecordsUpdated={onRecordsUpdated} allowEditing={allowEditing} valueMode={valueMode} /> : <div className={styles.empty}>{rows.length ? "Filtrelerle eşleşen kayıt bulunmuyor." : "Kayıt bulunmuyor."}</div>}
+        </div>
       </section>
     </div>
   );
@@ -681,6 +702,22 @@ const chartColors = ["#087f71", "#4f7cac", "#d99532", "#845ec2", "#2c9fb3", "#c8
 function DonutChart({ entries, overlapping }: { entries: Array<{ label: string; value: number }>; overlapping: boolean }) {
   const privacyMode = useContext(PrivacyContext);
   const hidden = privacyMode !== "normal";
+  if (!hidden && entries.some((entry) => entry.value < 0)) {
+    const max = Math.max(...entries.map((entry) => Math.abs(entry.value)));
+    const net = entries.reduce((sum, entry) => sum + entry.value, 0);
+    return <div className={styles.correctionChart}>
+      <b>Fatura + açık order · Net {exactMoney(net)}</b>
+      <p>Net tutar, eksi düzeltmeler dahil tüm {overlapping ? "kategori" : "grup"} tutarlarının toplamıdır.
+        {overlapping && " Aynı kayıt birden fazla kategoride sayılabilir."}</p>
+      {entries.map(({ label, value }) => <div key={label} className={styles.correctionItem}>
+        <span>{label}</span>
+        <div aria-hidden="true">
+          <i style={{ width: 50 * Math.abs(value) / max + "%", ...(value < 0 ? { right: "50%", background: "#c85272" } : { left: "50%" }) }} />
+        </div>
+        <b>{exactMoney(value)}</b>
+      </div>)}
+    </div>;
+  }
   const ranked = entries.filter((entry) => entry.value > 0).sort((left, right) => right.value - left.value);
   const visible = ranked.slice(0, 5);
   const other = ranked.slice(5).reduce((total, entry) => total + entry.value, 0);
@@ -699,7 +736,7 @@ function DonutChart({ entries, overlapping }: { entries: Array<{ label: string; 
         <div><strong>{privateCount(items.length, privacyMode)}</strong><span>{overlapping ? "kategori" : "pay"}</span></div>
       </div>
       <div className={styles.donutLegend}>
-        <span className={styles.breakdownLegendTitle}>Fatura + açık order</span>
+        <span className={styles.breakdownLegendTitle}>Fatura + açık order{!overlapping && " · toplam gelir içindeki pay"}</span>
         {items.map((entry, index) => (
           <div key={entry.label}>
             <i style={{ background: chartColors[index % chartColors.length] }} />
@@ -719,22 +756,27 @@ export default function Dashboard({
   liveYear,
   reportMode,
   temporary,
+  backup = false,
   sourceState,
 }: {
   data: SparkData;
   availableYears: number[];
   liveYear: number;
   reportMode: ReportMode;
-  temporary?: { hidden: boolean; selectYear: (year: number, hidden: boolean) => void };
+  backup?: boolean;
+  temporary?: { selectYear: (year: number) => void };
   sourceState?: SparkSourceState;
 }) {
   const router = useRouter();
-  const [detail, setDetail] = useState<{ title: string; rows: SparkRecord[]; showCountryBreakdown?: boolean; valueMode?: RecordValueMode } | null>(null);
+  const [detail, setDetail] = useState<{ title: string; rows: SparkRecord[]; coverage?: CoverageSummary; showCountryBreakdown?: boolean; valueMode?: RecordValueMode } | null>(null);
   const [breakdownKey, setBreakdownKey] = useState(data.revenueBreakdowns[0]?.key ?? "country");
   const [hygiene, setHygiene] = useState(() => normalizeHygiene(data.hygiene));
-  const [refreshing, setRefreshing] = useState(false);
+  const [requesting, setRequesting] = useState(false);
+  const [renderPending, startTransition] = useTransition();
+  const [refreshCheck, setRefreshCheck] = useState<{ previous: string; expected: string }>();
+  const refreshing = requesting || renderPending;
   const [refreshMessage, setRefreshMessage] = useState("");
-  const [privacyMode, setPrivacyMode] = useState<PrivacyMode>(temporary?.hidden ? "hidden" : "normal");
+  const [privacyMode, setPrivacyMode] = useReportPrivacy();
   const [themeMode, setThemeMode] = useState<ThemeMode>("light");
   const [overviewCountry, setOverviewCountry] = useState<OverviewCountry>("all");
   const [overviewDomain, setOverviewDomain] = useState<OverviewDomain>("all");
@@ -745,17 +787,37 @@ export default function Dashboard({
   const isCurrent = reportMode === "current";
   const isPlanning = reportMode === "planning";
   const isArchive = reportMode === "archive";
-  const isMutable = !isArchive && !temporary;
-  const hasTarget = data.target > 0;
-  const budgetFailure = sourceState?.budget && !sourceState.budget.ok ? sourceState.budget.message : undefined;
+  const movementPeriod = isArchive ? "Yılın son 8 gününde" : "Bugün + son 7 günde";
+  const displayMonth = isArchive ? "Aralık" : isPlanning ? "Ocak" : "Bu ay";
+  const isMutable = !isArchive && !temporary && !backup;
+  const canRefresh = !temporary;
+  const hasTarget = sourceState?.budget?.ok === true && data.target > 0;
+  const budgetFailure = sourceState?.budget?.ok === true ? undefined : sourceState?.budget?.message || "Hedef okunamadı";
   const budgetPending = Boolean(budgetFailure && /tanımlı değil/.test(budgetFailure));
-  const dataStale = isMutable && isSparkDataStale(data.generatedAt);
+  const targetUnavailable = budgetFailure && !budgetPending ? "Hedef okunamadı" : "Hedef tanımlanmadı";
+  const dataStale = canRefresh && isSparkDataStale(data.generatedAt);
   const [, setStaleTick] = useState(0);
+  const checkedSlot = useRef<number | null>(null);
   useEffect(() => {
-    if (!isMutable) return;
-    const timer = window.setInterval(() => setStaleTick((value) => value + 1), 60_000);
-    return () => window.clearInterval(timer);
-  }, [isMutable]);
+    if (!canRefresh) return;
+    // A clock tick is local. Re-read the selected report at most once after
+    // each due job, and only when it could change the displayed view.
+    checkedSlot.current ??= latestDueRefresh();
+    const check = () => {
+      if (document.visibilityState !== "visible") return;
+      setStaleTick(value => value + 1);
+      const due = latestDueRefresh();
+      if (checkedSlot.current === due || detail || refreshing || privacyMode !== "normal") return;
+      checkedSlot.current = due;
+      if (backup || isSparkDataStale(data.generatedAt)) router.refresh();
+    };
+    const timer = window.setInterval(check, 60_000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [canRefresh, backup, data.generatedAt, detail, refreshing, privacyMode, router]);
   const hygieneCheckPending = (key: string) => (
     requiredHygieneChecks.some((check) => check.key === key)
     && !data.hygiene.some((group) => group.key === key)
@@ -770,7 +832,7 @@ export default function Dashboard({
   const currentMonthData = data.monthlyPerformance.find((item) => item.month === currentMonth);
   const pastMonths = data.monthlyPerformance.filter((item) => item.month < currentMonth);
   const visibleMonths = showPastMonths ? data.monthlyPerformance : data.monthlyPerformance.filter((item) => item.month >= currentMonth);
-  const pastInvoices = pastMonths.flatMap((item) => item.invoices);
+  const past = summarizePastMonths(pastMonths);
   const pastInvoiceMax = Math.max(...pastMonths.map((item) => sum(item.invoices)), 1);
   const currentQuarter = Math.floor((currentMonth - 1) / 3) + 1;
   const quarterMonths = data.monthlyPerformance.slice((currentQuarter - 1) * 3, currentQuarter * 3);
@@ -784,22 +846,7 @@ export default function Dashboard({
   const yearInvoices = data.monthlyPerformance.flatMap((item) => item.invoices);
   const yearOrders = data.monthlyPerformance.flatMap((item) => item.orders);
   const yearDeals = data.monthlyPerformance.flatMap((item) => item.deals);
-  const countryEntries = data.revenueBreakdowns.find((breakdown) => breakdown.key === "country")?.entries ?? [];
-  const countryByRecord = new Map(countryEntries.flatMap((entry) =>
-    [...entry.invoices, ...entry.orders, ...entry.deals].map((row) => [recordKey(row), countryGroup(entry.key)] as const),
-  ));
-  const domainByRecord = breakdownValuesByRecord(data.revenueBreakdowns.find((breakdown) => breakdown.key === "domain")?.entries ?? []);
-  const revenueByRecord = breakdownValuesByRecord(data.revenueBreakdowns.find((breakdown) => breakdown.key === "revenueType")?.entries ?? []);
-  const overviewUnfiltered = overviewCountry === "all" && overviewDomain === "all" && overviewRevenue === "all";
-  const matchesOverviewFilters = (row: SparkRecord) => {
-    const key = recordKey(row);
-    const countryMatches = overviewCountry === "all" || (countryGroup(row.country) ?? countryByRecord.get(key)) === overviewCountry;
-    const domainValues = row.domain ? [row.domain] : Array.from(domainByRecord.get(key) ?? []);
-    const domainMatches = overviewDomain === "all" || domainValues.some((value) => domainGroup(value) === overviewDomain);
-    const revenueValues = row.revenueTypes?.length ? row.revenueTypes : Array.from(revenueByRecord.get(key) ?? []);
-    const revenueMatches = overviewRevenue === "all" || revenueValues.some((value) => revenueGroup(value) === overviewRevenue);
-    return countryMatches && domainMatches && revenueMatches;
-  };
+  const { countryByRecord, overviewUnfiltered, matchesOverviewFilters } = overviewFilters(data, overviewCountry, overviewDomain, overviewRevenue);
   const overviewInvoices = overviewUnfiltered ? yearInvoices : yearInvoices.filter(matchesOverviewFilters);
   const overviewOrders = overviewUnfiltered ? yearOrders : yearOrders.filter(matchesOverviewFilters);
   const overviewDeals = overviewUnfiltered ? yearDeals : yearDeals.filter(matchesOverviewFilters);
@@ -838,8 +885,9 @@ export default function Dashboard({
     .flatMap((stage) => stage.records)
     .map((row) => [recordKey(row), row])).values());
   const funnelMax = Math.max(...data.stageFunnel.map((stage) => sum(stage.records)), 1);
-  const openRecords = (title: string, rows: SparkRecord[], showCountryBreakdown = false, valueMode: RecordValueMode = "amount") => setDetail({
+  const openRecords = (title: string, rows: SparkRecord[], showCountryBreakdown = false, valueMode: RecordValueMode = "amount", coverage?: CoverageSummary) => setDetail({
     title,
+    coverage,
     rows: showCountryBreakdown
       ? rows.map((row) => ({ ...row, country: countryGroup(row.country) ?? countryByRecord.get(recordKey(row)) }))
       : rows,
@@ -907,41 +955,53 @@ export default function Dashboard({
   };
 
   const refreshDashboard = async () => {
-    if (refreshing || !isMutable) return;
-    setRefreshing(true);
+    if (refreshing || !canRefresh) return;
+    setRequesting(true);
+    setRefreshCheck(undefined);
     setRefreshMessage("");
     try {
       const response = await fetch("/api/spark/refresh", { method: "POST" });
-      const result = await response.json();
       if (response.status === 401) {
-        router.push("/spark/login?next=/spark");
+        router.push(sparkLoginPath(location.pathname + location.search));
         return;
       }
-      if (!response.ok) throw new Error(result.error || "Yenileme başarısız.");
-      const budgetWarning = result.refreshed && result.sources?.budget && !result.sources.budget.ok
-        ? ` · Hedef hatası: ${result.sources.budget.message ?? "hedef okunamadı"}`
-        : "";
-      setRefreshMessage(result.refreshed ? `Güncellendi${budgetWarning}` : result.message || "Zaten güncel");
-      router.refresh();
-    } catch (error) {
-      setRefreshMessage(error instanceof Error ? error.message : "Şu anda yenilenemedi");
+      if (response.status === 409) {
+        setRefreshMessage("Veri yenilemesi sürüyor. Birkaç dakika sonra tekrar deneyin.");
+        return;
+      }
+      if (!response.ok) throw new Error();
+      const result = await response.json();
+      if (!result.refreshed || typeof result.generatedAt !== "string") throw new Error();
+      setDetail(null);
+      startTransition(() => {
+        setRefreshCheck({ previous: data.generatedAt, expected: result.generatedAt });
+        router.refresh();
+      });
+    } catch {
+      setRefreshMessage("Veri yenilenemedi. Lütfen tekrar deneyin.");
     } finally {
-      setRefreshing(false);
+      setRequesting(false);
     }
   };
+
+  const refreshStatus = refreshMessage || (!refreshing && refreshCheck
+    ? refreshConfirmed(refreshCheck.previous, refreshCheck.expected, data.generatedAt)
+      ? "Güncellendi" + (budgetFailure ? (budgetPending ? " · Hedef tanımlı değil" : " · Hedef okunamadı") : "")
+      : "Yeni rapor ekrana yansımadı. Lütfen tekrar deneyin."
+    : "");
 
   const breakdownRows = (entry: SparkBreakdownEntry, kind: "invoices" | "orders" | "deals") => entry[kind];
 
   return (
     <PrivacyContext.Provider value={privacyMode}>
-      <main className={styles.page} data-privacy={privacyMode}>
+      <div lang="tr" className={styles.page} data-privacy={privacyMode} data-chat-enabled={isCurrent && isMutable && privacyMode === "normal"}>
       <header className={styles.hero}>
         <div className={styles.brandLockup}>
           <div className={styles.logoBox}><Image src="/logos/ereteam-logo.png" alt="Ereteam" width={132} height={76} priority /></div>
           <div>
            <span className={styles.eyebrow}>Ereteam Spark</span>
             <h1>Gelir ve Pipeline Raporu</h1>
-            <p>{year} görünümü · {isCurrent ? "HubSpot canlı operasyon verisi" : isPlanning ? "HubSpot güncel planlama verisi" : "Dondurulmuş yıllık snapshot"}</p>
+            <p>{year} görünümü · {isCurrent ? "HubSpot son kayıtlı operasyon verisi" : isPlanning ? "HubSpot planlama verisi" : "HubSpot geçmiş yıl verisi"}</p>
           </div>
         </div>
         <div className={styles.refreshArea}>
@@ -952,11 +1012,11 @@ export default function Dashboard({
               onChange={(event) => {
                 const nextYear = Number(event.target.value);
                 setDetail(null);
-                if (temporary) return temporary.selectYear(nextYear, privacyMode === "hidden");
+                if (temporary) return temporary.selectYear(nextYear);
                 router.push(nextYear === liveYear ? "/spark" : `/spark?year=${nextYear}`);
               }}
             >
-              {availableYears.map((option) => <option value={option} key={option}>{option}{option === liveYear ? " · Güncel" : option > liveYear ? " · Planlama" : " · Arşiv"}</option>)}
+              {availableYears.map((option) => <option value={option} key={option}>{option}{option === liveYear ? " · Güncel" : option > liveYear ? " · Planlama" : " · Geçmiş"}</option>)}
             </select>
           </label>
           <span>Son güncelleme {formatDate(data.generatedAt, true)}</span>
@@ -970,21 +1030,28 @@ export default function Dashboard({
               {privacyMode === "hidden" ? "Değerleri göster" : "Değerleri gizle"}
             </button>
           </div>
-          {isMutable ? (
+          {canRefresh ? (
             <button type="button" onClick={refreshDashboard} disabled={refreshing || privacyMode !== "normal"}>
               <RefreshCw size={14} className={refreshing ? styles.spinning : ""} />
               {refreshing ? "Yenileniyor" : "Veriyi yenile"}
             </button>
           ) : null}
-          {refreshMessage ? <small aria-live="polite">{refreshMessage}</small> : null}
+          {refreshStatus ? <small aria-live="polite">{refreshStatus}</small> : null}
         </div>
       </header>
+
+      {backup ? (
+        <div className={styles.archiveBanner} role="status">
+          <Info size={16} />
+          <div><b>HubSpot · Yedek rapor</b><span>Raporlar otomatik güncelleniyor. Veritabanına bağlantı dönene kadar sohbet ve CRM düzenleme kapalı.</span></div>
+        </div>
+      ) : null}
 
       {temporary ? (
         <div className={styles.archiveBanner} role="status">
           <Info size={16} />
           <div><b>HubSpot · Geçici rapor</b>
-            <span>Veriler son güncelleme saatine aittir. Arşiv, sohbet ve CRM düzenleme geçici olarak kapalı.
+            <span>Veriler son güncelleme saatine aittir. Sohbet ve CRM düzenleme geçici olarak kapalı.
               {" "}<button type="button" className="cursor-pointer font-semibold underline" onClick={() => location.reload()}>Kayıtlı raporu tekrar dene</button>
             </span>
           </div>
@@ -994,14 +1061,14 @@ export default function Dashboard({
       {isArchive ? (
         <div className={styles.archiveBanner} role="status">
           <Info size={16} />
-          <div><b>{year} arşiv görünümü</b><span>Bu snapshot salt okunurdur. HubSpot bağlantıları kayıtların bugünkü durumunu açabilir.</span></div>
+          <div><b>{year} geçmiş yıl raporu</b><span>HubSpot’taki düzeltmeler her yenilemede yansır. Bu ekranda CRM kayıtları düzenlenemez.</span></div>
         </div>
       ) : null}
 
       {isPlanning ? (
         <div className={styles.archiveBanner} role="status">
           <Info size={16} />
-          <div><b>{year} planlama görünümü</b><span>Açık order ve aktif fırsatlar her veri yenilemesinde güncellenir.{hasTarget ? " Yıllık hedef tanımlıdır." : " Yıllık hedef henüz tanımlanmadı."}</span></div>
+          <div><b>{year} planlama görünümü</b><span>Açık order ve aktif fırsatlar her veri yenilemesinde güncellenir.{hasTarget ? " Yıllık hedef tanımlıdır." : " " + targetUnavailable + "."}</span></div>
         </div>
       ) : null}
 
@@ -1010,7 +1077,7 @@ export default function Dashboard({
           <AlertTriangle size={16} />
           <div>
             <b>{budgetPending ? "Yıllık hedef tanımlı değil" : "Yıllık hedef okunamadı"}</b>
-            <span>{budgetFailure}. Hedef bazlı yüzde ve ilerleme metrikleri gizlenir.</span>
+            <span>Bu yıl için hedef bazlı yüzdeler ve ilerleme göstergeleri gizlendi.</span>
           </div>
         </div>
       ) : null}
@@ -1037,7 +1104,7 @@ export default function Dashboard({
         <div className={styles.sectionHead}>
           <div><span>01</span><h2>Yönetici özeti</h2></div>
           <div className={styles.overviewHeadActions}>
-            <p>Hedef, gerçekleşen gelir ve {isCurrent ? "canlı" : isPlanning ? "planlanan" : "arşivlenmiş"} pipeline</p>
+            <p>Hedef, gerçekleşen gelir ve {isCurrent ? "aktif" : isPlanning ? "planlanan" : "geçmiş yıl"} pipeline</p>
             {overviewScopeLabel ? <span className={styles.overviewScopeBadge}>{overviewScopeLabel} görünümü</span> : null}
           </div>
         </div>
@@ -1078,8 +1145,8 @@ export default function Dashboard({
             <span>Garanti revenue coverage</span>
             <strong>{privateMoney(guaranteedCoverage, privacyMode)}</strong>
             <p className={styles.metricDetail}>
-              <b>{hasTarget ? privatePercent(pct(guaranteedCoverage, data.target), privacyMode) : "Hedef bekleniyor"}</b>
-              <span>{hasTarget ? `Şirket hedefi ${privateMoney(data.target, privacyMode)}` : `${year} hedefi henüz tanımlanmadı`}</span>
+              <b>{hasTarget ? privatePercent(pct(guaranteedCoverage, data.target), privacyMode) : targetUnavailable}</b>
+              <span>{hasTarget ? `Şirket hedefi ${privateMoney(data.target, privacyMode)}` : "Şirket hedefi"}</span>
             </p>
             {hasTarget && privacyMode === "normal" ? <div className={styles.progress}><i style={{ width: `${Math.min(pct(guaranteedCoverage, data.target), 100)}%` }} /></div> : null}
             <span className={styles.cardDrilldown}><List size={12} /> Kayıtları gör</span>
@@ -1088,7 +1155,7 @@ export default function Dashboard({
             <span>Forecast coverage</span>
             <strong>{privateMoney(forecastCoverage, privacyMode)}</strong>
             <p className={styles.metricDetail}>
-              <b>{hasTarget ? privatePercent(pct(forecastCoverage, data.target), privacyMode) : "Hedef bekleniyor"}</b>
+              <b>{hasTarget ? privatePercent(pct(forecastCoverage, data.target), privacyMode) : targetUnavailable}</b>
               <span>Weighted dahil</span>
             </p>
             <span className={styles.cardDrilldown}><List size={12} /> Kayıtları gör</span>
@@ -1113,11 +1180,11 @@ export default function Dashboard({
         </div>
 
         <div className={styles.overviewGrid}>
-          <button type="button" className={`${styles.targetCard} ${styles.targetCardButton}`} disabled={!overviewForecastRows.length || privacyMode !== "normal"} onClick={() => openRecords(`${year} · ${overviewScopeTitle} · Hedef coverage kayıtları`, overviewForecastRows, true, "forecast")}>
+          <button type="button" className={`${styles.targetCard} ${styles.targetCardButton}`} disabled={!overviewForecastRows.length || privacyMode !== "normal"} onClick={() => openRecords(`${year} · ${overviewScopeTitle} · Hedef coverage kayıtları`, overviewForecastRows, true, "forecast", { target: hasTarget ? data.target : undefined, guaranteed: guaranteedCoverage, weighted: overviewWeightedPipeline, filtered: !overviewUnfiltered })}>
             <div className={styles.targetTop}>
               <div>
                 <span>{hasTarget ? (overviewUnfiltered ? "Hedefe kalan" : "Şirket toplam hedefi") : `${year} yıllık hedef`}</span>
-                <strong>{hasTarget ? privateMoney(overviewUnfiltered ? remaining : data.target, privacyMode) : "Tanımlanmadı"}</strong>
+                <strong>{hasTarget ? privateMoney(overviewUnfiltered ? remaining : data.target, privacyMode) : targetUnavailable}</strong>
               </div>
               <div className={styles.coverageBadge}>{hasTarget ? `${overviewUnfiltered ? "Forecast ile" : `${overviewScopeLabel} forecast katkısı`} ${privatePercent(pct(forecastCoverage, data.target), privacyMode)}` : `Forecast ${privateMoney(forecastCoverage, privacyMode)}`}</div>
             </div>
@@ -1134,17 +1201,17 @@ export default function Dashboard({
             <span className={styles.cardDrilldown}><List size={12} /> İlgili kayıtları gör</span>
           </button>
           <article className={styles.weeklyCard}>
-            <div className={styles.cardTitle}><span>{isCurrent ? "Bugün + son 7 gün" : isPlanning ? `Bugün + son 7 günde eklenen ${year} planı` : "Snapshot günü + önceki 7 gün"} · Pipeline hareketi · Yalnız New Business</span><small>{formatDate(data.periodStart)} – {formatDate(data.periodEnd)}</small></div>
+            <div className={styles.cardTitle}><span>{isCurrent ? "Bugün + son 7 gün" : isPlanning ? `Bugün + son 7 günde eklenen ${year} planı` : "Yılın son 8 günü"} · Pipeline hareketi · Yalnız New Business</span><small>{formatDate(data.periodStart)} – {formatDate(data.periodEnd)}</small></div>
             <div className={styles.weeklyMetrics}>
-              <OpenRecordsButton rows={overviewWeeklyNew} label="Bugün + son 7 günde açılan fırsatlar" onOpen={openRecords}><span>Yeni pipeline</span><b>{privateMoney(overviewWeeklyNewPipeline, privacyMode)}</b><small>{privateCount(overviewWeeklyNew.length, privacyMode)} fırsat{data.weeklyMovementScope === "all-close-years" ? " · tüm kapanış yılları" : ""}</small></OpenRecordsButton>
-              <OpenRecordsButton rows={overviewWeeklyWon} label="Bugün + son 7 günde kazanılan fırsatlar" onOpen={openRecords}><span>Won pipeline</span><b>{privateMoney(won, privacyMode)}</b><small>{privateCount(overviewWeeklyWon.length, privacyMode)} fırsat</small></OpenRecordsButton>
-              <OpenRecordsButton rows={overviewWeeklyLost} label="Bugün + son 7 günde kaybedilen fırsatlar" onOpen={openRecords}><span>Lost pipeline</span><b>{privateMoney(lost, privacyMode)}</b><small>{privateCount(overviewWeeklyLost.length, privacyMode)} fırsat</small></OpenRecordsButton>
+              <OpenRecordsButton rows={overviewWeeklyNew} label={`${movementPeriod} açılan fırsatlar`} onOpen={openRecords} displayedAmount={overviewWeeklyNewPipeline}><span>Yeni pipeline</span><b>{privateMoney(overviewWeeklyNewPipeline, privacyMode)}</b><small>{privateCount(overviewWeeklyNew.length, privacyMode)} fırsat{data.weeklyMovementScope === "all-close-years" ? " · tüm kapanış yılları" : ""}</small></OpenRecordsButton>
+              <OpenRecordsButton rows={overviewWeeklyWon} label={`${movementPeriod} kazanılan fırsatlar`} onOpen={openRecords}><span>Won pipeline</span><b>{privateMoney(won, privacyMode)}</b><small>{privateCount(overviewWeeklyWon.length, privacyMode)} fırsat</small></OpenRecordsButton>
+              <OpenRecordsButton rows={overviewWeeklyLost} label={`${movementPeriod} kaybedilen fırsatlar`} onOpen={openRecords}><span>Lost pipeline</span><b>{privateMoney(lost, privacyMode)}</b><small>{privateCount(overviewWeeklyLost.length, privacyMode)} fırsat</small></OpenRecordsButton>
             </div>
           </article>
         </div>
       </section>
 
-      {!isArchive ? <PipelineScenario deals={data.scenarioDeals} year={year} baseline={data.ytdInvoice + data.openOrders} target={data.target} hidden={privacyMode !== "normal"} /> : null}
+      {!isArchive ? <PipelineScenario deals={data.scenarioDeals} year={year} baseline={data.ytdInvoice + data.openOrders} target={hasTarget ? data.target : 0} targetUnavailable={targetUnavailable} hidden={privacyMode !== "normal"} /> : null}
 
       <section id="months">
         <div className={styles.sectionHead}>
@@ -1158,21 +1225,21 @@ export default function Dashboard({
         </div>
         <div className={styles.periodGrid}>
           <article className={`${styles.periodCard} ${styles.periodMonth}`}>
-            <div className={styles.periodTitle}><span>{isCurrent ? "Bu ay" : isPlanning ? "Plan başlangıç ayı" : "Snapshot ayı"}</span><b>{currentMonthData?.label}</b></div>
+            <div className={styles.periodTitle}><span>{isCurrent ? "Bu ay" : isPlanning ? "Plan başlangıç ayı" : "Yılın son ayı"}</span><b>{currentMonthData?.label}</b></div>
             <div className={styles.periodMetrics}>
-              <OpenRecordsButton rows={monthInvoices} label="Bu ay faturalar" onOpen={openRecords} showCountryBreakdown><span>Fatura</span><b>{privateMoney(sum(monthInvoices), privacyMode)}</b><small>{privateCount(monthInvoices.length, privacyMode)} kayıt</small></OpenRecordsButton>
-              <OpenRecordsButton rows={monthOrders} label="Bu ay açık orderlar" onOpen={openRecords} showCountryBreakdown><span>Açık order</span><b>{privateMoney(sum(monthOrders), privacyMode)}</b><small>{privateCount(monthOrders.length, privacyMode)} kayıt</small></OpenRecordsButton>
-              <OpenRecordsButton rows={monthDeals} label="Bu ay kapanış planlı aktif fırsatlar" onOpen={openRecords} showCountryBreakdown><span>Pipeline</span><b>{privateMoney(sum(monthDeals), privacyMode)}</b><small>{privateCount(monthDeals.length, privacyMode)} fırsat</small></OpenRecordsButton>
-              <OpenRecordsButton rows={monthDeals} label="Bu ay weighted pipeline" onOpen={openRecords} valueMode="weighted"><span>Weighted</span><b>{privateMoney(currentMonthData?.weightedPipeline ?? 0, privacyMode)}</b><small>HubSpot projected</small></OpenRecordsButton>
+              <OpenRecordsButton rows={monthInvoices} label={`${displayMonth} faturalar`} onOpen={openRecords} showCountryBreakdown><span>Fatura</span><b>{privateMoney(sum(monthInvoices), privacyMode)}</b><small>{privateCount(monthInvoices.length, privacyMode)} kayıt</small></OpenRecordsButton>
+              <OpenRecordsButton rows={monthOrders} label={`${displayMonth} açık orderlar`} onOpen={openRecords} showCountryBreakdown><span>Açık order</span><b>{privateMoney(sum(monthOrders), privacyMode)}</b><small>{privateCount(monthOrders.length, privacyMode)} kayıt</small></OpenRecordsButton>
+              <OpenRecordsButton rows={monthDeals} label={`${displayMonth} kapanış planlı aktif fırsatlar`} onOpen={openRecords} showCountryBreakdown><span>Pipeline</span><b>{privateMoney(sum(monthDeals), privacyMode)}</b><small>{privateCount(monthDeals.length, privacyMode)} fırsat</small></OpenRecordsButton>
+              <OpenRecordsButton rows={monthDeals} label={`${displayMonth} weighted pipeline`} onOpen={openRecords} displayedAmount={currentMonthData?.weightedPipeline ?? 0} valueMode="weighted"><span>Weighted</span><b>{privateMoney(currentMonthData?.weightedPipeline ?? 0, privacyMode)}</b><small>HubSpot projected</small></OpenRecordsButton>
             </div>
           </article>
           <article className={`${styles.periodCard} ${styles.periodQuarter}`}>
-            <div className={styles.periodTitle}><span>{isCurrent ? "Bu çeyrek" : isPlanning ? "Plan başlangıç çeyreği" : "Snapshot çeyreği"}</span><b>Q{currentQuarter}</b></div>
+            <div className={styles.periodTitle}><span>{isCurrent ? "Bu çeyrek" : isPlanning ? "Plan başlangıç çeyreği" : "Yılın son çeyreği"}</span><b>Q{currentQuarter}</b></div>
             <div className={styles.periodMetrics}>
               <OpenRecordsButton rows={quarterInvoices} label={`Q${currentQuarter} faturaları`} onOpen={openRecords} showCountryBreakdown><span>Fatura</span><b>{privateMoney(sum(quarterInvoices), privacyMode)}</b><small>{privateCount(quarterInvoices.length, privacyMode)} kayıt</small></OpenRecordsButton>
               <OpenRecordsButton rows={quarterOrders} label={`Q${currentQuarter} açık orderları`} onOpen={openRecords} showCountryBreakdown><span>Açık order</span><b>{privateMoney(sum(quarterOrders), privacyMode)}</b><small>{privateCount(quarterOrders.length, privacyMode)} kayıt</small></OpenRecordsButton>
               <OpenRecordsButton rows={quarterDeals} label={`Q${currentQuarter} kapanış planlı aktif fırsatlar`} onOpen={openRecords} showCountryBreakdown><span>Pipeline</span><b>{privateMoney(sum(quarterDeals), privacyMode)}</b><small>{privateCount(quarterDeals.length, privacyMode)} fırsat</small></OpenRecordsButton>
-              <OpenRecordsButton rows={quarterDeals} label={`Q${currentQuarter} weighted pipeline`} onOpen={openRecords} valueMode="weighted"><span>Weighted</span><b>{privateMoney(quarterWeighted, privacyMode)}</b><small>HubSpot projected</small></OpenRecordsButton>
+              <OpenRecordsButton rows={quarterDeals} label={`Q${currentQuarter} weighted pipeline`} onOpen={openRecords} displayedAmount={quarterWeighted} valueMode="weighted"><span>Weighted</span><b>{privateMoney(quarterWeighted, privacyMode)}</b><small>HubSpot projected</small></OpenRecordsButton>
             </div>
           </article>
         </div>
@@ -1183,7 +1250,7 @@ export default function Dashboard({
               <tbody>
                 {!showPastMonths && pastMonths.length ? (
                   <tr className={styles.pastSummaryRow}>
-                    <td><b>{pastMonths[0]?.label} – {pastMonths.at(-1)?.label}</b><small>{pastMonths.length} ay · YTD özeti</small></td>
+                    <td><b>{past.label}</b><small>{pastMonths.length} ay · dönem özeti</small></td>
                     <td>
                       <div className={styles.pastTrend} aria-label="Geçmiş ayların fatura trendi">
                         {pastMonths.map((item) => {
@@ -1193,11 +1260,11 @@ export default function Dashboard({
                         })}
                       </div>
                     </td>
-                    <td><OpenRecordsButton rows={pastInvoices} label="Geçmiş ay faturaları" onOpen={openRecords} showCountryBreakdown><b>{privateMoney(sum(pastInvoices), privacyMode)}</b><small>{privateCount(pastInvoices.length, privacyMode)} kayıt</small></OpenRecordsButton></td>
-                    <td><span className={styles.emptyMetric}>—</span></td>
-                    <td><span className={styles.emptyMetric}>—</span></td>
-                    <td><span className={styles.emptyMetric}>—</span></td>
-                    <td><span className={styles.emptyMetric}>—</span></td>
+                    <td><OpenRecordsButton rows={past.invoices} label={`${past.label} faturaları`} onOpen={openRecords} showCountryBreakdown><b>{privateMoney(sum(past.invoices), privacyMode)}</b><small>{privateCount(past.invoices.length, privacyMode)} kayıt</small></OpenRecordsButton></td>
+                    <td><OpenRecordsButton rows={past.orders} label={`${past.label} açık orderları`} onOpen={openRecords} showCountryBreakdown><b>{privateMoney(sum(past.orders), privacyMode)}</b><small>{privateCount(past.orders.length, privacyMode)} kayıt</small></OpenRecordsButton></td>
+                    <td><OpenRecordsButton rows={past.deals} label={`${past.label} kapanış tarihli aktif fırsatlar`} onOpen={openRecords} showCountryBreakdown><b>{privateMoney(sum(past.deals), privacyMode)}</b><small>{privateCount(past.deals.length, privacyMode)} kayıt</small></OpenRecordsButton></td>
+                    <td><OpenRecordsButton rows={past.deals} label={`${past.label} weighted pipeline kayıtları`} onOpen={openRecords} displayedAmount={past.weightedPipeline} valueMode="weighted"><b>{privateMoney(past.weightedPipeline, privacyMode)}</b><small>HubSpot projected</small></OpenRecordsButton></td>
+                    <td><span className={styles.countCell}>{privateCount(past.deals.length, privacyMode)}</span></td>
                   </tr>
                 ) : null}
                 {visibleMonths.map((item) => {
@@ -1212,7 +1279,7 @@ export default function Dashboard({
                   ].filter(Boolean).join(" ");
                   return (
                     <tr key={item.month} className={rowClass}>
-                      <td><b>{item.label}</b>{item.month === currentMonth ? <span className={styles.nowPill}>{isCurrent ? "Bu ay" : isPlanning ? "Plan başlangıcı" : "Snapshot"}</span> : null}{[1, 4, 7, 10].includes(item.month) ? <small>Q{Math.floor((item.month - 1) / 3) + 1}</small> : null}</td>
+                      <td><b>{item.label}</b>{item.month === currentMonth ? <span className={styles.nowPill}>{isCurrent ? "Bu ay" : isPlanning ? "Plan başlangıcı" : "Yıl sonu"}</span> : null}{[1, 4, 7, 10].includes(item.month) ? <small>Q{Math.floor((item.month - 1) / 3) + 1}</small> : null}</td>
                       <td>
                         <div className={styles.monthComposition} aria-label={`${item.label} revenue kompozisyonu`}>
                           <div><i className={styles.invoiceSegment} style={{ width: `${privacyMode === "normal" ? pct(invoiceAmount, forecastAmount) : 0}%` }} /><i className={styles.orderSegment} style={{ width: `${privacyMode === "normal" ? pct(orderAmount, forecastAmount) : 0}%` }} /><i className={styles.forecastSegment} style={{ width: `${privacyMode === "normal" ? pct(item.weightedPipeline, forecastAmount) : 0}%` }} /></div>
@@ -1222,7 +1289,7 @@ export default function Dashboard({
                       <td><OpenRecordsButton rows={item.invoices} label={`${item.label} faturaları`} onOpen={openRecords} showCountryBreakdown><b>{privateMoney(invoiceAmount, privacyMode)}</b><small>{privateCount(item.invoices.length, privacyMode)} kayıt</small></OpenRecordsButton></td>
                       <td><OpenRecordsButton rows={item.orders} label={`${item.label} açık orderları`} onOpen={openRecords} showCountryBreakdown><b>{privateMoney(orderAmount, privacyMode)}</b><small>{privateCount(item.orders.length, privacyMode)} kayıt</small></OpenRecordsButton></td>
                       <td><OpenRecordsButton rows={item.deals} label={`${item.label} kapanış tarihli aktif fırsatlar`} onOpen={openRecords} showCountryBreakdown><b>{privateMoney(sum(item.deals), privacyMode)}</b><small>{privateCount(item.deals.length, privacyMode)} kayıt</small></OpenRecordsButton></td>
-                      <td><OpenRecordsButton rows={item.deals} label={`${item.label} weighted pipeline kayıtları`} onOpen={openRecords} valueMode="weighted"><b>{privateMoney(item.weightedPipeline, privacyMode)}</b><small>HubSpot projected</small></OpenRecordsButton></td>
+                      <td><OpenRecordsButton rows={item.deals} label={`${item.label} weighted pipeline kayıtları`} onOpen={openRecords} displayedAmount={item.weightedPipeline} valueMode="weighted"><b>{privateMoney(item.weightedPipeline, privacyMode)}</b><small>HubSpot projected</small></OpenRecordsButton></td>
                       <td><span className={styles.countCell}>{privateCount(item.deals.length, privacyMode)}</span></td>
                     </tr>
                   );
@@ -1329,7 +1396,7 @@ export default function Dashboard({
                           <td><OpenRecordsButton rows={breakdownRows(entry, "invoices")} label={`${entry.label} faturaları`} onOpen={openRecords}>{privateMoney(sum(entry.invoices), privacyMode)}</OpenRecordsButton></td>
                           <td><OpenRecordsButton rows={breakdownRows(entry, "orders")} label={`${entry.label} açık orderları`} onOpen={openRecords}>{privateMoney(sum(entry.orders), privacyMode)}</OpenRecordsButton></td>
                           <td><OpenRecordsButton rows={breakdownRows(entry, "deals")} label={`${entry.label} aktif fırsatları`} onOpen={openRecords}>{privateMoney(sum(entry.deals), privacyMode)}</OpenRecordsButton></td>
-                          <td><OpenRecordsButton rows={breakdownRows(entry, "deals")} label={`${entry.label} weighted fırsatları`} onOpen={openRecords} valueMode="weighted">{privateMoney(entry.weightedPipeline, privacyMode)}</OpenRecordsButton></td>
+                          <td><OpenRecordsButton rows={breakdownRows(entry, "deals")} label={`${entry.label} weighted fırsatları`} onOpen={openRecords} displayedAmount={entry.weightedPipeline} valueMode="weighted">{privateMoney(entry.weightedPipeline, privacyMode)}</OpenRecordsButton></td>
                           <td><b>{privateMoney(realized, privacyMode)}</b><small> fatura + order</small></td>
                         </tr>
                       );
@@ -1377,9 +1444,9 @@ export default function Dashboard({
       </section>
 
       <footer>Ereteam · Spark Gelir ve Pipeline Raporu · {formatDate(data.generatedAt)}</footer>
-        {detail && privacyMode === "normal" ? <RecordDialog title={detail.title} rows={detail.rows} showCountryBreakdown={detail.showCountryBreakdown} onClose={() => setDetail(null)} onRecordsUpdated={isMutable ? handleRecordsUpdated : undefined} allowEditing={isMutable} valueMode={detail.valueMode ?? "amount"} /> : null}
-        {isCurrent && !temporary && privacyMode === "normal" ? <SparkChatWidget /> : null}
-      </main>
+        {detail && privacyMode === "normal" ? <RecordDialog reportYear={year} coverage={detail.coverage} title={detail.title} rows={detail.rows} showCountryBreakdown={detail.showCountryBreakdown} onClose={() => setDetail(null)} onRecordsUpdated={isMutable ? handleRecordsUpdated : undefined} allowEditing={isMutable} valueMode={detail.valueMode ?? "amount"} /> : null}
+        {isCurrent && isMutable && privacyMode === "normal" ? <SparkChatWidget /> : null}
+      </div>
     </PrivacyContext.Provider>
   );
 }

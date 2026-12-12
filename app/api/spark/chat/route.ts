@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { verifySessionToken } from "@/lib/presales/session";
 import { getClientIp, rateLimit } from "@/lib/rateLimit";
+import { sparkContextLimits as limits } from "@/lib/spark/chatContext";
 import { executeSparkChatQuery, sparkChatFilterSchema, SparkChatStageError } from "@/lib/spark/chat";
 
 export const dynamic = "force-dynamic";
@@ -15,14 +16,14 @@ const queryContextSchema = z.object({
   metricKind: z.enum(["guaranteed_revenue", "expected_revenue", "weighted_pipeline"]).optional(),
 });
 const contextResultSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("metric"), title: z.string().max(100), value: z.string().max(100), recordCount: z.number().int().nonnegative() }),
-  z.object({ kind: z.literal("breakdown"), title: z.string().max(100), value: z.string().max(500), recordCount: z.number().int().nonnegative() }),
-  z.object({ kind: z.literal("records"), title: z.string().max(100), recordCount: z.number().int().nonnegative(), objectLabel: z.string().max(30) }),
-  z.object({ kind: z.literal("text"), title: z.string().max(100), value: z.string().max(800), recordCount: z.literal(0) }),
+  z.object({ kind: z.literal("metric"), title: z.string().max(limits.title), value: z.string().max(limits.metric), recordCount: z.number().int().nonnegative() }),
+  z.object({ kind: z.literal("breakdown"), title: z.string().max(limits.title), value: z.string().max(limits.breakdown), recordCount: z.number().int().nonnegative() }),
+  z.object({ kind: z.literal("records"), title: z.string().max(limits.title), recordCount: z.number().int().nonnegative(), objectLabel: z.string().max(limits.objectLabel) }),
+  z.object({ kind: z.literal("text"), title: z.string().max(limits.title), value: z.string().max(limits.text), recordCount: z.literal(0) }),
 ]).and(z.object({ queryContext: queryContextSchema.optional() }));
 const schema = z.object({
-  question: z.string().trim().min(1).max(1_500),
-  context: z.array(z.object({ question: z.string().max(1_500), result: contextResultSchema })).max(5).default([]),
+  question: z.string().trim().min(1).max(limits.question),
+  context: z.array(z.object({ question: z.string().max(limits.question), result: contextResultSchema })).max(limits.history).default([]),
 });
 
 export async function POST(request: NextRequest) {

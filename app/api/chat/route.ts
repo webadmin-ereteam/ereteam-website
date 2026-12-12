@@ -3,8 +3,9 @@ import { getChatContext } from "@/lib/getChatContext";
 import { pages } from "@/lib/siteData";
 import { generateChatResponse, ChatMessage } from "@/lib/services/llmService";
 import { logChatExchange } from "@/lib/services/chatLogService";
-import { getClientIp, rateLimit } from "@/lib/rateLimit";
+import { websiteLimit } from "@/lib/website/request-limit";
 import { z } from "zod";
+import { conversationMessages, MAX_MESSAGE_LENGTH, HISTORY_LIMIT } from "@/lib/website/chat-history";
 import { englishPath, localeFromPath, localizedPath } from "@/lib/website/locales";
 import { translateText } from "@/lib/website/localize";
 import { observabilityChatContext, planningChatContext, storyChatContext } from "@/lib/website/chat-resources";
@@ -20,10 +21,10 @@ const chatRequestSchema = z.object({
   messages: z
     .array(z.object({
       role: z.enum(["user", "assistant"]),
-      content: z.string().trim().min(1).max(2_000),
+      content: z.string().trim().min(1).max(MAX_MESSAGE_LENGTH),
     }))
     .min(1)
-    .max(20),
+    .max(HISTORY_LIMIT),
   currentPage: z.string().max(200).optional(),
   sessionId: z.string().trim().min(1).max(100),
 });
@@ -46,7 +47,10 @@ export async function POST(req: NextRequest) {
   let logContext: { sessionId: string; page: string; question: string } | null = null;
 
   try {
-    const limit = await rateLimit(`chat:${getClientIp(req)}`, 20, 10 * 60 * 1000);
+    const payload = chatRequestSchema.safeParse(await req.json().catch(() => null));
+    if (!payload.success) return NextResponse.json({ error: "Invalid chat request" }, { status: 400 });
+
+    const limit = await websiteLimit(req, "chat");
     if (!limit.allowed) {
       return NextResponse.json(
         { error: limit.unavailable ? "Service temporarily unavailable" : "Too many requests. Please try again shortly." },
@@ -60,10 +64,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "API key not configured" }, { status: 500 });
     }
 
-    const payload = chatRequestSchema.safeParse(await req.json());
-    if (!payload.success) return NextResponse.json({ error: "Invalid chat request" }, { status: 400 });
-
-    const { messages, currentPage, sessionId } = payload.data;
+    const { currentPage, sessionId } = payload.data;
+    const messages = conversationMessages(payload.data.messages);
     const latestQuestion = [...messages].reverse().find((message) => message.role === "user")?.content;
 
     if (!latestQuestion) {

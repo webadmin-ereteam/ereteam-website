@@ -2,9 +2,10 @@ import { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/presales/db";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { randomUUID } from "node:crypto";
-import { collectSparkCurrentAndPlanning } from "./collector";
+import { collectSparkReports } from "./collector";
 import { istanbulParts } from "./time";
-import type { SparkSnapshot } from "./types";
+import { backupEnabled, readBackup, saveBackup } from "./backup";
+import type { SparkReports, SparkSnapshot } from "./types";
 
 const CURRENT_SNAPSHOT_ID = "current";
 const SNAPSHOT_TAG = "spark-dashboard-snapshot";
@@ -101,62 +102,140 @@ async function releaseRefreshLease(token: string) {
     WHERE "id" = 'refresh-lease' AND "payload"->>'token' = ${token}::text`;
 }
 
-export async function refreshSparkData() {
-  const leaseToken = await acquireRefreshLease();
-  if (!leaseToken) {
-    throw new Error("Spark veri yenilemesi zaten sürüyor; birkaç dakika sonra tekrar deneyin.");
+// One lock and a single transaction for manual refresh, cron and recovery.
+// At a year boundary an older backup can restore historical aliases only.
+export async function persistSparkReport(report: SparkReports, liveYear: number, verify = false) {
+  const year = snapshotYear(report.current);
+  if (!Number.isInteger(year) || year > liveYear || snapshotYear(report.planning) !== year + 1) {
+    throw new Error("Spark rapor yılı geçersiz.");
   }
-  try {
-    const snapshots = await collectSparkCurrentAndPlanning();
-    const snapshot = snapshots.current;
-    const generatedAt = new Date(snapshot.data.generatedAt);
-    const saved = await prisma.$transaction(async (transaction) => {
-      await transaction.$queryRaw`SELECT pg_advisory_xact_lock(${SNAPSHOT_WRITE_LOCK})::text AS locked`;
-      const current = await transaction.sparkDashboardSnapshot.findUnique({
-        where: { id: CURRENT_SNAPSHOT_ID },
-        select: { generatedAt: true },
-      });
-      if (current && current.generatedAt >= generatedAt) return false;
+  const entries: Array<[string, SparkSnapshot]> = [];
+  if (year === liveYear) entries.push([CURRENT_SNAPSHOT_ID, report.current]);
+  for (const s of [report.current, report.planning, ...report.history]) {
+    const y = snapshotYear(s);
+    if (year === liveYear || y < liveYear) entries.push([annualSnapshotId(y), s]);
+  }
 
-      const currentPayload = snapshot as unknown as Prisma.InputJsonValue;
-      await transaction.sparkDashboardSnapshot.upsert({
-        select: { id: true },
-        where: { id: CURRENT_SNAPSHOT_ID },
-        create: { id: CURRENT_SNAPSHOT_ID, payload: currentPayload, generatedAt },
-        update: { payload: currentPayload, generatedAt },
-      });
-
-      for (const annualSnapshot of [snapshots.current, snapshots.planning]) {
-        const year = snapshotYear(annualSnapshot);
-        if (!Number.isInteger(year)) throw new Error("Spark rapor yılı belirlenemedi.");
-        const annualId = annualSnapshotId(year);
-        const annualGeneratedAt = new Date(annualSnapshot.data.generatedAt);
-        const annual = await transaction.sparkDashboardSnapshot.findUnique({
-          where: { id: annualId },
-          select: { generatedAt: true },
-        });
-        if (!annual || annual.generatedAt < annualGeneratedAt) {
-          const annualPayload = annualSnapshot as unknown as Prisma.InputJsonValue;
-          await transaction.sparkDashboardSnapshot.upsert({
-            select: { id: true },
-            where: { id: annualId },
-            create: { id: annualId, payload: annualPayload, generatedAt: annualGeneratedAt },
-            update: { payload: annualPayload, generatedAt: annualGeneratedAt },
-          });
-        }
+  const saved = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(${SNAPSHOT_WRITE_LOCK})::text AS locked`;
+    let changed = false;
+    for (const [id, snapshot] of entries) {
+      const generatedAt = new Date(snapshot.data.generatedAt);
+      const stored = await tx.sparkDashboardSnapshot.findUnique({ where: { id }, select: { generatedAt: true } });
+      if (stored && stored.generatedAt >= generatedAt) {
+        if (id === CURRENT_SNAPSHOT_ID && !verify) return false;
+        continue;
       }
-      return true;
+      const payload = snapshot as unknown as Prisma.InputJsonValue;
+      await tx.sparkDashboardSnapshot.upsert({
+        select: { id: true }, where: { id }, create: { id, payload, generatedAt }, update: { payload, generatedAt },
+      });
+      changed = true;
+    }
+    return changed;
+  }, { timeout: 15_000 });
+  if (saved) revalidateTag(SNAPSHOT_TAG, { expire: 0 });
+  if (verify) {
+    const rows = await prisma.sparkDashboardSnapshot.findMany({
+      where: { id: { in: entries.map(([id]) => id) } }, select: { id: true, generatedAt: true },
     });
-    revalidateTag(SNAPSHOT_TAG, { expire: 0 });
-    if (saved) return snapshot;
-    // Only a superseding refresh requires reading the persisted winner.
-    const stored = await prisma.sparkDashboardSnapshot.findUnique({
-      where: { id: CURRENT_SNAPSHOT_ID },
-      select: { payload: true },
-    });
-    if (!stored) throw new Error("Güncel rapor bulunamadı.");
-    return parseSnapshot(stored.payload);
-  } finally {
-    await releaseRefreshLease(leaseToken);
+    for (const [id, snapshot] of entries) {
+      if (!rows.some(r => r.id === id && r.generatedAt >= new Date(snapshot.data.generatedAt))) {
+        throw new Error("Spark kayıt doğrulaması başarısız.");
+      }
+    }
   }
+  return saved;
+}
+
+export async function getBackupReports() {
+  if (!backupEnabled()) return null;
+  const stored = await readBackup();
+  if (!stored) return null;
+  const { current, planning, history } = stored.report;
+  const reports = [current, planning, ...history];
+  const availableYears = reports.map(snapshotYear).sort((a, b) => a - b);
+  return {
+    forYear(year: number) {
+      const snapshot = reports.find(s => snapshotYear(s) === year);
+      return snapshot ? { snapshot, availableYears } : null;
+    },
+  };
+}
+
+export async function getBackupReport(year: number) {
+  const stored = await getBackupReports();
+  return stored?.forYear(year) ?? null;
+}
+
+async function refresh() {
+  const enabled = backupEnabled();
+  const lease = await acquireRefreshLease().catch(error => {
+    if (!enabled) throw error;
+    return undefined;
+  });
+  if (lease === null) throw new Error("Spark veri yenilemesi zaten sürüyor; birkaç dakika sonra tekrar deneyin.");
+  try {
+    const now = new Date();
+    const liveYear = istanbulParts(now).year;
+    const previous = enabled ? await readBackup().catch(() => {
+      console.warn("Spark backup read unavailable");
+      return undefined;
+    }) : null;
+    const known = new Set<number>();
+    if (previous) {
+      const { current, history } = previous.report;
+      for (const snapshot of [current, ...history]) known.add(snapshotYear(snapshot));
+    }
+    if (lease && enabled) {
+      const index = await readSparkIndex().catch(() => null);
+      for (const year of index?.availableYears ?? []) known.add(year);
+    }
+    let reports: SparkReports;
+    try {
+      reports = await collectSparkReports(now, [...known]);
+    } catch (error) {
+      // A fresh full sync normally supersedes the backup. Restore it independently
+      // if HubSpot is unavailable when PostgreSQL recovers.
+      if (lease && previous) await persistSparkReport(previous.report, liveYear, true);
+      throw error;
+    }
+    const backup = enabled ? await saveBackup(reports, previous).catch(() => {
+      console.error("Spark private backup not verified");
+      return null;
+    }) : null;
+    const winner = backup ?? reports;
+    if (!lease && !backup) throw new Error("Spark raporu kaydedilemedi.");
+    let database = false;
+    let snapshot = winner.current;
+    if (lease) {
+      try {
+        const saved = await persistSparkReport(winner, liveYear, enabled);
+        database = true;
+        if (!saved && !enabled) {
+          const stored = await prisma.sparkDashboardSnapshot.findUnique({
+            where: { id: CURRENT_SNAPSHOT_ID }, select: { payload: true },
+          });
+          if (!stored) throw new Error("Güncel rapor bulunamadı.");
+          snapshot = parseSnapshot(stored.payload);
+        }
+      } catch (error) {
+        if (!backup) throw error;
+        console.warn("Spark database synchronization pending");
+      }
+    }
+    if (backup && !database) revalidateTag(SNAPSHOT_TAG, { expire: 0 });
+    return { snapshot, database, backup: !!backup };
+  } finally {
+    if (lease) await releaseRefreshLease(lease).catch(() => console.warn("Spark lease awaiting expiry"));
+  }
+}
+
+export async function refreshSparkData() {
+  return (await refresh()).snapshot;
+}
+
+export async function runSparkSchedule() {
+  const { snapshot, database, backup } = await refresh();
+  return { generatedAt: snapshot.data.generatedAt, sources: snapshot.sourceState, database, backup };
 }

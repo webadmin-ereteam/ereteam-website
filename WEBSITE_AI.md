@@ -97,7 +97,10 @@ Both financial planning and Obserian/data observability remain core topics. Prod
 
 `lib/website/content-search.ts` ranks the full published article archive for each question. The current article takes priority; Turkish topic queries can find original English publications. At most three 900-character excerpts enter the model context. Article discovery uses fresh RSS, bundled articles and version-matched archived text. The database returns only the additional bodies required. An unavailable archive or missing match must not become a claim that no such article exists. Guides and cases retain their separate bounded retrieval.
 
-The lead form shows a visible failure message and email alternative, preserves entered details for retry and only reports success after the delivery API confirms it. Lead events are consent gated and contain only the public page, language and form name, never contact details or messages. The user approved a one-business-day response statement. Maturytics now requests an assessment through the contact form; it does not claim that clicking starts a free assessment immediately.
+The lead form shows a visible failure message and email alternative, preserves entered details for retry and only reports success after the delivery API confirms it. Consent-gated product clicks and successful form submissions use an allowlisted
+product code, public path, language and, for submissions, the form name. Keep query
+strings, names, addresses and free text out of these event fields. The regular
+one-business-day contact text does not apply to careers. Maturytics now requests an assessment through the contact form; it does not claim that clicking starts a free assessment immediately.
 
 ## Buyer questions and contextual links
 
@@ -108,3 +111,28 @@ Article sidebar expertise links follow the stated topic (financial planning, obs
 ## Illustrative planning examples
 
 The rolling-forecast, Excel-transition and scenario guides have original worked examples in both languages, sourced from `content/website/planning-examples.json`. These use explicit illustrative assumptions and are not customer implementations or results. The scenario shows contribution, not net profit; the Excel example reconciles TRY versus thousand TRY. `planningChatContext` replaces the guide excerpt with the applicable example for example/calculation questions, preserving the same 1,600-character resource limit. Retain the illustrative marker in answers; never attribute these numbers to a customer.
+
+## Form, chat and outage behaviour
+
+Career links carry `topic=careers` and the position when available. Applicants
+may give an HTTPS CV link. Do not promise a response time. Validate trimmed input,
+focus the success heading, and distinguish delivery errors from field validation.
+
+Keep lead receipts and errors out of chat history, including older stored receipts.
+Use the last 20 valid messages and retain the latest question. Enforce a 2,000
+character input limit. Clearing chat cancels pending work. Escape returns focus
+to the launcher and preserves draft data. The public and Spark assistants remain separate.
+
+The public chat and assistant lead endpoints check PostgreSQL limits first.
+If the limiter is unavailable, the same policies apply via conditional private Blob
+writes to a bounded set of files. These contain rotating HMAC keys and counts.
+A database denial is final. A failure of both stores denies the request.
+The independent counters share UTC window boundaries. A switch of store during
+a window cannot carry over counters from the unavailable store.
+
+CookieYes text and accessible labels follow TR/EN on navigation. Leave consent
+values, categories and scripts under CookieYes control. Original English Soro
+articles link back to the Turkish index. Language changes preserve available
+sections, case filters and product or career context. Article synchronization
+reports persistence and a completion timestamp only on success. During an outage
+the public catalog continues using the feed and preserved articles.

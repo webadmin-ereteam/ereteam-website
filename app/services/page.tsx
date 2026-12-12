@@ -28,6 +28,7 @@ const services = [
             "Self-Service Analytics",
         ],
         accent: "#38bdf8",
+        labelColor: "var(--sky-ink)",
         label: "Modern data foundations",
     },
     {
@@ -43,6 +44,7 @@ const services = [
             "Management Reporting",
         ],
         accent: "#10b981",
+        labelColor: "var(--emerald-ink)",
         label: "Connected financial performance",
     },
     {
@@ -58,6 +60,7 @@ const services = [
             "Trade Promotion Analytics",
         ],
         accent: "#f472b6",
+        labelColor: "var(--pink-ink)",
         label: "Evidence-led commercial growth",
     },
 ];
@@ -95,7 +98,7 @@ export default function ServicesPage({ locale = "en" }: {
                       <Icon size={23} style={{ color: service.accent }}/>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[.15em]" style={{ color: service.accent }}>
+                      <p className="text-[10px] font-bold uppercase tracking-[.15em]" style={{ color: service.labelColor }}>
                         {service.label}
                       </p>
                       <h2 className="site-display mt-3 max-w-md text-3xl leading-tight text-brand-dark sm:text-4xl">

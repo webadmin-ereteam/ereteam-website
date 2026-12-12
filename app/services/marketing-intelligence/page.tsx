@@ -141,14 +141,14 @@ export default function MarketingIntelligencePage({ locale = "en" }: {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
             {whyStats.map((s) => (<div key={s.stat}>
-                <div className="text-4xl font-extrabold text-[#f472b6] mb-2">{s.stat}</div>
+                <div className="text-4xl font-extrabold text-[color:var(--pink-ink)] mb-2">{s.stat}</div>
                 <div className="text-sm text-text-muted">{s.label}</div>
               </div>))}
           </div>
         </div>
       </section>
 
-      <ServiceAreasEditorial areas={serviceAreas} eyebrow="Marketing capabilities" title="One intelligence layer for every customer interaction." description="We connect campaign orchestration, decisioning and digital behavior so every channel learns from the same customer view." accent="#D995AD" locale={locale}/>
+      <ServiceAreasEditorial areas={serviceAreas} eyebrow="Marketing capabilities" title="One intelligence layer for every customer interaction." description="We connect campaign orchestration, decisioning and digital behavior so every channel learns from the same customer view." accent="var(--pink-ink)" locale={locale}/>
 
       <DeliveryEditorial steps={processSteps} description="From platform implementation to live campaign orchestration." accent="#D995AD" locale={locale}/>
 
@@ -159,7 +159,7 @@ export default function MarketingIntelligencePage({ locale = "en" }: {
             <h2 className="text-2xl font-extrabold text-brand-dark">
               Featured Success Stories
             </h2>
-            <Link href="/use-cases" className="flex items-center gap-1.5 text-sm font-semibold text-[#f472b6]">
+            <Link href="/use-cases" className="flex items-center gap-1.5 text-sm font-semibold text-[color:var(--pink-ink)]">
               All success stories <ArrowRight size={14}/>
             </Link>
           </div>
@@ -169,7 +169,7 @@ export default function MarketingIntelligencePage({ locale = "en" }: {
                   <Image src={uc.image} alt={uc.project} fill className="object-cover group-hover:scale-105 transition-transform duration-500"/>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                   <div className="absolute bottom-4 left-4">
-                    <span className="text-xs font-semibold bg-[#f472b6] text-white px-3 py-1 rounded-full">
+                    <span className="text-xs font-semibold bg-[#f472b6] text-brand-dark px-3 py-1 rounded-full">
                       {uc.industry}
                     </span>
                   </div>

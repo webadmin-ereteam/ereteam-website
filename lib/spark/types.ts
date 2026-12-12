@@ -6,6 +6,7 @@ export type SparkRecord = {
   amount: number;
   owner?: string;
   company?: string;
+  invoiceStatus?: string;
   country?: string;
   revenueTypes?: string[];
   domain?: string;
@@ -107,4 +108,4 @@ export type SparkData = {
 };
 
 export type SparkSnapshot = { data: SparkData; sourceState: SparkSourceState };
-export type SparkReportPair = { current: SparkSnapshot; planning: SparkSnapshot };
+export type SparkReports = { current: SparkSnapshot; planning: SparkSnapshot; history: SparkSnapshot[] };

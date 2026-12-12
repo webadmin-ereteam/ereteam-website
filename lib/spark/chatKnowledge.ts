@@ -71,8 +71,8 @@ export const SPARK_CHAT_KNOWLEDGE = {
   invoiceDueDate: {
     property: "hs_due_date",
     pattern: /\b(odeme\w*|vade\w*|due\s*date)\b/,
-    overduePattern: /\b(?:vade\w*|odeme\w*)\s+(?:gecmis|gecmiste|gecik\w*)\b/,
-    label: "Ödeme tarihi",
+    overduePattern: /\b(?:vade\w*|odeme\w*)(?:\s+tarihi)?\s+(?:gecmis|gecen(?!\s+(?:ay|hafta|yil))|gecmiste|gecik\w*)\b/,
+    label: "Vade tarihi",
   },
   countries: [
     { value: "Turkiye", pattern: /\b(turkiye(?:['’]?(?:de|den|nin|ye|yi|li|deki))?|turkey|tr)\b/ },
@@ -85,9 +85,9 @@ export const SPARK_CHAT_KNOWLEDGE = {
       { property: "_company_name", pattern: /\b(musteri|firma|sirket)\b/ },
       { property: "vendor_name", pattern: /\b(vendor|satici|uretici)\b/ },
       { property: "_revenue_group", pattern: /(?=.*\b(lisans|license|sns)\b)(?=.*\b(servis|danismanlik)\b)/ },
-      { property: "revenue_type", pattern: /\b(revenue\s*type|gelir\s+tip|lisans|servis|danismanlik|sns|proje|project)\b/ },
-      { property: "ereteam_domain", pattern: /\b(ereteam\s+domain|uzmanlik|data\s+isi|veri\s+isi|finans\s+isi|marketing\s+isi|pazarlama\s+isi|martech)\b/ },
-      { property: "dealtype", pattern: /\b(is\s+tip|deal\s*type|yeni\s+is|mevcut\s+is|new\s+business|existing\s+business)\b/ },
+      { property: "revenue_type", pattern: /\b(revenue\s*type|gelir\s+(?:tip|tur)\w*|lisans|servis|danismanlik|sns|proje|project)\b/ },
+      { property: "ereteam_domain", pattern: /\b((?:ereteam\s+)?domain|faaliyet\s+alan\w*|uzmanlik|data\s+isi|veri\s+isi|finans\s+isi|marketing\s+isi|pazarlama\s+isi|martech)\b/ },
+      { property: "dealtype", pattern: /\b(is\s+tip\w*|deal\s*type|yeni\s+is|mevcut\s+is|new\s+business|existing\s+business)\b/ },
       { property: "_owner_name", pattern: /\b(owner|satisci|sorumlu)\b/ },
       { property: "_stage_label", pattern: /\b(stage|asama|durum)\b/ },
     ],
@@ -170,12 +170,12 @@ export const SPARK_CHAT_KNOWLEDGE = {
   plannerRules: [
     "Order tarihi yalnızca hs_processed_date, USD tutarı yalnızca hs_homecurrency_amount.",
     "Fatura tarihi yalnızca hs_invoice_date, USD tutarı yalnızca hs_amount_billed_in_company_currency.",
-    'Fatura ödeme/vade tarihi hs_due_date alanıdır. "Ödemesi/vadesi/due date\'i {dönem} olan faturalar" sorularında dönem filtresini hs_due_date\'e uygula; hs_invoice_date fatura kesim tarihidir. "Vadesi geçmiş/gecikmiş faturalar" hs_due_date\'i bugünden önce olan faturalardır.',
+    'Fatura ödeme/vade tarihi hs_due_date alanıdır. "Ödemesi/vadesi/due date\'i {dönem} olan faturalar" sorularında dönem filtresini hs_due_date\'e uygula; hs_invoice_date fatura kesim tarihidir. "Vadesi geçmiş/gecikmiş faturalar" hs_due_date\'i bugünden önce olan faturalardır. Vade tarihi boş veya geçersiz kayıtlar hariçtir. Ödenmiş faturalar da dahildir.',
     "Deal USD tutarı yalnızca amount_in_home_currency; deal tarih bağlamına göre closedate veya createdate.",
     "Genel amount, TL tutarı veya başka para birimi property'lerini kullanma.",
     '"Beklenen fatura/gelir toplamı" aynı dönem için kesilen faturalar ile açık order toplamıdır. Detay/liste sorusuysa yalnız açık order kayıtlarını getir.',
     'İş metriğini kelime eşleşmesiyle sınırlama: Kullanıcının farklı bir ifadeyle gerçekleşen faturalar + açık order beklentisini sorması expected_revenue; garanti geliri sorması guaranteed_revenue; olasılık ağırlıklı aktif pipeline istemesi weighted_pipeline metricKind değeridir.',
-    'expected_revenue için bu ay faturaları bugüne kadar, açık orderları ay sonuna kadar hesapla. Diğer açık dönemlerde iki bileşene de sorulan takvim aralığını uygula.',
+    'expected_revenue ve guaranteed_revenue için bu ay faturaları bugün dahil bugüne kadar, açık orderları ay sonuna kadar hesapla. Diğer açık dönemlerde iki bileşene de sorulan takvim aralığını uygula.',
     '"Faturalanan/kesilen fatura" object invoices demektir.',
     '"Aktif pipeline/açık fırsat" _is_open eq true; kazanılan/Won _is_won eq true; kaybedilen/Lost _is_closed eq true ve _is_won eq false kullanır. Won/Lost sorularında closedate kullan.',
     'Invoice kapsamı custom status alanında cancelled olmayan kayıtlardır. "Garanti gelir" aynı dönem için faturalanan gelir ile açık order toplamıdır. Tüm order sorgularında hs_processed_date + hs_homecurrency_amount + _is_open eq true kullan; kapalı/cancelled orderları getirme.',
@@ -275,7 +275,13 @@ export function detectSparkGroupBy(text: string) {
   const countries = detectSparkCountries(text);
   if (countries.length > 1) return "country";
   if (!SPARK_CHAT_KNOWLEDGE.breakdown.triggerPattern.test(text)) return null;
-  return SPARK_CHAT_KNOWLEDGE.breakdown.dimensions.find((entry) => entry.pattern.test(text))?.property ?? null;
+  // A country name may be a filter for another requested dimension, as
+  // in "Türkiye, owner bazında". Only the explicit country dimension wins.
+  const dimensions = SPARK_CHAT_KNOWLEDGE.breakdown.dimensions.filter(entry => entry.pattern.test(text));
+  if (countries.length === 1 && !/\bulke\b/.test(text)) {
+    return dimensions.find(entry => entry.property !== "country")?.property ?? "country";
+  }
+  return dimensions[0]?.property ?? null;
 }
 
 export function sparkBreakdownValueLabel(value: string) {
@@ -297,19 +303,49 @@ export function sparkRevenueGroup(value?: string | null) {
 export function detectSparkCompositeRevenueMetric(question: string): SparkCompositeRevenueMetricKind | null {
   const text = normalizeSparkChatText(question);
   const guaranteed = SPARK_CHAT_KNOWLEDGE.compositeMetrics.guaranteedRevenue;
-  if (guaranteed.pattern.test(text) && guaranteed.amountPattern.test(text)) return "guaranteed_revenue";
+  const grouped = SPARK_CHAT_KNOWLEDGE.breakdown.triggerPattern.test(text);
+  const revenue = /\bgelir\w*\b/.test(text) && !/\b(nasil|demek|hesaplan\w*|detay\w*|liste\w*)\b/.test(text)
+    && (!/\bnedir\b/.test(text) || /\b(ay\w*|yil\w*|hafta\w*|20\d{2})\b/.test(text));
+  if (guaranteed.pattern.test(text) && (grouped || revenue || guaranteed.amountPattern.test(text))) return "guaranteed_revenue";
   const expected = SPARK_CHAT_KNOWLEDGE.compositeMetrics.expectedRevenue;
-  return expected.pattern.test(text) && expected.amountPattern.test(text) ? "expected_revenue" : null;
+  return expected.pattern.test(text) && (grouped || revenue || expected.amountPattern.test(text)) ? "expected_revenue" : null;
 }
 
 export function detectSparkDashboardMetric(question: string): SparkDashboardMetricKind | null {
   const text = normalizeSparkChatText(question);
-  if (/\bhedefe\s+(?:ne\s+kadar\s+)?kalan\b|\bhedef\w*\s+ulasmak\w*\s+icin\s+(?:gereken|kalan)\b/.test(text)) return "remaining_target";
-  if (/\bgaranti(?:li)?\s+(?:revenue\s+)?coverage\b|\bgaranti(?:li)?\s+gelir\w*\s+hedef\w*\s+(?:oran|yuzde)/.test(text)) return "guaranteed_coverage";
+  if (/\bhedefe\s+(?:ne\s+kadar\s+)?(?:kalan|kaldi)\b|\bhedef\w*\s+ulasmak\w*\s+icin\s+(?:gereken|kalan)\b/.test(text)) return "remaining_target";
+  if (/\bgaranti(?:li)?\s+(?:(?:revenue|gelir)\s+)?coverage\b|\bgaranti(?:li)?\s+gelir\w*\s+hedef\w*\s+(?:oran|yuzde)/.test(text)) return "guaranteed_coverage";
   if (/\bforecast\s+coverage\b|\bforecast\w*\s+hedef\w*\s+(?:oran|yuzde)/.test(text)) return "forecast_coverage";
+  if (SPARK_CHAT_KNOWLEDGE.compositeMetrics.weightedPipeline.pattern.test(text)) return null;
   if (/\b(?:toplam|yillik|bu\s+yil(?:ki)?)\s+forecast\b|\bforecast\s+(?:toplami|tutari|ne\s+kadar)\b/.test(text)) return "annual_forecast";
-  if (/\b(?:yillik|bu\s+yil(?:ki)?|revenue|ciro)\s+hedef\w*\b|\bhedefimiz\s+(?:ne|kac)/.test(text)) return "annual_target";
+  if (/\b(?:yillik|bu\s+yil(?:ki)?|revenue|ciro|20\d{2}(?:\s+yili)?)\s+hedef\w*\b|\bhedef(?:imiz|i)?\s+(?:ne|kac)/.test(text)) return "annual_target";
+  if (/\b(?:20\d{2}|(?:gecen|gelecek|onumuzdeki|onceki|sonraki)\s+yil\w*)\b/.test(text) && /\bforecast\w*\b/.test(text)) return "annual_forecast";
   return null;
+}
+
+// Annual answers bypass the planner. Reject unknown scope words (customer,
+// country, owner, etc.) instead of accidentally returning the company total.
+export function sparkDashboardScope(question: string, currentYear: number) {
+  const text = normalizeSparkChatText(question);
+  const years = [...new Set(text.match(/\b20\d{2}\b/g))];
+  const countries = detectSparkCountries(text);
+  const scopeText = text.replace(/\b(data|veri|finans|pazarlama|marketing)\s+(?=(?:forecast|garanti|lisans|servis|hedef|toplam)\b)/g, "$1 isi ");
+  const domains = SPARK_CHAT_KNOWLEDGE.domains.aliases.filter(entry => entry.pattern.test(scopeText));
+  let remaining = scopeText;
+  for (const entry of [...SPARK_CHAT_KNOWLEDGE.countries, ...domains]) remaining = remaining.replace(entry.pattern, " ");
+  const license = SPARK_CHAT_KNOWLEDGE.revenue.licenseGroupPatterns.some(pattern => pattern.test(remaining));
+  const service = SPARK_CHAT_KNOWLEDGE.revenue.serviceGroupPatterns.some(pattern => pattern.test(remaining));
+  const revenue = license ? "license" : service ? "service" : "all";
+  const previous = /\b(gecen|onceki)\s+(?:yil|sene)/.test(text);
+  const next = /\b(gelecek|onumuzdeki|sonraki)\s+(?:yil|sene)/.test(text);
+  const year = years.length ? Number(years[0]) : previous ? currentYear - 1 : next ? currentYear + 1 : currentYear;
+  const unknown = remaining
+    .replace(/\b(?:20\d{2}|yil\w*|gecen|onceki|gelecek|onumuzdeki|sonraki|bu|sene\w*|guncel|bugun|su|anda|simdi)\b/g, " ")
+    .replace(/\b(?:lisans\w*|license\w*|servis\w*|danismanlik\w*|garanti\w*|gelir\w*|ciro\w*|revenue|forecast\w*|coverage\w*|hedef\w*|kapsama\w*|yuzde\w*|oran\w*|katki\w*|toplam\w*|tutar\w*|kalan|kaldi|ulasmak\w*|gereken)\b/g, " ")
+    .replace(/\b(?:ereteam|sirket\w*|genel\w*|tum\w*|butun|bana|bizim|icin|olan|olarak|ile|ve|de|da|te|ta|in|nin|daki|deki|tarafi\w*|detay\w*|var|nedir|ne|kac\w*|kadar\w*|dolar|usd|lutfen|goster\w*|soyler|misin|ver|verir)\b/g, " ");
+  if (years.length > 1 || countries.length > 1 || domains.length > 1 || (license && service)
+    || (previous && next) || /[a-z0-9]/.test(unknown) || SPARK_CHAT_KNOWLEDGE.breakdown.triggerPattern.test(text)) return null;
+  return { year, country: countries[0], domain: domains[0]?.value, revenue } as const;
 }
 
 export function sparkUnsupportedQuestionAnswer(question: string) {

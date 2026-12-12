@@ -21,7 +21,7 @@ const products = [
         href: "/products/obserian",
         externalHref: "https://obserian.com",
         image: "/images/editorial/product-obserian-v2.png",
-        accent: "#a88bcc",
+        accent: "#604387",
         statement: "Make enterprise data trustworthy before it becomes a risk.",
         description: "Obserian brings data observability to enterprise environments through continuous quality validation, lineage tracking and governance reporting.",
         capabilities: ["Automated validation", "End-to-end lineage", "Audit-ready governance"],
@@ -33,7 +33,7 @@ const products = [
         href: "/products/pharmeta",
         externalHref: "https://pharmeta.io",
         image: "/images/editorial/product-pharmeta-v3.png",
-        accent: "#9e8bd7",
+        accent: "var(--violet-ink)",
         statement: "Turn fragmented product and customer data into trusted golden records.",
         description: "Pharmeta collects data from any source, uses AI to match and standardize inconsistent records, and gives every team a governed source of truth across distributors, markets and systems.",
         capabilities: ["AI-powered SKU matching", "Golden record creation", "Multi-market control"],
@@ -45,7 +45,7 @@ const products = [
         href: "/products/maturytics",
         externalHref: "https://maturytics.com",
         image: "/images/editorial/product-maturytics-v2.png",
-        accent: "#d87949",
+        accent: "var(--orange-ink)",
         statement: "Turn data maturity into a practical investment roadmap.",
         description: "Maturytics assesses capability across five dimensions, exposes the real gaps and converts findings into a prioritized, measurable transformation plan.",
         capabilities: ["5-dimension assessment", "Prioritized roadmaps", "Progress measurement"],
@@ -71,8 +71,8 @@ export default function ProductsPage({ locale = "en" }: {
           {products.map((product, index) => (<article key={product.name} className="group grid overflow-hidden border border-[#071a2a]/18 bg-white lg:grid-cols-2">
               <Link href={product.href} className={`relative min-h-[340px] overflow-hidden sm:min-h-[440px] lg:min-h-[620px] ${index % 2 ? "lg:order-2" : ""}`}>
                 <Image src={product.image} alt={`${product.name} platform team at work`} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-[1.025]"/>
-                <div className="absolute inset-0 bg-gradient-to-t from-[#071a2a]/65 via-transparent to-transparent"/>
-                <span className="absolute bottom-6 left-6 text-xs font-bold uppercase tracking-[.16em] text-white/75">{product.tagline}</span>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#071a2a]/95 via-[#071a2a]/55 via-30% to-transparent"/>
+                <span className="absolute bottom-6 inset-x-6 text-xs font-bold uppercase tracking-[.16em] text-white">{product.tagline}</span>
               </Link>
 
               <div className={`flex min-h-[560px] flex-col p-7 sm:p-10 lg:min-h-[620px] lg:p-14 ${index % 2 ? "lg:order-1" : ""}`}>

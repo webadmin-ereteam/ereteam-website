@@ -41,7 +41,7 @@ export default async function SocialMediaPage({ searchParams: searchParamsPromis
     const searchParams = await searchParamsPromise;
     const posts = await getLinkedInPosts();
     const initialPostId = typeof searchParams?.post === "string" ? searchParams.post : undefined;
-    return localizeTree((<main>
+    return localizeTree((<>
       <JsonLd locale={locale} data={[{
                 "@context": "https://schema.org",
                 "@type": "CollectionPage",
@@ -68,7 +68,7 @@ export default async function SocialMediaPage({ searchParams: searchParamsPromis
 
           <div className="border-t border-white/20 pt-6 lg:border-l lg:border-t-0 lg:pb-2 lg:pl-8 lg:pt-0">
             <Radio className="mb-5 text-[#D69A6E]" size={30} strokeWidth={1.5}/>
-            <p className="text-xs font-bold uppercase tracking-[.18em] text-white/45">One ongoing feed</p>
+            <p className="text-xs font-bold uppercase tracking-[.18em] text-white/60">One ongoing feed</p>
             <p className="mt-3 max-w-sm text-lg leading-7 text-white/82">
               Project insight, product thinking and company life—shared while it is happening.
             </p>
@@ -110,5 +110,5 @@ export default async function SocialMediaPage({ searchParams: searchParamsPromis
           </a>
         </div>
       </section>
-    </main>), locale);
+    </>), locale);
 }

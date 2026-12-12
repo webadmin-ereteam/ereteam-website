@@ -89,7 +89,7 @@ export default function PrivacyPolicyPage({ locale = "en" }: {
             <h2 className="text-lg font-extrabold text-brand-dark mb-1">United States</h2>
             <p className="text-sm text-text-muted mb-5">Documents applicable to Ereteam Analytics USA operations.</p>
             <div className="space-y-4">
-              {usDocuments.map((doc) => (<div key={doc.file} className="flex items-center justify-between gap-6 p-6 bg-brand-light rounded-2xl border border-gray-200 hover:border-brand-primary hover:shadow-md transition-all">
+              {usDocuments.map((doc) => (<div key={doc.file} className="flex flex-col items-start justify-between gap-6 p-6 sm:flex-row sm:items-center bg-brand-light rounded-2xl border border-gray-200 hover:border-brand-primary hover:shadow-md transition-all">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 bg-brand-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
                       <FileText size={22} className="text-brand-primary"/>
@@ -112,7 +112,7 @@ export default function PrivacyPolicyPage({ locale = "en" }: {
             <h2 className="text-lg font-extrabold text-brand-dark mb-1">Türkiye (KVKK)</h2>
             <p className="text-sm text-text-muted mb-5">Documents applicable to Ereteam operations in Türkiye in accordance with KVKK (Turkish Personal Data Protection Law).</p>
             <div className="space-y-4">
-              {trDocuments.map((doc) => (<div key={doc.file} className="flex items-center justify-between gap-6 p-6 bg-brand-light rounded-2xl border border-gray-200 hover:border-brand-primary hover:shadow-md transition-all">
+              {trDocuments.map((doc) => (<div key={doc.file} className="flex flex-col items-start justify-between gap-6 p-6 sm:flex-row sm:items-center bg-brand-light rounded-2xl border border-gray-200 hover:border-brand-primary hover:shadow-md transition-all">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 bg-brand-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
                       <FileText size={22} className="text-brand-primary"/>

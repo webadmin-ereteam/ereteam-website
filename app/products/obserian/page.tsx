@@ -119,10 +119,10 @@ export default function OberianPage({ locale = "en" }: {
             { team: "Sales", field: "Revenue", value: "$51.7M", note: "Gross bookings, uses order date" },
             { team: "Operations", field: "Revenue", value: "$46.9M", note: "Cash received, excludes pending" },
             { team: "Executive BI", field: "Revenue", value: "$49.1M", note: "Unknown transformation, undocumented" },
-        ].map((row) => (<div key={row.team} className="flex items-center gap-3 rounded-xl overflow-hidden border border-gray-200">
-                <div className="w-32 flex-shrink-0 whitespace-nowrap bg-[#2d1a4a] px-4 py-3 text-[11px] font-semibold text-white sm:w-36 sm:text-xs">{row.team}</div>
-                <div className="bg-[#7454A2] text-white text-xs font-bold px-3 py-3 w-24 flex-shrink-0">{row.value}</div>
-                <div className="bg-[#1e1e3f] text-white text-xs px-4 py-3 flex-1">{row.note}</div>
+        ].map((row) => (<div key={row.team} className="product-sample-row rounded-xl border border-gray-200">
+                <div className="bg-[#2d1a4a] px-4 py-3 text-[11px] font-semibold text-white sm:text-xs">{row.team}</div>
+                <div className="bg-[#7454A2] text-white text-xs font-bold px-3 py-3">{row.value}</div>
+                <div className="bg-[#1e1e3f] text-white text-xs px-4 py-3">{row.note}</div>
               </div>))}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -195,7 +195,7 @@ export default function OberianPage({ locale = "en" }: {
           <ComparisonScroller locale={locale}>
             <div className="grid grid-cols-4 text-xs font-bold uppercase tracking-wider">
               <div className="p-4 bg-gray-50 border-b border-gray-200"></div>
-              <div className="p-4 bg-gray-50 border-b border-gray-200 text-center text-blue-500">Manual Processes</div>
+              <div className="p-4 bg-gray-50 border-b border-gray-200 text-center text-blue-700">Manual Processes</div>
               <div className="p-4 bg-gray-50 border-b border-gray-200 text-center text-blue-600">Legacy Tools</div>
               <div className="p-4 bg-[#7454A2]/10 border-b border-[#7454A2]/20 text-center text-[#7454A2]">obserian</div>
             </div>

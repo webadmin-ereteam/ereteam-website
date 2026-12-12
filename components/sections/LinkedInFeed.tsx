@@ -83,7 +83,7 @@ export default function LinkedInFeed({ posts, initialPostId, locale = "en" }: {
               </button>
 
               <div className="flex flex-1 flex-col pt-6">
-                <p className="text-[11px] font-bold uppercase tracking-[.15em] text-white/45">
+                <p className="text-[11px] font-bold uppercase tracking-[.15em] text-white/60">
                   {formatDate(post.publishedAt, locale)}
                 </p>
                 {post.articleTitle && (<h3 className="mt-4 text-xl font-semibold leading-7 tracking-[-.025em] text-white">

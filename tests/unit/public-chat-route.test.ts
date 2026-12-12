@@ -78,3 +78,17 @@ describe("POST /api/chat", () => {
     expect(mocks.generate.mock.lastCall?.[3]).not.toContain("/insights/articles/budget-");
   });
 });
+
+it("strips an old receipt at the server boundary before model submission", async () => {
+  process.env.GROQ_API_KEY = "test-key";
+  mocks.rateLimit.mockResolvedValue({ allowed: true });
+  mocks.generate.mockResolvedValue("OK");
+  mocks.context.mockResolvedValue("site context");
+  mocks.articles.mockResolvedValue([]);
+  const response = await POST(request({ messages: [
+    { role: "assistant", content: "Thanks, Old Customer! One of our experts will reach out to you at **old@example.test**." },
+    { role: "user", content: "Tell me about planning" },
+  ], sessionId: "test" }));
+  expect(response.status).toEqual(200);
+  expect(JSON.stringify(mocks.generate.mock.lastCall)).not.toContain("old@example.test");
+});

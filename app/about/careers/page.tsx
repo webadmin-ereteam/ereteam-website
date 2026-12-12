@@ -1,3 +1,4 @@
+import { applicationPath } from "@/lib/website/contact-intent";
 import { localizeTree } from "@/lib/website/localize";
 import type { SiteLocale } from "@/lib/website/locales";
 export const revalidate = 60;
@@ -127,7 +128,7 @@ export default async function CareersPage({ locale = "en" }: {
               <p className="site-page-lead mt-7 max-w-xl text-white/72">Join experienced consultants, engineers and product builders solving decisions that matter for enterprises around the world.</p>
               <div className="mt-9 flex flex-wrap gap-3">
                 <Link href="#departments" className="site-button site-button--light">Explore opportunities</Link>
-                <Link href="/contact" className="site-button site-button--ghost">Introduce yourself</Link>
+                <Link href={applicationPath()} className="site-button site-button--ghost">Introduce yourself</Link>
               </div>
             </div>
           </div>
@@ -258,7 +259,7 @@ export default async function CareersPage({ locale = "en" }: {
                       </div>
                       {job.description && (<p className="text-sm text-text-body mt-2 max-w-2xl">{job.description}</p>)}
                     </div>
-                    <Link href="/contact" className="flex-shrink-0 inline-flex items-center px-5 py-2.5 bg-brand-primary text-white text-sm font-semibold rounded-lg hover:bg-brand-primary/90 transition-all">
+                    <Link href={applicationPath(job.title)} className="flex-shrink-0 inline-flex items-center px-5 py-2.5 bg-brand-primary text-white text-sm font-semibold rounded-lg hover:bg-brand-primary/90 transition-all">
                       Apply Now
                     </Link>
                   </div>
@@ -278,10 +279,9 @@ export default async function CareersPage({ locale = "en" }: {
             Ready to join us?
           </h2>
           <p className="text-lg text-gray-400 mb-8">
-            Send your CV and a brief introduction to our talent team. We respond
-            to every application within 5 business days.
+            Share a link to your CV and a brief introduction using the application form.
           </p>
-          <Link href="/contact" className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-[#0284c7] to-brand-primary text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(56,189,248,0.4)] hover:-translate-y-1 transition-all">
+          <Link href={applicationPath()} className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-[#0284c7] to-brand-primary text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(56,189,248,0.4)] hover:-translate-y-1 transition-all">
             Apply Now
           </Link>
         </div>

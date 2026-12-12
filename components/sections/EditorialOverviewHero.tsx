@@ -33,7 +33,7 @@ export default function EditorialOverviewHero({ eyebrow, title, description, rai
 
         <aside className="border-t border-white/20 pt-8 lg:border-l lg:border-t-0 lg:pb-2 lg:pl-10 lg:pt-0">
           <Icon className="mb-9 text-[#D69A6E]" size={34} strokeWidth={1.5}/>
-          <p className="text-xs font-bold uppercase tracking-[.18em] text-white/45">{railLabel}</p>
+          <p className="text-xs font-bold uppercase tracking-[.18em] text-white/60">{railLabel}</p>
           <p className="mt-5 max-w-sm text-xl leading-8 text-white/82">{railText}</p>
         </aside>
       </div>

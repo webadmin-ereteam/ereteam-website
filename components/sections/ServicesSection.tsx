@@ -44,7 +44,7 @@ export default function ServicesSection({ locale = "en" }: {
                 {service.href.includes("financial-performance") && <div className="mt-5 flex flex-wrap gap-5 text-sm text-brand-dark"><Link href="/services/financial-performance-intelligence#ibm-planning-analytics" className="underline underline-offset-4">IBM Planning Analytics &amp; TM1</Link><Link href="/services/financial-performance-intelligence#budget-planning" className="underline underline-offset-4" >Budget planning</Link></div>}
                 <Link href={service.href} className="mt-7 inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[.12em] text-brand-dark">Explore capability <ArrowUpRight size={15}/></Link>
               </div>
-              <Link href={service.href} className="relative mt-7 block aspect-[16/9] overflow-hidden bg-brand-dark lg:mt-0">
+              <Link href={service.href} aria-label={service.title} className="relative mt-7 block aspect-[16/9] overflow-hidden bg-brand-dark lg:mt-0">
                 <Image src={service.image} alt="" fill quality={65} sizes="(min-width: 1024px) 42vw, 60vw" className="object-cover saturate-[.72] transition duration-700 group-hover:scale-[1.03] group-hover:saturate-100"/>
                 <div className="absolute inset-0 bg-gradient-to-t from-[#071A2A]/35 to-transparent"/>
               </Link>

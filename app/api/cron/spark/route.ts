@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { refreshSparkData } from "@/lib/spark/cache";
+import { runSparkSchedule } from "@/lib/spark/cache";
+
+export const maxDuration = 240;
 
 export const dynamic = "force-dynamic";
 
@@ -9,9 +11,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   try {
-    const result = await refreshSparkData();
-    return NextResponse.json({ ok: true, generatedAt: result.data.generatedAt, sources: result.sourceState });
-  } catch (error) {
-    return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : "Refresh failed" }, { status: 503 });
+    const result = await runSparkSchedule();
+    return NextResponse.json({ ok: true, ...result }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    console.error("Spark scheduled report failed");
+    return NextResponse.json({ ok: false, error: "Spark scheduled report failed" }, { status: 503 });
   }
 }

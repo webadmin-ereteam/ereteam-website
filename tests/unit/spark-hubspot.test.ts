@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   associateHubSpotInvoiceToDeal, fetchHubSpotAssociations, fetchHubSpotObjects,
   fetchHubSpotObjectsByIds, fetchHubSpotOwners, fetchHubSpotPropertyCatalog,
-  fetchHubSpotStages, updateHubSpotObjectProperties, updateHubSpotObjectPropertiesBatch,
+  fetchHubSpotStages, isHubSpotOpenOrder, updateHubSpotObjectProperties, updateHubSpotObjectPropertiesBatch,
 } from "@/lib/spark/hubspot";
 
 const fetchMock = vi.fn();
@@ -118,6 +118,39 @@ describe("Spark date-based HubSpot transport", () => {
     fetchMock.mockImplementation(async () => reply({ results: [{ from: { id: "1" }, to: [], paging: { next: { after: "same" } } }] }));
     await expect(fetchHubSpotAssociations("orders", ["1"])).rejects.toThrow(/ilerlemiyor/);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["İptal", "İPTAL", "iptal", "Cancelled", "Canceled"])("excludes cancelled orders by either code or label (%s)", marker => {
+    const open = { label: "Open", probability: 0, isClosed: false, displayOrder: 0, pipelineLabel: "Order" };
+    const row = (code: string) => ({ id: "1", properties: { hs_pipeline_stage: code } });
+    expect(isHubSpotOpenOrder(row(marker), new Map([[marker, open]]))).toBe(false);
+    expect(isHubSpotOpenOrder(row("1"), new Map([["1", { ...open, label: marker }]]))).toBe(false);
+  });
+
+  it("checks an omitted ID individually and refuses an ambiguous empty association", async () => {
+    const partial = { results: [{ from: { id: 1 }, to: [{ toObjectId: 10 }] }] };
+    fetchMock.mockResolvedValueOnce(reply(partial)).mockResolvedValueOnce(reply({ results: [] }));
+    await expect(fetchHubSpotAssociations("invoices", ["1", "2"])).rejects.toThrow(/eksik/);
+    expect(call(1).body).toEqual({ inputs: [{ id: "2" }] });
+    fetchMock.mockResolvedValueOnce(reply(partial)).mockResolvedValueOnce(reply({ results: [{ from: { id: "2" }, to: [] }] }));
+    expect(await fetchHubSpotAssociations("invoices", ["1", "2"])).toEqual(new Map([["1", ["10"]], ["2", []]]));
+  });
+
+  it("rejects missing continuation pages and contradictory evidence", async () => {
+    fetchMock.mockResolvedValueOnce(reply({ results: [{ from: { id: "1" }, to: [{ toObjectId: 1 }], paging: { next: { after: "next" } } }] }))
+      .mockResolvedValueOnce(reply({ results: [] }));
+    await expect(fetchHubSpotAssociations("invoices", ["1"])).rejects.toThrow(/eksik/);
+    fetchMock.mockResolvedValueOnce(reply({ results: [{ from: { id: "1" }, to: [{ toObjectId: 10 }] }],
+      errors: [{ category: "OBJECT_NOT_FOUND", message: "No associations found", context: { fromObjectId: ["1"] } }] }));
+    await expect(fetchHubSpotAssociations("invoices", ["1"])).rejects.toThrow(/tutarsız/);
+    fetchMock.mockResolvedValueOnce(reply({ results: [{ from: { id: "1" }, to: [], paging: { next: {} } }] }));
+    await expect(fetchHubSpotAssociations("invoices", ["1"])).rejects.toThrow(/sayfalaması eksik/);
+  });
+
+  it("does not replay an ambiguous batch write on a server error", async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 500 }));
+    await expect(updateHubSpotObjectPropertiesBatch("orders", [{ id: "1", properties: { country: "USA" } }])).rejects.toThrow(/500/);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("accepts an empty 204 response from an association write", async () => {

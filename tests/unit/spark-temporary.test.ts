@@ -5,7 +5,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ auth: vi.fn(), index: vi.fn(), collect: vi.fn() }));
 vi.mock("@/lib/presales/session", () => ({ verifySessionToken: m.auth }));
 vi.mock("@/lib/spark/cache", () => ({ readSparkIndex: m.index }));
-vi.mock("@/lib/spark/collector", () => ({ collectSparkCurrentAndPlanning: m.collect }));
+vi.mock("@/lib/spark/collector", () => ({ collectSparkReports: m.collect }));
 const request = (explicit = true) => new NextRequest("https://example.test/api/spark/temporary", {
   method: "POST", headers: { cookie: "spark_session=sample", "X-Spark-Report": explicit ? "temporary" : "" },
 });

@@ -5,34 +5,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Bot, Database, Download, Send, X } from "lucide-react";
 import styles from "./sparkChat.module.css";
 
-type Column = { key: string; label: string; format: "currency" | "date" | "text" };
-type QueryContext = {
-  object: "deals" | "invoices" | "orders";
-  filters: Array<{ property: string; operator: string; value?: string | null; values?: string[] | null }>;
-  associatedDealFilters: Array<{ property: string; operator: string; value?: string | null; values?: string[] | null }>;
-  aggregate?: { operation: "sum" | "count" | "average"; property?: string | null } | null;
-  groupBy?: string | null;
-  metricKind?: "guaranteed_revenue" | "expected_revenue" | "weighted_pipeline";
-};
-type QueryResult =
-  | { kind: "metric"; title: string; formattedValue: string; recordCount: number; interpretation: string; queryContext: QueryContext; queriedAt: string }
-  | { kind: "breakdown"; title: string; groupLabel: string; items: Array<{ key: string; label: string; formattedValue: string; recordCount: number }>; summary: string; recordCount: number; interpretation: string; queryContext: QueryContext; queriedAt: string }
-  | { kind: "text"; title: string; text: string; queriedAt: string }
-  | { kind: "records"; title: string; objectLabel: string; totalRecords: number; shownRecords: number; columns: Column[]; records: Array<{ id: string; url: string; values: Record<string, string> }>; interpretation: string; queryContext: QueryContext; queriedAt: string };
-type HistoryItem = { question: string; result?: QueryResult; error?: string };
+import type { SparkChatExecutionResult as QueryResult } from "@/lib/spark/chat";
+import { compactContext, sparkContextLimits, type SparkChatHistoryItem as HistoryItem } from "@/lib/spark/chatContext";
+import { sparkLoginPath, sparkSessionExpired } from "@/lib/spark/sessionPath";
 
-function compactContext(history: HistoryItem[]) {
-  return history.filter((item) => item.result).slice(-5).map((item) => ({
-    question: item.question,
-    result: item.result!.kind === "metric"
-      ? { kind: "metric" as const, title: item.result!.title, value: item.result!.formattedValue, recordCount: item.result!.recordCount, queryContext: item.result!.queryContext }
-      : item.result!.kind === "breakdown"
-      ? { kind: "breakdown" as const, title: item.result!.title, value: item.result!.items.map((entry) => `${entry.label}: ${entry.formattedValue}`).join("; "), recordCount: item.result!.recordCount, queryContext: item.result!.queryContext }
-      : item.result!.kind === "text"
-      ? { kind: "text" as const, title: item.result!.title, value: item.result!.text, recordCount: 0 }
-      : { kind: "records" as const, title: item.result!.title, recordCount: item.result!.totalRecords, objectLabel: item.result!.objectLabel, queryContext: item.result!.queryContext },
-  }));
-}
+type Column = Extract<QueryResult, { kind: "records" }>["columns"][number];
 
 const suggestions = [
   "Türkiye faturaları ne kadar?",
@@ -137,7 +114,23 @@ export default function SparkChatWidget() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { if (open) window.setTimeout(() => inputRef.current?.focus(), 180); }, [open]);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const close = () => {
+    setOpen(false);
+    launcherRef.current?.focus();
+  };
+  useEffect(() => {
+    if (!open) return;
+    const focus = window.setTimeout(() => inputRef.current?.focus(), 180);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing && !document.querySelector('[aria-modal="true"]')) close();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.clearTimeout(focus);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [history, loading]);
 
   async function send(value?: string) {
@@ -148,7 +141,7 @@ export default function SparkChatWidget() {
     const timeout = window.setTimeout(() => controller.abort(), 60_000);
     try {
       const response = await fetch("/api/spark/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, context: compactContext(history) }), signal: controller.signal });
-      const result = await response.json();
+      const result = response.status === 401 ? { error: sparkSessionExpired } : await response.json();
       setHistory((current) => current.map((item, index) => index === current.length - 1 ? { ...item, ...(response.ok ? { result } : { error: result.error || "Sorgu tamamlanamadı." }) } : item));
     } catch {
       setHistory((current) => current.map((item, index) => index === current.length - 1 ? { ...item, error: "Canlı veri bağlantısı şu anda yanıt vermiyor." } : item));
@@ -157,16 +150,16 @@ export default function SparkChatWidget() {
 
   return <div className={styles.shell}>
     <AnimatePresence>{open && <motion.section className={styles.panel} initial={{ opacity: 0, y: 18, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 18, scale: .97 }} transition={{ duration: .2 }} aria-label="Spark veri asistanı">
-      <header className={styles.header}><div className={styles.identity}><span className={styles.icon}><Database size={17} /></span><div><b>Revenue Data Assistant</b><small>HubSpot canlı sorgu</small></div></div><button type="button" onClick={() => setOpen(false)} aria-label="Asistanı kapat"><X size={19} /></button></header>
-      <div className={styles.scope}><Bot size={16} /><span>Groq yalnızca soruyu sorguya çevirir. Sonuçlar HubSpot API&apos;den canlı alınır ve doğrudan gösterilir.</span></div>
+      <header className={styles.header}><div className={styles.identity}><span className={styles.icon}><Database size={17} /></span><div><b>Revenue Data Assistant</b><small>HubSpot ve rapor verileri</small></div></div><button type="button" onClick={close} aria-label="Asistanı kapat"><X size={19} /></button></header>
+      <div className={styles.scope}><Bot size={16} /><span>Groq yalnızca soruyu sorguya çevirir. Canlı sorgular HubSpot’tan, rapor metrikleri son kayıtlı rapordan gelir.</span></div>
       <div className={styles.messages} aria-live="polite">
         {!history.length && <div className={styles.suggestions}><p>Tek bir değer veya kayıt listesi sorabilirsin.</p>{suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => send(suggestion)}>{suggestion}</button>)}</div>}
-        {history.map((item, index) => <div className={styles.queryBlock} key={`${item.question}-${index}`}><div className={styles.userMessage}>{item.question}</div>{item.result && <ResultView result={item.result} />}{item.error && <div className={styles.error}>{item.error}</div>}</div>)}
+        {history.map((item, index) => <div className={styles.queryBlock} key={`${item.question}-${index}`}><div className={styles.userMessage}>{item.question}</div>{item.result && <ResultView result={item.result} />}{item.error && <div className={styles.error}>{item.error} {item.error === sparkSessionExpired && <a href={sparkLoginPath(location.pathname + location.search)}>Giriş yap</a>}</div>}</div>)}
         {loading && <div className={styles.loading}><i /><i /><i /><span>HubSpot sorgulanıyor</span></div>}
         <div ref={bottomRef} />
       </div>
-      <form className={styles.composer} onSubmit={(event) => { event.preventDefault(); send(); }}><input ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} placeholder="Bir değer veya kayıt sor…" aria-label="Sorunuz" /><button type="submit" disabled={!input.trim() || loading} aria-label="Soruyu gönder"><Send size={16} /></button></form>
+      <form className={styles.composer} onSubmit={(event) => { event.preventDefault(); send(); }}><input ref={inputRef} maxLength={sparkContextLimits.question} value={input} onChange={(event) => setInput(event.target.value)} placeholder="Bir değer veya kayıt sor…" aria-label="Sorunuz" /><button type="submit" disabled={!input.trim() || loading} aria-label="Soruyu gönder"><Send size={16} /></button></form>
     </motion.section>}</AnimatePresence>
-    <motion.button className={styles.launcher} type="button" onClick={() => setOpen((current) => !current)} whileHover={{ y: -2 }} whileTap={{ scale: .97 }} aria-expanded={open}>{open ? <X size={19} /> : <Database size={19} />}<span>{open ? "Kapat" : "Veriye sor"}</span></motion.button>
+    <motion.button ref={launcherRef} className={styles.launcher} aria-label={open ? "Kapat" : "Veriye sor"} type="button" onClick={open ? close : () => setOpen(true)} whileHover={{ y: -2 }} whileTap={{ scale: .97 }} aria-expanded={open}>{open ? <X size={19} /> : <Database size={19} />}<span>{open ? "Kapat" : "Veriye sor"}</span></motion.button>
   </div>;
 }

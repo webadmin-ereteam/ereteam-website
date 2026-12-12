@@ -1,5 +1,6 @@
 "use server";
 
+import { sparkLoginPath, sparkReturnPath } from "./sessionPath";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { checkLoginLock, recordLoginResult } from "@/lib/presales/loginRateLimit";
@@ -10,13 +11,14 @@ const SPARK_SESSION_COOKIE = "spark_session";
 
 export async function loginSpark(formData: FormData) {
   const password = String(formData.get("password") ?? "").trim();
+  const next = sparkReturnPath(formData.get("next"));
   const lock = await checkLoginLock("spark");
-  if (lock.locked) redirect(`/spark/login?error=locked&retry=${lock.retryAfterMinutes}`);
+  if (lock.locked) redirect(sparkLoginPath(next, "locked", lock.retryAfterMinutes));
 
   const storedPassword = process.env.SPARK_PASSWORD?.trim();
   const ok = Boolean(storedPassword) && await verifyPassword(password, storedPassword!);
   await recordLoginResult("spark", ok);
-  if (!ok) redirect("/spark/login?error=1");
+  if (!ok) redirect(sparkLoginPath(next, "1"));
 
   const token = await createSessionToken(0, "spark");
   (await cookies()).set(SPARK_SESSION_COOKIE, token, {
@@ -26,6 +28,5 @@ export async function loginSpark(formData: FormData) {
     maxAge: SESSION_MAX_AGE_SECONDS,
     path: "/",
   });
-  const requested = String(formData.get("next") ?? "");
-  redirect(/^\/spark(?:\/|$|\?)/.test(requested) ? requested : "/spark");
+  redirect(next);
 }

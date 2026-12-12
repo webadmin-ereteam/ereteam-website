@@ -68,7 +68,7 @@ export default async function ArticlesPage({ searchParams, locale = "en" }: Prop
           </div>
           <div className="border-t border-white/20 pt-6 lg:border-l lg:border-t-0 lg:pb-2 lg:pl-8 lg:pt-0">
             <BookOpen className="mb-5 text-[#D69A6E]" size={30} strokeWidth={1.5}/>
-            <p className="text-xs font-bold uppercase tracking-[.18em] text-white/45">Ereteam articles</p>
+            <p className="text-xs font-bold uppercase tracking-[.18em] text-white/60">Ereteam articles</p>
             <p className="mt-3 max-w-sm text-lg leading-7 text-white/82">Clear thinking for leaders turning complex data into confident action.</p>
           </div>
         </div>

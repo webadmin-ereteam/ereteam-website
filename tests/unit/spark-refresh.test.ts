@@ -20,7 +20,15 @@ it("coalesces simultaneous requests and allows another refresh after completion"
   expect((await POST(request())).status).toBe(200); expect(m.refresh).toHaveBeenCalledTimes(2);
 });
 it("clears in-flight state after a failure so the next request can retry", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
   m.refresh.mockRejectedValueOnce(new Error("source failed")).mockResolvedValueOnce(result);
-  const failed = await POST(request()); expect(failed.status).toBe(503); expect((await failed.json()).error).toBe("source failed");
+  const failed = await POST(request()); expect(failed.status).toBe(503); expect((await failed.json()).error).toBe("Veri yenilenemedi. Lütfen tekrar deneyin.");
+  expect(log).toHaveBeenCalledOnce();
   expect((await POST(request())).status).toBe(200); expect(m.refresh).toHaveBeenCalledTimes(2);
+});
+it("distinguishes an active refresh from an outage", async () => {
+  m.refresh.mockRejectedValueOnce(new Error("Spark veri yenilemesi zaten sürüyor"));
+  const pending = await POST(request());
+  expect(pending.status).toBe(409);
+  expect((await pending.json()).error).toContain("sürüyor");
 });

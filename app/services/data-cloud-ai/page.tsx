@@ -140,7 +140,7 @@ export default function DataCloudAIPage({ locale = "en" }: {
         </div>
       </section>
 
-      <ServiceAreasEditorial areas={serviceAreas} eyebrow="Data capabilities" title="One connected practice across the full data lifecycle." description="Architecture, governance, engineering and AI are designed as one operating system—not isolated workstreams." accent="#68B8D8" locale={locale}/>
+      <ServiceAreasEditorial areas={serviceAreas} eyebrow="Data capabilities" title="One connected practice across the full data lifecycle." description="Architecture, governance, engineering and AI are designed as one operating system—not isolated workstreams." accent="var(--sky-ink)" locale={locale}/>
 
       <DeliveryEditorial steps={processSteps} description="A proven engagement model from data audit to scaled production." accent="#68B8D8" locale={locale}/>
 

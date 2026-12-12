@@ -10,11 +10,13 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
   const isSpark = req.nextUrl.pathname === "/spark" || req.nextUrl.pathname.startsWith("/spark/");
-  if (req.nextUrl.pathname === "/spark/login") return NextResponse.next();
+  const localizedHeaders = new Headers(req.headers);
+  if (isSpark) localizedHeaders.set("x-ereteam-locale", "tr");
+  if (req.nextUrl.pathname === "/spark/login") return NextResponse.next({ request: { headers: localizedHeaders } });
   const token = req.cookies.get(isSpark ? SPARK_SESSION_COOKIE : SESSION_COOKIE_NAME)?.value;
 
   if (await verifySessionToken(token, isSpark ? "spark" : undefined)) {
-    const response = NextResponse.next();
+    const response = isSpark ? NextResponse.next({ request: { headers: localizedHeaders } }) : NextResponse.next();
     if (isSpark) {
       response.cookies.set(SPARK_SESSION_COOKIE, await createSessionToken(0, "spark"), {
         httpOnly: true,

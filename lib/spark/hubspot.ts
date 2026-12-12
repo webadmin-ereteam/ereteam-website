@@ -43,7 +43,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       signal: AbortSignal.timeout(20_000),
     });
     if (response.ok) return response.status === 204 ? undefined as T : response.json() as Promise<T>;
-    const retryable = response.status === 429 || response.status >= 500;
+    // A timed-out or partially applied write must be reconciled by a read,
+    // never replayed without a fresh eligibility check.
+    const readOnly = !init?.method || path.endsWith("/batch/read");
+    const retryable = readOnly && (response.status === 429 || response.status >= 500);
     if (!retryable || attempt === 2) throw new Error(`HubSpot ${path}: ${response.status}`);
     const retryAfter = Number(response.headers.get("retry-after"));
     const delay = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1_000 : 500 * 2 ** attempt;
@@ -177,42 +180,62 @@ export async function fetchHubSpotAssociations(
   to: "deals" | "companies" = "deals",
 ) {
   const map = new Map<string, string[]>();
-  for (let index = 0; index < ids.length; index += 100) {
-    let inputs: Array<{ id: string; after?: string }> = ids.slice(index, index + 100).map((id) => ({ id }));
+  const uniqueIds = [...new Set(ids)];
+  for (let index = 0; index < uniqueIds.length; index += 100) {
+    type Input = { id: string; after?: string };
+    const queue: Input[][] = [uniqueIds.slice(index, index + 100).map((id) => ({ id }))];
     const seenCursors = new Set<string>();
-    while (inputs.length) {
-      const result = await request<{ results: Array<{ from: { id: string }; to: Array<{ toObjectId: number | string }>; paging?: { next?: { after: string } } }>; errors?: Array<{ category?: string; message?: string; context?: Record<string, string[]> }>; numErrors?: number }>(
+    while (queue.length) {
+      const inputs = queue.shift()!;
+      const result = await request<{ results: Array<{ from: { id: number | string }; to: Array<{ toObjectId: number | string }>; paging?: { next?: { after: string } } }>; errors?: Array<{ category?: string; message?: string; context?: Record<string, string[]> }>; numErrors?: number }>(
         `/crm/associations/${API_VERSION}/${from}/${to}/batch/read`,
         { method: "POST", body: JSON.stringify({ inputs }) }
       );
-      const requestedIds = new Set(inputs.map((input) => input.id));
+      const pending = new Map(inputs.map((input) => [input.id, input]));
+      if (result.numErrors != null && result.numErrors !== (result.errors?.length ?? 0)) {
+        throw new Error("HubSpot ilişki yanıtının hata sayısı tutarsız.");
+      }
       // HubSpot represents an existing record with no links as OBJECT_NOT_FOUND
       // in batch reads. Only its explicit, ID-scoped empty-association response
       // is normal; missing objects, scope errors and other partial failures fail.
       const errors = result.errors?.filter((error) => {
-        const emptyIds = error.context?.fromObjectId;
+        const emptyIds = error.context?.fromObjectId?.map(String);
         const sourceName = from === "invoices" ? "invoice" : from === "orders" ? "order" : "deal";
         const targetName = to === "deals" ? "deal" : "company";
         const portalEmptyMessage = error.message?.match(new RegExp(`^No ${targetName} is associated with ${sourceName} (\\d+)\\.?$`, "i"));
         const explicitEmpty = /^No associations found/i.test(error.message ?? "")
-          || (portalEmptyMessage && emptyIds?.includes(portalEmptyMessage[1]));
+          || (portalEmptyMessage && emptyIds?.length === 1 && emptyIds[0] === portalEmptyMessage[1]);
         if (error.category !== "OBJECT_NOT_FOUND" || !explicitEmpty
-          || !emptyIds?.length || emptyIds.some((id) => !requestedIds.has(id))) return true;
-        for (const id of emptyIds) if (!map.has(id)) map.set(id, []);
+          || !emptyIds?.length || emptyIds.some((id) => !pending.has(id) || pending.get(id)?.after)) return true;
+        for (const id of emptyIds) {
+          pending.delete(id);
+          map.set(id, []);
+        }
         return false;
       });
       const checked = errors && result.errors?.length ? { ...result, errors, numErrors: errors.length } : result;
-      inputs = [];
+      const next: Input[] = [];
       for (const row of batchResults(checked, `${from} → ${to} associations`)) {
-        map.set(row.from.id, Array.from(new Set([...(map.get(row.from.id) ?? []), ...row.to.map((item) => String(item.toObjectId))])));
+        const id = String(row.from.id);
+        if (!pending.delete(id) || !Array.isArray(row.to)
+          || row.to.some((item) => !/^\d+$/.test(String(item.toObjectId)))) {
+          throw new Error("HubSpot ilişki yanıtı tutarsız.");
+        }
+        map.set(id, Array.from(new Set([...(map.get(id) ?? []), ...row.to.map((item) => String(item.toObjectId))])));
         const after = row.paging?.next?.after;
+        if (row.paging?.next && !after) throw new Error("HubSpot ilişki sayfalaması eksik.");
         if (after) {
-          const cursor = `${row.from.id}:${after}`;
+          const cursor = `${id}:${after}`;
           if (seenCursors.has(cursor)) throw new Error("HubSpot ilişki sayfalaması ilerlemiyor.");
           seenCursors.add(cursor);
-          inputs.push({ id: row.from.id, after });
+          next.push({ id, after });
         }
       }
+      // No row does not imply no links. Re-read silent omissions individually,
+      // retaining the page cursor. A second omission blocks publication.
+      if (pending.size && inputs.length === 1) throw new Error("HubSpot ilişki yanıtı eksik.");
+      for (const input of pending.values()) queue.push([input]);
+      if (next.length) queue.push(next);
     }
   }
   return map;
@@ -234,7 +257,7 @@ export function parseHubSpotAmount(value: string | undefined, property: string) 
 }
 
 const amount = (row: HubSpotObject, property: string) => parseHubSpotAmount(row.properties[property], property);
-const lower = (value?: string) => (value ?? "").trim().toLowerCase();
+const lower = (value?: string) => (value ?? "").trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
 export function hubspotDealState(row: HubSpotObject, stages: StageMap): "open" | "won" | "lost" {
   const stage = stages.get(row.properties.dealstage || "");
@@ -326,6 +349,7 @@ export function invoiceRecord(row: HubSpotObject, ownerMap: Map<string, string>)
     objectType: "Invoice",
     name: [row.properties.hs_number, row.properties.invoice_name].filter(Boolean).join(" · ") || `Invoice ${row.id}`,
     date: row.properties.hs_invoice_date,
+    invoiceStatus: row.properties.hs_invoice_status,
     amount: amount(row, "hs_amount_billed_in_company_currency"),
     owner: ownerMap.get(row.properties.hubspot_owner_id || ""),
     company: row.properties.hs_invoice_latest_company_name,

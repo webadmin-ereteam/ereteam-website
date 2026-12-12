@@ -27,15 +27,15 @@ export default function ProductDetailHero({ name, logo, label, title, highlight,
 }) {
     return localizeTree((<section className="detail-hero detail-hero--product relative min-h-[560px] overflow-hidden bg-[#071A2A] text-white lg:min-h-[740px]">
       <Image src={image} alt="" fill priority sizes="100vw" className={`object-cover ${imagePosition}`}/>
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,26,42,.98)_0%,rgba(7,26,42,.9)_43%,rgba(7,26,42,.28)_78%,rgba(7,26,42,.15)_100%)]"/>
-      <div className="absolute inset-0 bg-gradient-to-t from-[#071A2A] via-transparent to-[#071A2A]/35"/>
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,26,42,.98)_0%,rgba(7,26,42,.9)_52%,rgba(7,26,42,.32)_80%,rgba(7,26,42,.15)_100%)]"/>
+      <div className="absolute inset-0 bg-gradient-to-t from-[#071A2A] via-[#071A2A]/65 to-[#071A2A]/85 xl:via-transparent"/>
 
       <div className="site-container relative flex min-h-[560px] flex-col pb-8 pt-28 lg:min-h-[740px] lg:pb-10 lg:pt-32">
         <div className="flex items-center justify-between gap-6">
-          <Link href="/products" className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.12em] text-white/58 transition-colors hover:text-white">
+          <Link href="/products" className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.12em] text-white/75 transition-colors hover:text-white">
             <ArrowLeft size={14}/> Products
           </Link>
-          <span className="hidden font-mono text-[10px] uppercase tracking-[.18em] text-white/45 sm:block">Purpose-built by Ereteam</span>
+          <span className="hidden font-mono text-[10px] uppercase tracking-[.18em] text-white/85 sm:block">Purpose-built by Ereteam</span>
         </div>
 
         <div className="my-auto max-w-4xl py-8 sm:py-12">
@@ -56,7 +56,7 @@ export default function ProductDetailHero({ name, logo, label, title, highlight,
         <div className="grid grid-cols-2 border-t border-white/22 lg:grid-cols-4">
           {metrics.map((metric) => (<div key={metric.label} className="border-b border-white/15 py-4 pr-5 even:pl-4 sm:border-r sm:px-5 sm:first:pl-0 lg:border-b-0 lg:py-5">
               <strong className="block text-2xl font-semibold sm:text-3xl" style={{ color: accent }}>{metric.value}</strong>
-              <span className="mt-1 block text-[10px] uppercase leading-4 tracking-[.12em] text-white/58">{metric.label}</span>
+              <span className="mt-1 block text-[10px] uppercase leading-4 tracking-[.12em] text-white/75">{metric.label}</span>
             </div>))}
         </div>
       </div>

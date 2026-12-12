@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
 import { escapeHtml, stripNewlines } from "@/lib/presales/escapeHtml";
-import { getClientIp, rateLimit } from "@/lib/rateLimit";
+import { websiteLimit } from "@/lib/website/request-limit";
 
 const leadSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -14,16 +14,16 @@ const leadSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
-    const limit = await rateLimit(`lead:${getClientIp(req)}`, 5, 60 * 60 * 1000);
+    const payload = leadSchema.safeParse(await req.json().catch(() => null));
+    if (!payload.success) return NextResponse.json({ error: "Invalid lead details" }, { status: 400 });
+
+    const limit = await websiteLimit(req, "lead");
     if (!limit.allowed) {
       return NextResponse.json(
         { error: limit.unavailable ? "Service temporarily unavailable" : "Too many requests. Please try again later." },
         { status: limit.unavailable ? 503 : 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
       );
     }
-
-    const payload = leadSchema.safeParse(await req.json());
-    if (!payload.success) return NextResponse.json({ error: "Invalid lead details" }, { status: 400 });
 
     const { name, email, company, message, page } = payload.data;
 

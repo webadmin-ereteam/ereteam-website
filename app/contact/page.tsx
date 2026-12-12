@@ -3,21 +3,12 @@ import { localizeTree } from "@/lib/website/localize";
 import type { SiteLocale } from "@/lib/website/locales";
 
 import { useEffect, useRef, useState } from "react";
-import { productInterest } from "@/lib/website/contact-intent";
+import { useSearchParams } from "next/navigation";
+import { contactSchema, type ContactFormData } from "@/lib/website/contact-form";
+import { productInterest, careerTopic, productFromInterest } from "@/lib/website/contact-intent";
 import Link from "next/link";
 import { Mail, Phone, CheckCircle, Loader2, MessageSquareText } from "lucide-react";
-import { z } from "zod";
 import EditorialOverviewHero from "@/components/sections/EditorialOverviewHero";
-const contactSchema = z.object({
-    fullName: z.string().min(2, "Full name must be at least 2 characters"),
-    company: z.string().min(1, "Company name is required"),
-    email: z.string().email("Please enter a valid email address"),
-    phone: z.string().optional(),
-    country: z.string().min(1, "Please select your country"),
-    areaOfInterest: z.string().min(1, "Please select an area of interest"),
-    message: z.string().min(20, "Message must be at least 20 characters"),
-});
-type ContactFormData = z.infer<typeof contactSchema>;
 type FormErrors = Partial<Record<keyof ContactFormData, string>>;
 const initialForm: ContactFormData = {
     fullName: "",
@@ -27,6 +18,8 @@ const initialForm: ContactFormData = {
     country: "",
     areaOfInterest: "",
     message: "",
+    position: "",
+    cv: "",
 };
 const countries = [
     "United States",
@@ -47,24 +40,38 @@ const areasOfInterest = [
     "Pharmeta (Product Data Management)",
     "Maturytics (Data Maturity)",
     "Partnership / Reseller",
-    "Careers / Employment",
+    careerTopic,
     "Other",
 ];
 export default function ContactPage({ locale = "en" }: {
     locale?: SiteLocale;
 } = {}) {
     const formRef = useRef<HTMLFormElement>(null);
-    const [form, setForm] = useState<ContactFormData>(initialForm);
+    const params = useSearchParams();
+    const topic = params.get("topic");
+    const position = topic === "careers" ? (params.get("position") || "").trim().slice(0, 160) : "";
+    const area = topic === "careers" ? careerTopic : productInterest(params.get("product")) ?? "";
+    const [form, setForm] = useState<ContactFormData>({ ...initialForm, areaOfInterest: area, position });
     const [errors, setErrors] = useState<FormErrors>({});
     const [submitted, setSubmitted] = useState(false);
+    const [serviceError, setServiceError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const success = useRef<HTMLHeadingElement>(null);
+    const career = form.areaOfInterest === careerTopic;
     useEffect(() => {
-      const areaOfInterest = productInterest(new URLSearchParams(window.location.search).get("product"));
-      if (areaOfInterest) setForm((previous) => ({ ...previous, areaOfInterest }));
-    }, [locale]);
+      setForm(previous => ({ ...previous, areaOfInterest: area, position }));
+      setSubmitted(false);
+      setServiceError("");
+    }, [area, position]);
+    useEffect(() => {
+      if (!submitted || !success.current) return;
+      success.current.focus({ preventScroll: true });
+      success.current.scrollIntoView({ block: "center", behavior: "instant" });
+    }, [submitted]);
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
         setForm((prev) => ({ ...prev, [name]: value }));
+        if (name === "areaOfInterest") setErrors({});
         // Clear error on change
         if (errors[name as keyof ContactFormData]) {
             setErrors((prev) => ({ ...prev, [name]: undefined }));
@@ -72,6 +79,8 @@ export default function ContactPage({ locale = "en" }: {
     };
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (isSubmitting) return;
+        setServiceError("");
         const result = contactSchema.safeParse(form);
         if (!result.success) {
             const fieldErrors: FormErrors = {};
@@ -82,36 +91,41 @@ export default function ContactPage({ locale = "en" }: {
                 }
             });
             setErrors(fieldErrors);
-            const firstField = result.error.issues[0]?.path[0];
-            if (typeof firstField === "string") formRef.current?.querySelector<HTMLElement>(`[name="${firstField}"]`)?.focus();
+            const first = Array.from(formRef.current?.elements ?? []).find(el =>
+              el instanceof HTMLElement && fieldErrors[el.getAttribute("name") as keyof ContactFormData]);
+            if (first instanceof HTMLElement) first.focus();
             return;
         }
+        const clean = result.data;
+        const product = productFromInterest(clean.areaOfInterest);
+        setErrors({});
         setIsSubmitting(true);
         try {
             const res = await fetch("https://formspree.io/f/mykbnejw", {
                 method: "POST",
                 headers: { "Content-Type": "application/json", Accept: "application/json" },
                 body: JSON.stringify({
-                    name: form.fullName,
-                    company: form.company,
-                    email: form.email,
-                    phone: form.phone,
-                    country: form.country,
-                    area_of_interest: form.areaOfInterest,
-                    message: form.message,
+                    name: clean.fullName,
+                    company: clean.company,
+                    email: clean.email,
+                    phone: clean.phone,
+                    country: clean.country,
+                    area_of_interest: clean.areaOfInterest,
+                    message: clean.message,
+                    ...(career ? { position: clean.position, cv_url: clean.cv } : {}),
                 }),
             });
             if (res.ok) {
                 setSubmitted(true);
                 if (window.__cookieYesAnalyticsAllowed && window.__ereteamGaInitialized)
-                    window.gtag("event", "generate_lead", { form_name: "website_contact", page_path: locale === "tr" ? "/tr/contact" : "/contact", content_language: locale });
+                    window.gtag("event", "generate_lead", { form_name: "website_contact", page_path: locale === "tr" ? "/tr/contact" : "/contact", content_language: locale, ...(product ? { product } : {}) });
             }
             else {
-                setErrors({ message: "Something went wrong. Please try again or email us directly." });
+                setServiceError("Something went wrong. Please try again or email us directly.");
             }
         }
         catch {
-            setErrors({ message: "Network error. Please try again." });
+            setServiceError("Network error. Please try again.");
         }
         finally {
             setIsSubmitting(false);
@@ -130,20 +144,19 @@ export default function ContactPage({ locale = "en" }: {
             {/* Contact Form */}
             <div className="lg:col-span-3">
               <div className="bg-white rounded-2xl p-5 sm:p-8 border border-gray-200 shadow-xs">
-                {submitted ? (<div className="flex flex-col items-center justify-center text-center py-12">
+                {submitted ? (<div role="status" className="flex flex-col items-center justify-center text-center py-12">
                     <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-5">
                       <CheckCircle size={32} className="text-green-600"/>
                     </div>
-                    <h2 className="text-2xl font-extrabold text-brand-dark mb-3">
-                      Message Received!
+                    <h2 aria-live="polite" tabIndex={-1} ref={success} className="text-2xl font-extrabold text-brand-dark mb-3 scroll-mt-32">
+                      {career ? "Application Received!" : "Message Received!"}
                     </h2>
                     <p className="text-text-muted max-w-sm">
-                      Thank you for reaching out. One of our experts will be in touch
-                      within one business day.
+                      {career ? "Thank you for your application." : "Thank you for reaching out. One of our experts will be in touch within one business day."}
                     </p>
                   </div>) : (<>
                     <h2 className="text-xl font-extrabold text-brand-dark mb-6">
-                      Send us a message
+                      {career ? "Your application" : "Send us a message"}
                     </h2>
                     <form ref={formRef} onSubmit={handleSubmit} className="space-y-5" noValidate>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -159,7 +172,7 @@ export default function ContactPage({ locale = "en" }: {
                         {/* Company */}
                         <div>
                           <label htmlFor="company" className="block text-sm font-medium text-brand-dark mb-1.5">
-                            Company <span className="text-brand-magenta">*</span>
+                            Company {career ? null : <span className="text-brand-magenta">*</span>}
                           </label>
                           <input id="company" name="company" aria-invalid={Boolean(errors.company)} aria-describedby={errors.company ? "company-error" : undefined} type="text" placeholder="Acme Corp" value={form.company} onChange={handleChange} className={inputClass("company")}/>
                           {errors.company && (<p id="company-error" role="alert" className="mt-1 text-xs text-red-600">{errors.company}</p>)}
@@ -211,6 +224,19 @@ export default function ContactPage({ locale = "en" }: {
                         </div>
                       </div>
 
+                      {career && <>
+                        <div>
+                          <label htmlFor="position" className="block text-sm font-medium text-brand-dark mb-1.5">Position (optional)</label>
+                          <input id="position" name="position" maxLength={160} className={inputClass("position")} value={form.position} onChange={handleChange}/>
+                        </div>
+                        <div>
+                          <label htmlFor="cv" className="block text-sm font-medium text-brand-dark mb-1.5">Link to your CV (optional)</label>
+                          <input id="cv" name="cv" type="url" maxLength={2048} placeholder="https://…" className={inputClass("cv")} value={form.cv}
+                            aria-invalid={Boolean(errors.cv)} aria-describedby={errors.cv ? "cv-error" : "cv-help"} onChange={handleChange}/>
+                          <p id="cv-help" className="mt-1 text-xs text-text-muted">Share a view-only link that our team can access.</p>
+                          {errors.cv && <p id="cv-error" role="alert" className="mt-1 text-xs text-red-700">{errors.cv}</p>}
+                        </div>
+                      </>}
                       {/* Message */}
                       <div>
                         <label htmlFor="message" className="block text-sm font-medium text-brand-dark mb-1.5">
@@ -220,19 +246,18 @@ export default function ContactPage({ locale = "en" }: {
                         {errors.message && (<p id="message-error" role="alert" className="mt-1 text-xs text-red-600">{errors.message}</p>)}
                       </div>
 
+                      {serviceError && <p role="alert" className="text-sm text-red-800">{serviceError}</p>}
                       <button type="submit" disabled={isSubmitting} className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-brand-primary text-white font-semibold rounded-lg hover:bg-brand-primary/90 disabled:opacity-70 disabled:cursor-not-allowed transition-all">
                         {isSubmitting ? (<>
                             <Loader2 size={18} className="animate-spin"/>
                             Sending...
-                          </>) : ("Send Message")}
+                          </>) : (career ? "Submit application" : "Send Message")}
                       </button>
 
-                      <p className="text-xs text-text-muted text-center">
-                        We respond to all inquiries within 1 business day.
-                      </p>
+                      {!career && <p className="text-xs text-text-muted text-center">We respond to all inquiries within 1 business day.</p>}
                       <p className="text-xs text-text-muted text-center leading-relaxed">
                         By submitting this form, you consent to Ereteam contacting you regarding your inquiry in accordance with our{" "}
-                        <Link href="/privacy-policy" className="text-brand-primary hover:underline">
+                        <Link href="/privacy-policy" className="text-brand-primary underline underline-offset-2">
                           Privacy Policy
                         </Link>.
                       </p>
@@ -281,14 +306,14 @@ export default function ContactPage({ locale = "en" }: {
 
 
               {/* Response time */}
-              <div className="bg-brand-primary/5 rounded-2xl p-6 border border-brand-primary/20">
+              {!career && <div className="bg-brand-primary/5 rounded-2xl p-6 border border-brand-primary/20">
                 <p className="text-sm font-semibold text-brand-dark mb-1">
                   Response within one business day
                 </p>
                 <p className="text-sm text-text-muted">
                   We respond to all inquiries within 1 business day.
                 </p>
-              </div>
+              </div>}
             </div>
           </div>
         </div>

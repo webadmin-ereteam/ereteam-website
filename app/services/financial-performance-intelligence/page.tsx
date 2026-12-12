@@ -144,7 +144,7 @@ export default function FinancialPerformancePage({ locale = "en" }: {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
             {whyStats.map((s) => (<div key={s.stat}>
-                <div className="text-4xl font-extrabold text-[#10b981] mb-2">{s.stat}</div>
+                <div className="text-4xl font-extrabold text-[color:var(--emerald-ink)] mb-2">{s.stat}</div>
                 <div className="text-sm text-text-muted">{s.label}</div>
               </div>))}
           </div>
@@ -156,7 +156,7 @@ export default function FinancialPerformancePage({ locale = "en" }: {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid border-y border-[#071a2a]/16 py-8 lg:grid-cols-[.38fr_1.62fr] lg:gap-12 lg:py-10">
             <div>
-              <p className="text-xs font-semibold text-[#10b981] uppercase tracking-widest">Platform Spotlight</p>
+              <p className="text-xs font-semibold text-[color:var(--emerald-ink)] uppercase tracking-widest">Platform Spotlight</p>
               <span className="mt-5 hidden h-px w-20 bg-[#10b981] lg:block"/>
             </div>
             <div>
@@ -178,7 +178,7 @@ export default function FinancialPerformancePage({ locale = "en" }: {
         </div>
       </section>
 
-      <ServiceAreasEditorial areas={serviceAreas} eyebrow="Finance capabilities" title="Planning, reporting and performance in one connected model." description="We connect strategic targets with operational drivers so finance teams can plan continuously and explain every decision." accent="#D69A6E" locale={locale}/>
+      <ServiceAreasEditorial areas={serviceAreas} eyebrow="Finance capabilities" title="Planning, reporting and performance in one connected model." description="We connect strategic targets with operational drivers so finance teams can plan continuously and explain every decision." accent="var(--copper-ink)" locale={locale}/>
 
       <FinancePlanningDetails locale={locale} />
 
@@ -193,7 +193,7 @@ export default function FinancialPerformancePage({ locale = "en" }: {
             <h2 className="text-2xl font-extrabold text-brand-dark">
               Featured Success Stories
             </h2>
-            <Link href="/use-cases" className="flex items-center gap-1.5 text-sm font-semibold text-[#10b981] hover:text-[#047857] transition-colors">
+            <Link href="/use-cases" className="flex items-center gap-1.5 text-sm font-semibold text-[color:var(--emerald-ink)] hover:text-[#047857] transition-colors">
               All success stories <ArrowRight size={14}/>
             </Link>
           </div>
@@ -203,7 +203,7 @@ export default function FinancialPerformancePage({ locale = "en" }: {
                   <Image src={uc.image} alt={uc.project} fill className="object-cover group-hover:scale-105 transition-transform duration-500"/>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                   <div className="absolute bottom-4 left-4">
-                    <span className="text-xs font-semibold bg-[#10b981] text-white px-3 py-1 rounded-full">
+                    <span className="text-xs font-semibold bg-[#10b981] text-brand-dark px-3 py-1 rounded-full">
                       {uc.industry}
                     </span>
                   </div>

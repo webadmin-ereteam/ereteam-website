@@ -7,7 +7,7 @@ this file; do not use `PRESALES.md` as Spark documentation.
 
 ## Routes
 
-- `/spark` — latest password-protected dashboard; `?year=YYYY` opens an available planning year or annual archive
+- `/spark` — latest password-protected dashboard; `?year=YYYY` opens an available planning year or refreshed past year
 - `/spark/login` — shared internal login
 - `/api/cron/spark` — Vercel Cron endpoint
 - `/api/spark/refresh` — Spark-session-protected manual refresh
@@ -24,10 +24,11 @@ and the seven preceding calendar days through `generatedAt`. Annual dashboard po
 the complete reporting-year date range; weekly movement uses the generation timestamp as its cutoff. On Vercel Hobby, the invocation can
 occur at any time within each scheduled hour. Environment-variable changes only
 reach a new deployment, so redeploy after changing a secret.
-An additional free-plan-compatible annual cron runs on 31 December at `20:00 UTC`.
-Because Hobby scheduling precision is hourly, it runs between `23:00` and `23:59
-Europe/Istanbul`, before the Istanbul year boundary. This is the final automatic
-snapshot opportunity for that reporting year; no manual year-end refresh is required.
+Two additional runs use the same protected endpoint. The 31 December 21:00 UTC
+job runs during the first Istanbul hour of 1 January. The first-of-month 00:00 UTC
+job runs at 03:00–03:59 Istanbul, allowing another sync after the monthly quota
+reset. There is no exact-minute guarantee or final cut-off. Every run picks up
+later HubSpot corrections for prior years. No separate year-end export is needed.
 
 ## Sources
 
@@ -75,44 +76,48 @@ selected report only. Snapshot upserts return IDs. A successful collector return
 the report it saved, while a superseded collector reads back the winning snapshot.
 The transaction, lease, current and annual aliases remain in place.
 
-The dashboard does not include an admin screen. The current snapshot and annual
-snapshot aliases are persisted in PostgreSQL. Every successful refresh fetches HubSpot
-once, derives both the current Istanbul year and the following planning year, and
-atomically writes `current`, `year:<currentYear>`, and `year:<nextYear>`. Opening the
-report only reads a snapshot and never queries HubSpot or changes `generatedAt`.
-Deployments and platform cache misses therefore do not trigger data collection.
-Cron and an explicit manual refresh are the only paths that replace the persisted snapshot. A non-expiring platform read cache sits in front
-of PostgreSQL for fast page loads; a cache miss falls back only to the persisted
-snapshot, never to HubSpot. The following year is labeled `Planlama` and remains mutable:
+Every successful refresh collects HubSpot once and derives the current Istanbul
+year, the following planning year, and all prior reporting years from that same read.
+Past years come from deal close dates, invoice dates, order processed dates and
+previously known years, starting in 2000. A previously populated year can fall to
+zero if its last record is moved. The transaction updates `current` and the
+`year:YYYY` rows, with a newer-generation check on each. Reading a stored page
+never triggers a HubSpot collection. An explicit refresh or scheduled run updates
+the records. PostgreSQL reads use a tagged cache invalidated on refresh.
+
+The following year is labeled `Planlama` and remains mutable:
 its future-dated invoices, open orders, active deals, monthly plan, funnel, breakdowns,
 and hygiene checks update on every normal refresh. If its target environment variables
 are not defined yet, monetary plan values remain visible but target percentages and
 progress bars are replaced with `Hedef henüz tanımlanmadı`. The live year is derived
 from the actual Istanbul calendar year, not from the persisted snapshot: at the year
-boundary the planning year immediately becomes `Güncel` and the preceding year becomes
-`Arşiv`, even before the first new-year refresh rewrites `current`. The global
-report-year selector defaults to the live year and lists all available aliases. Historical
-views are explicitly marked and read-only: stale warnings, manual refresh, live chat, and
-CRM-hygiene writes are disabled, while record drill-downs and Excel export remain available.
-Planning views allow refresh and hygiene correction but hide live chat because relative
-chat periods refer to the actual current year. HubSpot links can show a record's current
-state rather than its frozen snapshot state. Source health is stored with each snapshot;
+boundary the planning year becomes `Güncel` and the preceding year becomes
+`Geçmiş`. Past years refresh automatically and support `Veriyi yenile`.
+They have no CRM editing, live chat or scenario controls. Their report date is
+31 December and the final month, quarter and eight-day movement window belong
+to that reporting year. The update time remains the actual collection time.
+Current HubSpot status, dates, amounts and associations govern historical results.
+An opportunity that was later won leaves the open pipeline for the past year.
+Deals without a close date cannot be assigned to a past year, so their undated
+hygiene check appears only in current and planning views. Planning views support
+editing but hide live chat because relative chat periods refer to the current year.
+Source health is stored with each snapshot;
 a budget-source failure or a not-yet-defined target is shown as a distinct amber banner
 instead of being silently presented as target zero. The header also shows the exact Istanbul update time. Authenticated users can
 request a quiet manual refresh at any time, including immediately after a successful
-refresh. A distributed refresh lease in the snapshot table guarantees that only one
+refresh. When PostgreSQL is available, a distributed refresh lease in the snapshot table ensures that only one
 collection runs at a time across cron deliveries, manual requests, and separate
 serverless instances; the lease is released when collection finishes and its ten-minute
 expiry recovers abandoned runs. A concurrent attempt returns an explicit
 "already running" error instead of duplicating HubSpot reads. A refresh superseded by
 a newer concurrent run reports the newer stored snapshot, never its own older result.
-The browser does not poll or refresh Spark on an interval, but the stale-data check
-re-evaluates every minute while a mutable report stays open. Stored report collection runs
-only from the `09:00` and `14:00 Europe/Istanbul` cron jobs or an explicit manual
-refresh. After a 75-minute delivery grace period, the dashboard shows a prominent
-stale-data warning if the latest successful snapshot predates the most recently
-expected cron run. A successful manual refresh updates the displayed server data
-immediately. If the Spark session is no longer valid, the manual refresh sends the
+The normal dashboard checks data age locally once a minute. After a 75-minute
+delivery grace period, a stale warning appears if the latest successful snapshot
+predates the most recently expected daily refresh. A manual refresh only displays
+success when the selected report advances to the expected timestamp or a later one.
+Budget warnings use the source state for the visible year. Distinguish a malformed
+year, a missing report, and an unavailable store. Show a missing backup year separately
+if the main archive cannot be queried. If the Spark session is no longer valid, the manual refresh sends the
 user to the Spark login page instead of displaying a raw `Unauthorized` response.
 Active Spark page requests renew the seven-day signed Spark session so an actively
 used dashboard does not unexpectedly lose manual-refresh authorization. Spark session
@@ -124,29 +129,44 @@ and business record count. While values are hidden, record drill-downs, Excel ex
 manual refresh, and the live data assistant are disabled, and every data-derived
 geometry (coverage progress bar, target scale, donut chart, monthly composition, and
 funnel meters) is flattened so proportions cannot be inferred from shapes. A prominent red status
-banner makes the active state clear. The setting does not persist across a page reload,
+banner makes the active state clear. The setting survives year switches and browser history navigation. It resets on a page reload,
 and it changes presentation only; normal-mode figures and persisted source data remain
 unchanged.
 
-### Temporary report during a database outage
+### Automatic outage handling
 
-A failed read offers **HubSpot’tan raporu aç** for the current or next Istanbul
-year. Loading a page, an invalid year, or a missing archive never starts collection.
-The POST requires the signed Spark session and the explicit report header. It
-checks the database again and declines if the normal index is available. An
-authenticated click runs the existing read-only collector once for both years.
-There are no database or CRM writes, no Groq calls and no schedule changes.
-Concurrent requests share work in a single server process only. The compressed
-pair is reusable there for five minutes within the same Istanbul date, with a
-one-minute retry delay on collection failure. The response is private and no-store.
-The browser decompresses the pair in memory. Changing years reuses the pair and
-keeps the privacy setting. Reloading discards this view and retries the stored report.
+The production Spark server maintains a single rolling copy in the private Vercel
+Blob store under `spark/v1/latest.bin`. Each scheduled or authenticated refresh
+compresses all years, encrypts them with AES-256-GCM and a fresh nonce, and verifies
+the result by reading it back directly. The application key is independent from
+Blob access. ETag checks and generation comparisons prevent stale overwrites.
+The store holds no separate closing files. Never publish its credentials or data.
+The snapshot is readable only through the authenticated Spark surface.
 
-The temporary view retains filters, scenarios, details and Excel. It hides the
-chat, CRM editors, archives and normal refresh action. It does not replace a
-missed daily or year-end snapshot. Restore database access before the 31 December
-year-end job to preserve the final archive. After recovery, verify the timestamp,
-both years and the next successful persistent refresh.
+If PostgreSQL is unavailable the normal job can still collect, save and verify the
+private copy. A held refresh lease still prevents a second collection. The cron
+response exposes `database` and `backup` status separately and fails if neither
+destination succeeds. The next successful job writes fresh reports to PostgreSQL
+and checks the saved timestamps. When HubSpot is unavailable during recovery, it
+tries the last verified copy without moving the live year backwards and reports
+the failed source refresh. A later run retries. The backup does not cover other
+tables, the public site or the CRM itself.
+
+On a database read failure the server selects the requested year from the private
+copy. The `Yedek rapor` view retains filters, report details, Excel, year selection
+and manual refresh. Chat and CRM editors remain disabled. A visible tab retries the selected report at most once per due refresh
+window when stale or showing the backup. It skips hidden values and active dialogs.
+The once-per-minute clock check is local and never calls HubSpot.
+The reporting year and timestamp remain visible. Normal database-backed viewing
+resumes when the page can read PostgreSQL again.
+
+If neither stored source is available, **HubSpot’tan raporu aç** is the last
+fallback. The signed Spark session and explicit report header are required. It
+rechecks database availability and fetches an in-memory, private, compressed set
+of current, planning and historical reports. This temporary route never writes
+to storage or CRM. Same-process cache lifetime is five minutes within one Istanbul
+date, with one minute of backoff after failure. Selecting years reuses the set.
+No report data is sent to Groq.
 
 ### Revenue data assistant
 
@@ -161,7 +181,8 @@ column, and a scope-derived `spark-chat-…` filename. The spreadsheet library l
 only when the export is requested, matching the record-dialog export behavior.
 HubSpot result rows are not sent back to Groq for answer
 generation. The last five questions and compact result metadata are sent as
-conversation context so follow-up questions work; detailed record rows are excluded.
+conversation context so follow-up questions work. Both sides use the same bounded
+context format. Keep record rows and group lists out of follow-ups.
 The planner uses Groq strict JSON Schema output with automatic fallback
 (`gpt-oss-120b`, then `gpt-oss-20b`) when a model is rate-limited or unavailable,
 and receives only question-relevant property catalog entries. Strict constrained
@@ -218,7 +239,9 @@ calendar period: `bu hafta` spans Monday through Sunday, `bu ay` the whole
 calendar month and `bu yıl` the whole year, while named months, quarters,
 half-years, `geçen ay/hafta`, `gelecek ay/hafta`, `gelecek çeyrek` and `gelecek yıl`
 keep their standard full ranges. `Vadesi geçmiş/gecikmiş faturalar` returns invoices
-whose due date is before today and can be combined with a period (`bu ay vadesi
+whose valid due date is before today in Istanbul, including paid invoices.
+Missing and invalid dates are excluded. This describes due dates and makes
+no claim about outstanding debt. The condition can be combined with a period (`bu ay vadesi
 geçmiş`). Invoice record answers and their Excel export include the `Ödeme tarihi`
 column, and a planner-emitted due-date filter on ordinary invoice questions is
 replaced by the invoice-date filter so `hs_due_date` is never applied without
@@ -272,7 +295,16 @@ Breakdowns retain missing classifications as `Belirtilmemiş`, so category total
 not silently omit records with sparse country, domain or business-type data.
 Annual target, remaining target, guaranteed coverage, forecast coverage and total
 annual forecast questions are answered deterministically from the persisted Spark
-dashboard snapshot. Currency conversion, activity/calendar counts and historical stage
+dashboard snapshot of the requested year. Never substitute another year.
+Assistant and dashboard use the same country, revenue type and domain filters.
+Filtered coverage measures contribution to the company-wide target. Without a
+successful budget source and a positive target, show monetary forecasts only.
+Guaranteed and expected revenue combine the matching invoice and open-order
+groups by key. Their total counts each record once even with multi-select groups.
+Unsupported dimensions must be reported. Explicit won/lost takes precedence over
+pipeline. Closed results for the current month stop at today. A malformed amount
+stops the calculation and reports the affected count. Blank amounts count as zero.
+Currency conversion, activity/calendar counts and historical stage
 conversion questions return an explicit scope explanation instead of inventing data.
 
 All chatbot business vocabulary is maintained centrally in
@@ -321,6 +353,10 @@ AMPLEMARKET_WEBHOOK_SECRET=
 ```
 
 The existing `DATABASE_URL` and `ADMIN_SESSION_SECRET` variables are reused.
+The linked private store supplies `BLOB_READ_WRITE_TOKEN`. The production-only
+sensitive `SPARK_BACKUP_KEY` is a 32-byte random key encoded as 64 hex characters.
+Keep it stable while a backup may need recovery. Environments without the key
+continue to use PostgreSQL and the temporary in-memory fallback.
 `NODE_ENV` is supplied by Vercel.
 Spark has its own `SPARK_PASSWORD` and `spark_session` cookie; Presales
 credentials do not grant Spark access. Secrets must only be stored in Vercel.
@@ -340,8 +376,11 @@ The 2026-11-12 validation adds fail-closed batch handling: an HTTP 2xx/207
 response containing errors or missing updated IDs is not success. Hygiene writes
 are read back from HubSpot before the API acknowledges them, including Invoice
 `hs_invoice_status = paid`, multi-select enum sets and Invoice-to-Deal links.
-Partial failures explicitly instruct the user to refresh because already completed
-HubSpot writes are not rolled back. Association reads follow per-record cursors
+Read live field values and state just before each correction. Skip conflicts.
+Partial results identify verified changes and other outcomes separately (HTTP 207).
+Remove only verified rows. HubSpot has no atomic lock across clients here.
+An association batch must cover every requested ID. Resolve omissions with a
+single-record read or stop the affected refresh or link action. Association reads follow per-record cursors
 and reject repeated cursors rather than silently truncating or looping.
 Pipeline questions use `closedate` unless creation-date wording is explicit;
 both candidate date fields are cleared before the approved range is installed.
@@ -435,10 +474,10 @@ The technical order-date property name is never rendered in the UI.
 
 - The global report-year selector changes the entire dashboard dataset. The live year
   uses `current`, the following year uses the mutable `year:<nextYear>` planning snapshot,
-  and a past year uses its frozen `year:<year>` snapshot. Overview country, domain, and
+  and a past year uses its refreshed `year:<year>` snapshot. Overview country, domain, and
   revenue-type filters remain presentation-only within the selected year's executive
-  overview. Every refresh may update only the current and following years; never rebuild
-  an older past-year alias from later mutable HubSpot state.
+  overview. Past years reflect corrections at each refresh.
+  There is no separately frozen year-end version.
 - Dashboard populations are canonical and must be reused by every headline metric,
   monthly/quarterly view, stage funnel, breakdown, hygiene classification, all-record
   list and drill-down: invoices require reporting-year `hs_invoice_date` and exclude
@@ -482,18 +521,19 @@ The technical order-date property name is never rendered in the UI.
   New Year. The planning-year view additionally restricts all weekly populations to
   that plan's close year. New snapshots persist `weeklyMovementScope`; only snapshots
   marked `all-close-years` show `tüm kapanış yılları` on the new-pipeline card, so older
-  frozen archives are not relabeled. Amounts, counts, and drill-downs use the same rows.
+  reports retain their original scope. Amounts, counts, and drill-downs use the same rows.
 - The 12-month operating table shows all reporting-year non-cancelled invoices, reporting-year open orders, active
   close-date pipeline and HubSpot projected weighted pipeline for every month in
-  the reporting year. By default, completed months are condensed into one YTD row
-  with an invoice mini-trend because their open-order and active-pipeline columns
-  naturally become sparse. Users can expand the row to restore all 12 monthly rows;
+  the reporting year. The collapsed row identifies the actual completed months
+  and keeps their totals and record links, including active and weighted pipeline. Users can expand the row to restore all 12 monthly rows;
   the current and future months always remain detailed.
 - Revenue breakdowns use `country`, `vendor_name`, `revenue_type`, and
   `ereteam_domain`. Missing values remain visible as `Belirtilmemiş`. Vendor and
   revenue type are multi-select fields, so category totals may overlap. The chart
   legend amounts are invoice plus open-order totals and are explicitly labeled
-  `Fatura + açık order`; the label belongs above the legend values, not above the donut.
+  `Fatura + açık order`. Negative groups use a signed chart with a zero baseline
+  and an explicit net total. The remaining-target dialog shows target less
+  guaranteed revenue separately from the weighted forecast calculation.
 - CRM hygiene shows overdue, missing-close-date, missing-owner and
   missing-amount active deals; the missing-amount check flags only blank or
   zero amounts, because negative amounts are legitimate adjustment values and
@@ -513,8 +553,9 @@ The technical order-date property name is never rendered in the UI.
   are condensed into one `kontrol temiz` row and can be expanded without changing data;
   clicking a non-zero count opens its record details. Persisted snapshots
   created before either Invoice check show the relevant card as awaiting a data refresh rather
-  than implying a zero result. Manual-refresh failures surface the server error message
-  in the header so missing source configuration is diagnosable.
+  than implying a zero result. Manual-refresh diagnostics stay on the server.
+  Short screens retain the dialog heading and close button. Filters can collapse
+  to leave room for vertically and horizontally scrollable records.
 - All ten CRM-hygiene checks have correction controls in their record-detail dialog.
   In addition to `country`, `vendor_name`, `revenue_type`, `ereteam_domain`,
   Invoice-only `hs_invoice_status = paid`, and Invoice-to-Deal linking, Deal editors
@@ -581,7 +622,8 @@ view. The collapsed entry remains visible without navigating to the funnel.
 It is a presentation-only, page-session scenario;
 no HubSpot write, shared scenario storage, automatic save, or change to canonical
 report metrics occurs. Reloading or changing report year clears the draft. Closing
-and reopening the workspace preserves it within that page. Archives omit it, and
+and reopening the workspace preserves it within that page. Quick allocations and
+reset support one-step undo. The split button identifies the two affected years. Archives omit it, and
 privacy mode hides all scenario values, records, inputs, and data-derived geometry.
 The workspace always uses the complete company scope and the selected report year,
 independently of executive-overview filters; its scope is explicitly labeled.
@@ -708,7 +750,7 @@ npm run test:spark-amplemarket
 npm run build
 ```
 
-After deployment, verify `/spark/login`, `/spark` and one
+After deployment, check the cron response storage flags and verify `/spark/login`, `/spark` and one
 authorized call to `/api/cron/spark` before considering the installation live.
 Run `npm run build` and `git diff --check`; preserve unrelated worktree changes,
 especially user-owned changes in `PRESALES.md`.

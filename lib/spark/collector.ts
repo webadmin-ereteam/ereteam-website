@@ -11,7 +11,7 @@ import {
   type HubSpotObject,
 } from "./hubspot";
 import { isBetween, isReportingMonth, isReportingYear, istanbulParts, reportDateKey, rollingPeriod } from "./time";
-import type { SparkBreakdown, SparkData, SparkRecord, SparkSourceState } from "./types";
+import type { SparkBreakdown, SparkData, SparkRecord, SparkReports, SparkSourceState } from "./types";
 
 const sum = (records: SparkRecord[]) => records.reduce((total, record) => total + record.amount, 0);
 
@@ -28,10 +28,14 @@ export async function collectSparkData(
   now = new Date(),
   options: { reportYear?: number; hubspot?: HubSpotData } = {},
 ): Promise<{ data: SparkData; sourceState: SparkSourceState }> {
-  const { start, end } = rollingPeriod(now);
+  const generatedAt = now.toISOString();
   const current = istanbulParts(now);
   const year = options.reportYear ?? current.year;
-  const month = year === current.year ? current.month : 1;
+  const historical = year < current.year;
+  // Keep the real read time. Only the report windows refer to the past year.
+  if (historical) now = new Date(`${year}-12-31T23:59:59.999+03:00`);
+  const { start, end } = rollingPeriod(now);
+  const month = historical ? 12 : year === current.year ? current.month : 1;
   const sourceState: SparkSourceState = {
     hubspot: { ok: false },
     budget: { ok: false },
@@ -40,6 +44,9 @@ export async function collectSparkData(
   const hubspot = options.hubspot ?? await fetchHubSpotData();
   sourceState.hubspot = { ok: true };
   const { deals, invoices, orders, dealStages, orderStages, ownerMap, invoiceDeals, orderDeals } = hubspot;
+  if (invoices.some(row => !invoiceDeals.has(row.id)) || orders.some(row => !orderDeals.has(row.id))) {
+    throw new Error("HubSpot ilişki yanıtı eksik. Rapor yenilenemedi.");
+  }
   const dealStage = (deal: HubSpotObject) => dealStages.get(deal.properties.dealstage || "");
   const isWon = (deal: HubSpotObject) => hubspotDealState(deal, dealStages) === "won";
   const isLost = (deal: HubSpotObject) => hubspotDealState(deal, dealStages) === "lost";
@@ -97,11 +104,11 @@ export async function collectSparkData(
       });
     }
   };
-  invoices.filter((row) => isIncludedInvoice(row, hubspot.invoiceCancelledValue)).forEach((row) =>
+  if (!historical) invoices.filter((row) => isIncludedInvoice(row, hubspot.invoiceCancelledValue)).forEach((row) =>
     addCommitment(row, invoiceDeals.get(row.id) ?? [], "hs_amount_billed_in_company_currency"));
-  orders.filter((row) => isHubSpotOpenOrder(row, orderStages)).forEach((row) =>
+  if (!historical) orders.filter((row) => isHubSpotOpenOrder(row, orderStages)).forEach((row) =>
     addCommitment(row, orderDeals.get(row.id) ?? [], "hs_homecurrency_amount"));
-  const scenarioDeals = openDeals.map((deal) => ({
+  const scenarioDeals = historical ? undefined : openDeals.map((deal) => ({
     ...toDealRecord(deal, { dateProperty: "closedate" }),
     committedAmount: commitments.get(deal.id)?.amount ?? 0,
     sharedCommitment: commitments.get(deal.id)?.shared ?? false,
@@ -227,12 +234,12 @@ export async function collectSparkData(
     return { key: dimension.key, label: dimension.label, multiValue: dimension.multiValue, entries };
   });
 
-  const todayStart = new Date(`${reportDateKey(now)}T00:00:00+03:00`).getTime();
+  const todayStart = new Date(`${reportDateKey(new Date(generatedAt))}T00:00:00+03:00`).getTime();
   const overdueDeals = yearOpenDeals.filter((deal) => {
     const closeTime = new Date(deal.properties.closedate || "").getTime();
     return Number.isFinite(closeTime) && closeTime < todayStart;
   });
-  const missingCloseDate = openDeals.filter((deal) => !deal.properties.closedate);
+  const missingCloseDate = historical ? [] : openDeals.filter((deal) => !deal.properties.closedate);
   const missingOwner = yearOpenDeals.filter((deal) => !deal.properties.hubspot_owner_id);
   const missingAmount = yearOpenDeals.filter((deal) => {
     const raw = deal.properties.amount_in_home_currency?.trim();
@@ -243,7 +250,7 @@ export async function collectSparkData(
     { key: "noCloseDate", label: "Close date eksik", description: "Planlanan kapanış tarihi bulunmayan aktif fırsatlar", rows: missingCloseDate },
     { key: "noOwner", label: "Owner eksik", description: "Sorumlu atanmamış aktif fırsatlar", rows: missingOwner },
     { key: "noAmount", label: "Tutar eksik", description: "Tutarı boş veya sıfır olan aktif fırsatlar", rows: missingAmount },
-  ].map((group) => ({
+  ].filter(group => !historical || group.key !== "noCloseDate").map((group) => ({
     key: group.key,
     label: group.label,
     description: group.description,
@@ -299,8 +306,8 @@ export async function collectSparkData(
   }
 
   const data: SparkData = {
-    generatedAt: now.toISOString(),
-    reportDate: year === current.year ? reportDateKey(now) : `${year}-01-01`,
+    generatedAt,
+    reportDate: year <= current.year ? reportDateKey(now) : `${year}-01-01`,
     periodStart: start.toISOString(), periodEnd: end.toISOString(),
     target,
     ytdInvoice: sum(invoiceRows), monthInvoice: sum(monthInvoices), openOrders: sum(orderRows), monthExpected: sum(monthOrders),
@@ -323,12 +330,23 @@ export async function collectSparkData(
   return { data, sourceState };
 }
 
-export async function collectSparkCurrentAndPlanning(now = new Date()) {
-  const hubspot = await fetchHubSpotData();
-  const currentYear = istanbulParts(now).year;
-  const [current, planning] = await Promise.all([
-    collectSparkData(now, { reportYear: currentYear, hubspot }),
-    collectSparkData(now, { reportYear: currentYear + 1, hubspot }),
-  ]);
-  return { current, planning };
+// A single HubSpot read feeds every year. Rebuild known years even after their
+// last item moves to a different year, so the old totals can drop to zero.
+export async function collectSparkReports(now = new Date(), known: number[] = [], source?: HubSpotData): Promise<SparkReports> {
+  const hubspot = source ?? await fetchHubSpotData();
+  const live = istanbulParts(now).year;
+  const years = new Set(known.filter(y => Number.isInteger(y) && y >= 2000 && y < live));
+  function include(value?: string) {
+    if (!value) return;
+    const { year } = istanbulParts(new Date(value));
+    if (year >= 2000 && year < live) years.add(year);
+  }
+  for (const row of hubspot.invoices) include(row.properties.hs_invoice_date);
+  for (const row of hubspot.orders) include(row.properties.hs_processed_date);
+  for (const row of hubspot.deals) include(row.properties.closedate);
+  const [current, planning, ...history] = await Promise.all(
+    [live, live + 1, ...Array.from(years).sort((a, b) => a - b)]
+      .map(reportYear => collectSparkData(now, { reportYear, hubspot })),
+  );
+  return { current, planning, history };
 }

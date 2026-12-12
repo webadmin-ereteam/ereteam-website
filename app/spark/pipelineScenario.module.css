@@ -130,3 +130,8 @@
   .result strong { font-size: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { .meter i { transition: none; } }
+
+[data-chat-enabled="true"] .primary { margin-inline-end: 136px; }
+@media (max-width: 760px) {
+  [data-chat-enabled="true"] .primary { margin-inline-end: 50px; }
+}

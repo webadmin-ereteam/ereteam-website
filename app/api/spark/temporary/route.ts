@@ -2,7 +2,7 @@ import { gzipSync } from "node:zlib";
 import type { NextRequest } from "next/server";
 import { verifySessionToken } from "@/lib/presales/session";
 import { readSparkIndex } from "@/lib/spark/cache";
-import { collectSparkCurrentAndPlanning } from "@/lib/spark/collector";
+import { collectSparkReports } from "@/lib/spark/collector";
 import { reportDateKey } from "@/lib/spark/time";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ let retryAt = 0;
 
 async function collect() {
   const now = new Date();
-  const reports = await collectSparkCurrentAndPlanning(now);
+  const reports = await collectSparkReports(now);
   const bytes = new Uint8Array(gzipSync(JSON.stringify(reports)));
   previous = { day: reportDateKey(now), expires: Date.now() + 300_000, bytes };
   return bytes;
@@ -36,14 +36,14 @@ export async function POST(request: NextRequest) {
     previous = undefined;
     return fail(409, "Veritabanına yeniden erişiliyor. Kayıtlı raporu açmayı deneyin.");
   } catch {
-    // No substitutes for past years. The normal collector only produces current and planning.
+    // The authenticated fallback can read HubSpot without using the database.
   }
   const day = reportDateKey(new Date());
   if (previous && (previous.day !== day || previous.expires <= Date.now())) previous = undefined;
   if (!previous && Date.now() < retryAt) return fail(429, "Bir dakika sonra yeniden deneyin.");
   try {
     const bytes = previous?.bytes ?? await (running ??= collect().finally(() => { running = undefined; }));
-    // Next strips Content-Encoding from route responses. Send explicit gzip for both years.
+    // Next strips Content-Encoding from route responses. Send explicit gzip for all years.
     return new Response(bytes, { headers: { ...headers, "Content-Type": "application/gzip" } });
   } catch {
     retryAt = Date.now() + 60_000;

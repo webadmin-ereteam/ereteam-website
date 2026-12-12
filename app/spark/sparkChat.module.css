@@ -91,3 +91,9 @@
 @keyframes pulse { 0%,100% { opacity:.25; transform:translateY(0) } 50% { opacity:1; transform:translateY(-2px) } }
 @media (max-width:600px) { .shell { right: 12px; bottom: 12px; }.panel { width: calc(100vw - 24px); height: calc(100svh - 86px); border-radius: 20px; }.launcher { min-height: 46px; padding: 0 15px; }.breakdownGrid { grid-template-columns:1fr; }.resultHeader,.breakdownResult header { flex-wrap:wrap; } }
 @media (prefers-reduced-motion:reduce) { .loading i { animation:none; }.suggestions button { transition:none; } }
+
+@media (max-width: 760px) {
+  .launcher { width: 46px; min-height: 46px; padding: 0; justify-content: center; }
+  .launcher span { display: none; }
+}
+.error a { text-decoration: underline; }

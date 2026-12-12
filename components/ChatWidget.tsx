@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { localizeTree, translateText } from "@/lib/website/localize";
 import { localeFromPath } from "@/lib/website/locales";
 import { useChat, WELCOME_MESSAGE } from "../hooks/useChat";
+import { MAX_MESSAGE_LENGTH } from "@/lib/website/chat-history";
 import { useLeadForm } from "../hooks/useLeadForm";
 
 const SUGGESTIONS = [
@@ -74,6 +75,7 @@ export default function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   
+  const launcher = useRef<HTMLButtonElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -83,7 +85,7 @@ export default function ChatWidget() {
     hasConversation,
     sendMessage,
     clearChat,
-    setMessages
+    failed, retry,
   } = useChat(pathname);
 
   const {
@@ -96,15 +98,26 @@ export default function ChatWidget() {
     leadLoading,
     submitLead,
     resetLeadForm
-  } = useLeadForm(pathname, setMessages);
+  } = useLeadForm(pathname);
 
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 300);
+    if (!open) return;
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 250);
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      setOpen(false);
+      launcher.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener("keydown", escape);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("keydown", escape);
+    };
   }, [open]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, loading, showLead]);
+  }, [messages, loading, showLead, failed, leadSent]);
 
   const handleClearChat = () => {
     clearChat();
@@ -113,7 +126,7 @@ export default function ChatWidget() {
 
   const handleSend = async (text?: string) => {
     const content = (text ?? input).trim();
-    if (!content) return;
+    if (loading || !content || content.length > MAX_MESSAGE_LENGTH) return;
 
     setInput("");
     await sendMessage(content);
@@ -151,7 +164,7 @@ export default function ChatWidget() {
                     <RotateCcw size={15} />
                   </button>
                 )}
-                <button onClick={() => setOpen(false)} className="p-1.5 text-[#65727b] transition-colors hover:text-[#071A2A]" aria-label="Close Ereteam AI">
+                <button onClick={() => { setOpen(false); launcher.current?.focus({ preventScroll: true }); }} className="p-1.5 text-[#65727b] transition-colors hover:text-[#071A2A]" aria-label="Close Ereteam AI">
                   <X size={17} />
                 </button>
               </div>
@@ -164,7 +177,7 @@ export default function ChatWidget() {
               {messages.map((msg, i) => (
                 <div key={i} className={`flex gap-2.5 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                   {msg.role === "assistant" && <BotAvatar />}
-                  <div className="max-w-[84%] px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-line"
+                  <div className="max-w-[84%] wrap-anywhere px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-line"
                     style={msg.role === "user"
                       ? { background: "#071A2A", color: "white" }
                       : { background: "#F0EEE8", color: "#213846" }
@@ -182,6 +195,15 @@ export default function ChatWidget() {
                   </div>
                 </div>
               )}
+
+              {failed && <div role="alert" className="text-sm text-red-900">
+                {locale === "tr" ? "Yanıt alınamadı." : "Unable to get a reply."}{" "}
+                <button type="button" className="underline" onClick={() => void retry()}>{locale === "tr" ? "Tekrar dene" : "Try again"}</button>
+              </div>}
+
+              {leadSent && <p role="status" className="text-sm text-[#213846]">
+                {locale === "tr" ? "Teşekkürler, talebinizi aldık." : "Thank you. We received your request."}
+              </p>}
 
               {/* Suggested questions */}
               {!hasConversation && !loading && (
@@ -246,7 +268,7 @@ export default function ChatWidget() {
                         className="flex-1 border border-[#071A2A]/18 py-2 text-[12px] text-[#65727b] transition-colors hover:border-[#071A2A] hover:text-[#071A2A]">
                         Cancel
                       </button>
-                      <button type="submit" disabled={!leadForm.name || !leadForm.email || leadLoading}
+                      <button type="submit" disabled={!leadForm.name.trim() || !leadForm.email.trim() || leadLoading}
                         className="flex-1 bg-[#8A4D25] py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#071A2A] disabled:opacity-40">
                         {leadLoading ? "Sending..." : "Send →"}
                       </button>
@@ -262,17 +284,21 @@ export default function ChatWidget() {
             <div className="flex-shrink-0 border-t border-[#071A2A]/12 bg-[#FBFAF7] p-3">
               <div className="flex items-center gap-2 border border-[#071A2A]/18 bg-white px-3 py-2 focus-within:border-[#071A2A]/50">
                 <input ref={inputRef} value={input}
-                  aria-label="Type your question..."
+                  aria-label="Type your question..." aria-describedby="chat-length" aria-invalid={input.length > MAX_MESSAGE_LENGTH}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
                   placeholder="Type your question..."
-                  className="flex-1 bg-transparent text-[13px] text-[#071A2A] outline-hidden placeholder:text-[#5d6870]"
+                  className="min-w-0 flex-1 bg-transparent text-[13px] text-[#071A2A] outline-hidden placeholder:text-[#5d6870]"
                   style={{ fontSize: 16 }} />
-                <button aria-label="Send Message" onClick={() => handleSend()} disabled={!input.trim() || loading}
+                <button aria-label="Send Message" onClick={() => handleSend()} disabled={!input.trim() || loading || input.length > MAX_MESSAGE_LENGTH}
                   className="flex h-8 w-8 flex-shrink-0 items-center justify-center bg-[#071A2A] transition-opacity hover:opacity-80 disabled:opacity-25">
                   <Send size={13} color="white" />
                 </button>
               </div>
+              <p id="chat-length" className={input.length > MAX_MESSAGE_LENGTH ? "text-xs text-red-800" : "text-right text-xs text-slate-600"}>
+                {input.length} / {MAX_MESSAGE_LENGTH} {locale === "tr" ? "karakter" : "characters"}
+                {input.length > MAX_MESSAGE_LENGTH && (locale === "tr" ? " · Sorunuzu kısaltın." : " · Shorten your question.")}
+              </p>
               <p className="mt-1.5 px-0.5 text-[9px] leading-relaxed text-[#65727b]">
                 Messages may be logged to improve Ereteam AI. Do not share sensitive information.
               </p>
@@ -281,7 +307,7 @@ export default function ChatWidget() {
         )}
       </AnimatePresence>
 
-      <motion.button
+      <motion.button ref={launcher} aria-expanded={open}
         initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }}
         onClick={() => setOpen((current) => !current)}
         className="mt-2 flex h-12 items-center gap-2.5 bg-[#071A2A] px-3 pr-4 text-white shadow-[0_10px_28px_rgba(7,26,42,.2)] transition-opacity hover:opacity-90"

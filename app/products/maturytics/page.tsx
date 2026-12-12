@@ -16,25 +16,25 @@ export const metadata: Metadata = createPageMetadata({
 const steps = [
     {
         id: "ASSESS",
-        color: "bg-teal-600",
+        color: "bg-teal-700",
         title: "Complete the Assessment",
         description: "Answer structured questions across 5 dimensions in under 4 hours. Covers strategy, architecture, governance, culture, and analytics capability with granular sub-criteria.",
     },
     {
         id: "BENCHMARK",
-        color: "bg-[#c44a1f]",
+        color: "bg-[#b1411b]",
         title: "See Where You Stand",
         description: "Your scores are mapped against the Maturytics maturity framework, reflecting best practices across industries. See where each dimension stands and identify your biggest improvement opportunities.",
     },
     {
         id: "ROADMAP",
-        color: "bg-[#e05520]",
+        color: "bg-[var(--orange-ink)]",
         title: "Get Your Roadmap",
         description: "Maturytics automatically generates a prioritized improvement roadmap with sized initiatives, expected outcomes, and investment guidance — ready for executive presentation.",
     },
     {
         id: "TRACK",
-        color: "bg-[#F15A29]",
+        color: "bg-[#933311]",
         title: "Track Progress Over Time",
         description: "Run quarterly assessments to measure progress. Document milestones and share your data transformation progress with stakeholders.",
     },
@@ -130,7 +130,7 @@ export default function MaturyticsPage({ locale = "en" }: {
       <section className="py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <p className="text-sm font-medium text-[#F15A29] uppercase tracking-widest mb-2">The Real Problem</p>
+            <p className="text-sm font-medium text-[color:var(--orange-ink)] uppercase tracking-widest mb-2">The Real Problem</p>
             <h2 className="text-3xl font-extrabold text-brand-dark mb-4">
               Everyone has a data strategy. Few know if it&apos;s working.
             </h2>
@@ -144,10 +144,10 @@ export default function MaturyticsPage({ locale = "en" }: {
             { label: "Data Architecture", status: "Fragmented", note: "14 different BI tools, no single source of truth" },
             { label: "Data Governance", status: "Ad-hoc", note: "No data ownership, no quality standards, no lineage" },
             { label: "Data Culture", status: "Low", note: "Decisions made on intuition, not data" },
-        ].map((row) => (<div key={row.label} className="flex items-center gap-3 rounded-xl overflow-hidden border border-gray-200">
-                <div className="bg-[#3d1800] text-white text-xs font-semibold px-4 py-3 w-36 flex-shrink-0">{row.label}</div>
-                <div className="bg-[#F15A29] text-white text-xs font-bold px-3 py-3 w-28 flex-shrink-0">{row.status}</div>
-                <div className="bg-[#1e1e3f] text-white text-xs px-4 py-3 flex-1">{row.note}</div>
+        ].map((row) => (<div key={row.label} className="product-sample-row rounded-xl border border-gray-200">
+                <div className="bg-[#3d1800] text-white text-xs font-semibold px-4 py-3">{row.label}</div>
+                <div className="bg-[var(--orange-ink)] text-white text-xs font-bold px-3 py-3">{row.status}</div>
+                <div className="bg-[#1e1e3f] text-white text-xs px-4 py-3">{row.note}</div>
               </div>))}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -158,7 +158,7 @@ export default function MaturyticsPage({ locale = "en" }: {
         ].map((item) => (<div key={item.outcome} className={`rounded-xl p-4 border ${item.color}`}>
                 <p className="text-xs text-text-muted mb-2">{item.chain}</p>
                 <p className="font-bold text-brand-dark flex items-center gap-1">
-                  <ArrowRight size={14} className="text-[#F15A29]"/> {item.outcome}
+                  <ArrowRight size={14} className="text-[color:var(--orange-ink)]"/> {item.outcome}
                 </p>
               </div>))}
           </div>
@@ -169,7 +169,7 @@ export default function MaturyticsPage({ locale = "en" }: {
       <section className="py-20 bg-brand-light">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <p className="text-sm font-medium text-[#F15A29] uppercase tracking-widest mb-2">How It Works</p>
+            <p className="text-sm font-medium text-[color:var(--orange-ink)] uppercase tracking-widest mb-2">How It Works</p>
             <h2 className="text-3xl font-extrabold text-brand-dark mb-4">
               From gut feel to a data-driven transformation roadmap
             </h2>
@@ -191,7 +191,7 @@ export default function MaturyticsPage({ locale = "en" }: {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <p className="text-sm font-medium text-[#F15A29] uppercase tracking-widest mb-2">Platform</p>
+            <p className="text-sm font-medium text-[color:var(--orange-ink)] uppercase tracking-widest mb-2">Platform</p>
             <h2 className="text-3xl font-extrabold text-brand-dark">Built for Data Leaders</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -213,22 +213,22 @@ export default function MaturyticsPage({ locale = "en" }: {
       <section className="py-20 bg-brand-light">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <p className="text-sm font-medium text-[#F15A29] uppercase tracking-widest mb-2">Comparison</p>
+            <p className="text-sm font-medium text-[color:var(--orange-ink)] uppercase tracking-widest mb-2">Comparison</p>
             <h2 className="text-3xl font-extrabold text-brand-dark mb-2">Faster Than Consulting. More Rigorous Than Internal Reviews.</h2>
             <p className="text-text-muted">See how Maturytics compares</p>
           </div>
           <ComparisonScroller locale={locale}>
             <div className="grid grid-cols-4 text-xs font-bold uppercase tracking-wider">
               <div className="p-4 bg-gray-50 border-b border-gray-200"></div>
-              <div className="p-4 bg-gray-50 border-b border-gray-200 text-center text-blue-500">Internal Review</div>
+              <div className="p-4 bg-gray-50 border-b border-gray-200 text-center text-blue-700">Internal Review</div>
               <div className="p-4 bg-gray-50 border-b border-gray-200 text-center text-blue-600">Big Consulting</div>
-              <div className="p-4 bg-[#F15A29]/10 border-b border-[#F15A29]/20 text-center text-[#F15A29]">maturytics</div>
+              <div className="p-4 bg-[#F15A29]/10 border-b border-[#F15A29]/20 text-center text-[color:var(--orange-ink)]">maturytics</div>
             </div>
             {comparison.map((row, i) => (<div key={row.criterion} className={`grid grid-cols-4 text-sm ${i % 2 === 0 ? "bg-white" : "bg-gray-50/50"}`}>
                 <div className="p-4 font-medium text-brand-dark border-b border-gray-100">{row.criterion}</div>
                 <div className="p-4 text-center text-text-muted border-b border-gray-100">{row.internal}</div>
                 <div className="p-4 text-center text-text-muted border-b border-gray-100">{row.consulting}</div>
-                <div className="p-4 text-center font-semibold text-[#F15A29] bg-[#F15A29]/5 border-b border-[#F15A29]/10">{row.maturytics}</div>
+                <div className="p-4 text-center font-semibold text-[color:var(--orange-ink)] bg-[#F15A29]/5 border-b border-[#F15A29]/10">{row.maturytics}</div>
               </div>))}
           </ComparisonScroller>
         </div>
@@ -238,7 +238,7 @@ export default function MaturyticsPage({ locale = "en" }: {
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <p className="text-sm font-medium text-[#F15A29] uppercase tracking-widest mb-2">Framework</p>
+            <p className="text-sm font-medium text-[color:var(--orange-ink)] uppercase tracking-widest mb-2">Framework</p>
             <h2 className="text-2xl font-extrabold text-brand-dark mb-2">
               The 5-Dimension Assessment Framework
             </h2>
@@ -279,12 +279,12 @@ export default function MaturyticsPage({ locale = "en" }: {
       <section className="py-16 bg-brand-light">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <p className="text-sm font-medium text-[#F15A29] uppercase tracking-widest mb-2">Use Cases</p>
+            <p className="text-sm font-medium text-[color:var(--orange-ink)] uppercase tracking-widest mb-2">Use Cases</p>
             <h2 className="text-2xl font-extrabold text-brand-dark">How Organizations Use Maturytics</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {useCases.map((uc) => (<div key={uc.type} className="bg-white rounded-xl p-6 border border-gray-200 hover:border-[#F15A29] transition-all">
-                <Globe size={20} className="text-[#F15A29] mb-3"/>
+                <Globe size={20} className="text-[color:var(--orange-ink)] mb-3"/>
                 <h3 className="font-bold text-brand-dark mb-2 text-sm">{uc.type}</h3>
                 <p className="text-xs text-text-muted leading-relaxed">{uc.desc}</p>
               </div>))}

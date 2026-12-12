@@ -36,3 +36,16 @@ export function isReportingMonth(value: string | undefined, year: number, month:
   const parts = istanbulParts(new Date(value));
   return parts.year === year && parts.month === month;
 }
+
+// Match vercel.json in UTC. Give each invocation its full Hobby hour plus
+// 15 minutes to finish. This value changes only once per scheduled run.
+export function latestDueRefresh(now = Date.now()) {
+  const cutoff = now - 75 * 60_000;
+  const date = new Date(cutoff);
+  const midnight = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  const hour = 60 * 60_000;
+  const slots = [midnight - 13 * hour, midnight + 6 * hour, midnight + 11 * hour];
+  if (date.getUTCDate() === 1) slots.push(midnight);
+  if (date.getUTCMonth() === 11 && date.getUTCDate() === 31) slots.push(midnight + 21 * hour);
+  return Math.max(...slots.filter(t => t <= cutoff));
+}

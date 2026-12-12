@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { productCode } from "@/lib/website/contact-intent";
 import { usePathname } from "next/navigation";
 
 const MEASUREMENT_ID =
@@ -136,7 +137,7 @@ export default function GoogleAnalytics() {
 
     window.gtag("event", "page_view", {
       page_path: pathname,
-      page_location: window.location.href,
+      page_location: window.location.origin + pathname,
       page_title: document.title,
     });
   }, [analyticsAllowed, isInternalArea, pathname]);
@@ -144,7 +145,16 @@ export default function GoogleAnalytics() {
   useEffect(() => {
     if (!analyticsAllowed || isInternalArea) return;
     const trackPlanningContact = (event: MouseEvent) => {
-      const target = event.target instanceof Element ? event.target.closest("[data-analytics-event]") : null;
+      if (window.__cookieYesAnalyticsAllowed === false) return;
+      const target = event.target instanceof Element ? event.target.closest("[data-analytics-event],a[href]") : null;
+      if (target instanceof HTMLAnchorElement && target.origin === window.location.origin &&
+          /^\/(?:tr\/)?contact\/?$/.test(target.pathname)) {
+        const product = productCode(new URL(target.href).searchParams.get("product"));
+        if (product) {
+          window.gtag("event", "contact_click", { product, page_path: pathname, content_language: pathname.startsWith("/tr") ? "tr" : "en" });
+          return;
+        }
+      }
       const eventName = target?.getAttribute("data-analytics-event");
       if (eventName !== "planning_contact_click" && eventName !== "contact_click") return;
       window.gtag("event", eventName, { page_path: pathname, content_language: pathname.startsWith("/tr") ? "tr" : "en" });

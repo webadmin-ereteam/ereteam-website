@@ -43,7 +43,7 @@ export default function Footer() {
             </div>))}
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-white/15 pt-7 text-[11px] text-white/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 border-t border-white/15 pt-7 text-[11px] text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Ereteam. All rights reserved.</p>
           <a href="https://www.linkedin.com/company/ereteam" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-white/60 hover:text-white">LinkedIn <ArrowUpRight size={12}/></a>
         </div>

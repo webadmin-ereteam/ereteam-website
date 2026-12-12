@@ -16,25 +16,25 @@ export const metadata: Metadata = createPageMetadata({
 const steps = [
     {
         id: "COLLECT",
-        color: "bg-blue-500",
+        color: "bg-blue-700",
         title: "Collect From Anywhere",
         description: "Gather product and sales data from any source — Email, SFTP, API, Database, or Web Crawl. All your distributors, one platform.",
     },
     {
         id: "MATCH",
-        color: "bg-purple-400",
+        color: "bg-purple-600",
         title: "AI Maps SKUs Automatically",
         description: "AI engine matches distributor SKUs to your product catalog with confidence scores. Smart matching handles abbreviations, typos, and format variations.",
     },
     {
         id: "APPROVE",
-        color: "bg-purple-500",
+        color: "bg-purple-700",
         title: "Approve Golden Records",
         description: "Review AI recommendations and approve golden records with full audit trail. Nothing goes live without your sign-off.",
     },
     {
         id: "ACT",
-        color: "bg-purple-700",
+        color: "bg-purple-800",
         title: "Report With Confidence",
         description: "Once data is clean and standardized, downstream analytics, dashboards, and reporting all work from a single source of truth.",
     },
@@ -85,7 +85,7 @@ export default function PharmPage({ locale = "en" }: {
       <section className="py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <p className="text-sm font-medium text-[#8B6FD4] uppercase tracking-widest mb-2">The Real Problem</p>
+            <p className="text-sm font-medium text-[color:var(--violet-ink)] uppercase tracking-widest mb-2">The Real Problem</p>
             <h2 className="text-3xl font-extrabold text-brand-dark mb-4">
               Same product. Six different names. Zero clarity.
             </h2>
@@ -100,10 +100,10 @@ export default function PharmPage({ locale = "en" }: {
             { dist: "Distributor C", sku: "SN2431", name: "DENTICORE DEEP CLEAN 1X75ML" },
             { dist: "Distributor D", sku: "Sku-7743", name: "DCORE T/PASTE DEEP CLEAN GEL 75ML12X75ML" },
             { dist: "Distributor E", sku: "A135", name: "DC T/PASTE DEEP CLEAN GEL 75ML(SPRINT)" },
-        ].map((row) => (<div key={row.sku} className="flex items-center gap-3 rounded-xl overflow-hidden border border-gray-200">
-                <div className="bg-[#1a2a5e] text-white text-xs font-semibold px-4 py-3 w-32 flex-shrink-0">{row.dist}</div>
-                <div className="bg-[#38BDF8] text-white text-xs font-bold px-3 py-3 w-24 flex-shrink-0">{row.sku}</div>
-                <div className="bg-[#1e3a5f] text-white text-xs px-4 py-3 flex-1">{row.name}</div>
+        ].map((row) => (<div key={row.sku} className="product-sample-row rounded-xl border border-gray-200">
+                <div className="bg-[#1a2a5e] text-white text-xs font-semibold px-4 py-3">{row.dist}</div>
+                <div className="bg-[#38BDF8] text-brand-dark text-xs font-bold px-3 py-3">{row.sku}</div>
+                <div className="bg-[#1e3a5f] text-white text-xs px-4 py-3">{row.name}</div>
               </div>))}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -114,7 +114,7 @@ export default function PharmPage({ locale = "en" }: {
         ].map((item) => (<div key={item.outcome} className={`rounded-xl p-4 border ${item.color}`}>
                 <p className="text-xs text-text-muted mb-2">{item.chain}</p>
                 <p className="font-bold text-brand-dark flex items-center gap-1">
-                  <ArrowRight size={14} className="text-[#8B6FD4]"/> {item.outcome}
+                  <ArrowRight size={14} className="text-[color:var(--violet-ink)]"/> {item.outcome}
                 </p>
               </div>))}
           </div>
@@ -125,7 +125,7 @@ export default function PharmPage({ locale = "en" }: {
       <section className="py-20 bg-brand-light">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <p className="text-sm font-medium text-[#8B6FD4] uppercase tracking-widest mb-2">How It Works</p>
+            <p className="text-sm font-medium text-[color:var(--violet-ink)] uppercase tracking-widest mb-2">How It Works</p>
             <h2 className="text-3xl font-extrabold text-brand-dark mb-4">
               AI-powered data platform that turns chaos into clarity
             </h2>
@@ -147,7 +147,7 @@ export default function PharmPage({ locale = "en" }: {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <p className="text-sm font-medium text-[#8B6FD4] uppercase tracking-widest mb-2">Platform</p>
+            <p className="text-sm font-medium text-[color:var(--violet-ink)] uppercase tracking-widest mb-2">Platform</p>
             <h2 className="text-3xl font-extrabold text-brand-dark">Built for Scale</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -155,7 +155,7 @@ export default function PharmPage({ locale = "en" }: {
             const Icon = cap.icon;
             return (<div key={cap.title} className="bg-brand-light rounded-2xl p-8 border border-gray-200 hover:border-[#8B6FD4] hover:shadow-md transition-all">
                   <div className="w-12 h-12 bg-[#8B6FD4]/10 rounded-xl flex items-center justify-center mb-5">
-                    <Icon size={24} className="text-[#8B6FD4]"/>
+                    <Icon size={24} className="text-[color:var(--violet-ink)]"/>
                   </div>
                   <h3 className="text-lg font-bold text-brand-dark mb-3">{cap.title}</h3>
                   <p className="text-sm text-text-body leading-relaxed">{cap.description}</p>
@@ -169,22 +169,22 @@ export default function PharmPage({ locale = "en" }: {
       <section className="py-20 bg-brand-light">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <p className="text-sm font-medium text-[#8B6FD4] uppercase tracking-widest mb-2">Comparison</p>
+            <p className="text-sm font-medium text-[color:var(--violet-ink)] uppercase tracking-widest mb-2">Comparison</p>
             <h2 className="text-3xl font-extrabold text-brand-dark mb-2">Not Another MDM Tool</h2>
             <p className="text-text-muted">See how Pharmeta compares</p>
           </div>
           <ComparisonScroller locale={locale}>
             <div className="grid grid-cols-4 text-xs font-bold uppercase tracking-wider">
               <div className="p-4 bg-gray-50 border-b border-gray-200"></div>
-              <div className="p-4 bg-gray-50 border-b border-gray-200 text-center text-blue-500">Manual / Excel</div>
+              <div className="p-4 bg-gray-50 border-b border-gray-200 text-center text-blue-700">Manual / Excel</div>
               <div className="p-4 bg-gray-50 border-b border-gray-200 text-center text-blue-600">Generic MDM</div>
-              <div className="p-4 bg-[#8B6FD4]/10 border-b border-[#8B6FD4]/20 text-center text-[#8B6FD4]">pharmeta</div>
+              <div className="p-4 bg-[#8B6FD4]/10 border-b border-[#8B6FD4]/20 text-center text-[color:var(--violet-ink)]">pharmeta</div>
             </div>
             {comparison.map((row, i) => (<div key={row.criterion} className={`grid grid-cols-4 text-sm ${i % 2 === 0 ? "bg-white" : "bg-gray-50/50"}`}>
                 <div className="p-4 font-medium text-brand-dark border-b border-gray-100">{row.criterion}</div>
                 <div className="p-4 text-center text-text-muted border-b border-gray-100">{row.excel}</div>
                 <div className="p-4 text-center text-text-muted border-b border-gray-100">{row.mdm}</div>
-                <div className="p-4 text-center font-semibold text-[#8B6FD4] bg-[#8B6FD4]/5 border-b border-[#8B6FD4]/10">{row.pharmeta}</div>
+                <div className="p-4 text-center font-semibold text-[color:var(--violet-ink)] bg-[#8B6FD4]/5 border-b border-[#8B6FD4]/10">{row.pharmeta}</div>
               </div>))}
           </ComparisonScroller>
         </div>
@@ -194,12 +194,12 @@ export default function PharmPage({ locale = "en" }: {
       <section className="py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <p className="text-sm font-medium text-[#8B6FD4] uppercase tracking-widest mb-2">Proven</p>
+            <p className="text-sm font-medium text-[color:var(--violet-ink)] uppercase tracking-widest mb-2">Proven</p>
             <h2 className="text-3xl font-extrabold text-brand-dark mb-2">Proven in Pharma & FMCG</h2>
             <p className="text-text-muted">Trusted by global brands managing complex multi-market operations</p>
           </div>
           <div className="bg-brand-light rounded-2xl p-8 border border-gray-200">
-            <p className="text-sm font-bold text-[#38BDF8] mb-4">Global Consumer Healthcare Company</p>
+            <p className="text-sm font-bold text-[color:var(--sky-ink)] mb-4">Global Consumer Healthcare Company</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
             "14+ markets across MEA and Asia Pacific",
@@ -208,7 +208,7 @@ export default function PharmPage({ locale = "en" }: {
             "86%+ automatic mapping rate achieved",
             "Weeks of manual work reduced to hours",
         ].map((point) => (<div key={point} className="flex items-start gap-2">
-                  <Zap size={14} className="text-[#8B6FD4] flex-shrink-0 mt-0.5"/>
+                  <Zap size={14} className="text-[color:var(--violet-ink)] flex-shrink-0 mt-0.5"/>
                   <span className="text-sm text-text-body">{point}</span>
                 </div>))}
             </div>

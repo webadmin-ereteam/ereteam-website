@@ -59,7 +59,7 @@ export const products = [
     description:
       "AI-powered product and customer data management. Match, standardize, and govern trusted golden records across markets and systems.",
     logo: "/logos/products/pharmeta_logo.png",
-    color: "#5B8ED6",
+    color: "#305d9a",
     image: "/images/ai/product_pharmeta.png",
   },
   {
@@ -70,7 +70,7 @@ export const products = [
     description:
       "SaaS platform for data & analytics maturity assessments. From signal to strategy in one platform.",
     logo: "/logos/products/maturytics.svg",
-    color: "#F15A29",
+    color: "var(--orange-ink)",
     image: "/images/ai/product_maturytics.png",
   },
 ];

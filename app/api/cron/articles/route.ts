@@ -7,9 +7,12 @@ export async function GET(request: Request) {
   if (!expected || !token || Buffer.byteLength(expected) !== Buffer.byteLength(token) || !timingSafeEqual(Buffer.from(expected), Buffer.from(token))) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const headers = { "Cache-Control": "no-store" };
   try {
-    return Response.json(await syncArticleArchive(), { headers });
+    const archive = await syncArticleArchive();
+    const syncedAt = new Date().toISOString();
+    console.info("Article archive synchronized", { syncedAt, articles: archive.articles });
+    return Response.json({ ...archive, syncedAt, persisted: true }, { headers });
   } catch {
-    console.warn("Article archive synchronization failed");
-    return Response.json({ error: "Article archive synchronization failed" }, { status: 503, headers });
+    console.warn("Article archive synchronization failed", { failedAt: new Date().toISOString() });
+    return Response.json({ persisted: false, error: "Article archive synchronization failed" }, { status: 503, headers });
   }
 }

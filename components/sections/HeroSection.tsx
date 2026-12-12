@@ -61,7 +61,7 @@ export default function HeroSection({ locale = "en" }: {
           <Image src={slides[active].image} alt="" fill priority={active === 0} quality={65} sizes="100vw" className={`object-cover ${slides[active].position}`}/>
         </div>
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,17,28,.94)_0%,rgba(4,17,28,.72)_44%,rgba(4,17,28,.2)_75%,rgba(4,17,28,.46)_100%)]"/>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#071A2A]/85 via-transparent to-[#071A2A]/25"/>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#071A2A]/85 via-[#071A2A]/40 to-[#071A2A]/60 xl:via-transparent"/>
       </div>
 
       <div className="site-container relative z-10 grid min-h-[720px] grid-rows-[1fr_auto] pt-28 lg:min-h-[820px] lg:pt-36">

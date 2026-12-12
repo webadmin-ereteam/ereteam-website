@@ -13,11 +13,12 @@ const closeDate = (value?: string) => {
   return Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Istanbul" }).format(date) : "Belirsiz";
 };
 
-export default function PipelineScenario({ deals, year, baseline, target, hidden }: {
+export default function PipelineScenario({ deals, year, baseline, target, targetUnavailable, hidden }: {
   deals?: SparkScenarioDeal[];
   year: number;
   baseline: number;
   target: number;
+  targetUnavailable: string;
   hidden: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -25,6 +26,13 @@ export default function PipelineScenario({ deals, year, baseline, target, hidden
   const [period, setPeriod] = useState<ScenarioDealPeriod>(year);
   const [sort, setSort] = useState<ScenarioDealSort>("date-asc");
   const [selections, setSelections] = useState<ScenarioSelection[]>([]);
+  const [previous, setPrevious] = useState<{ selections: ScenarioSelection[]; search: string } | null>(null);
+  const undo = () => {
+    if (!previous) return;
+    setSelections(previous.selections);
+    setSearch(previous.search);
+    setPrevious(null);
+  };
   const prefix = useId();
   const searchRef = useRef<HTMLInputElement>(null);
   const years = Array.from({ length: 11 }, (_, index) => year + index);
@@ -34,13 +42,22 @@ export default function PipelineScenario({ deals, year, baseline, target, hidden
   const visibleDeals = scenarioDealList(deals ?? [], period, sort, search);
   const visibleIds = new Set(visibleDeals.map((deal) => deal.id));
   const hiddenSelections = selections.filter((selection) => !visibleIds.has(selection.id)).length;
-  const update = (id: string, allocations: ScenarioAllocation[]) => setSelections((current) => current.map((selection) => selection.id === id ? { ...selection, allocations } : selection));
-  const remove = (id: string) => setSelections((current) => current.filter((selection) => selection.id !== id));
+  const update = (id: string, allocations: ScenarioAllocation[], canUndo = false) => {
+    setPrevious(canUndo ? { selections, search } : null);
+    setSelections((current) => current.map((selection) => selection.id === id ? { ...selection, allocations } : selection));
+  };
+  const remove = (id: string) => {
+    setPrevious({ selections, search });
+    setSelections((current) => current.filter((selection) => selection.id !== id));
+  };
   const toggle = (deal: SparkScenarioDeal) => {
     if (selectedIds.has(deal.id)) remove(deal.id);
-    else setSelections((current) => [...current, { id: deal.id, allocations: [{ year, amount: "" }, { year: year + 1, amount: "" }] }]);
+    else {
+      setPrevious(null);
+      setSelections((current) => [...current, { id: deal.id, allocations: [{ year, amount: "" }, { year: year + 1, amount: "" }] }]);
+    }
   };
-  const reset = () => { setSelections([]); setSearch(""); searchRef.current?.focus(); };
+  const reset = () => { setPrevious({ selections, search }); setSelections([]); setSearch(""); searchRef.current?.focus(); };
   const baseWidth = target > 0 ? Math.min(100, Math.max(0, baseline / target * 100)) : 0;
   const additionWidth = target > 0 ? Math.min(100 - baseWidth, Math.max(0, result.contribution / target * 100)) : 0;
 
@@ -84,7 +101,9 @@ export default function PipelineScenario({ deals, year, baseline, target, hidden
               }) : <p className={styles.empty}>Seçili yıl ve aramaya uygun açık iş bulunamadı. Başka bir yıl veya “Tüm yıllar”ı seçebilirsiniz.</p>}
             </div>
             {hiddenSelections ? <p className={styles.filterNote}>{hiddenSelections} seçili iş bu listede görünmüyor. Dağılımları aşağıda korunur.</p> : null}
-            <div className={styles.stepHead}><h4><span>2</span> Fatura yıllarına dağıtın</h4>{selections.length ? <button type="button" className={styles.textButton} onClick={reset}><RotateCcw size={13} aria-hidden /> Sıfırla</button> : null}</div>
+            <div className={styles.stepHead}><h4><span>2</span> Fatura yıllarına dağıtın</h4>
+              {previous && <button type="button" className={styles.textButton} onClick={undo}><RotateCcw size={13} aria-hidden /> Geri al</button>}
+              {selections.length ? <button type="button" className={styles.textButton} onClick={reset}><RotateCcw size={13} aria-hidden /> Sıfırla</button> : null}</div>
             {!selections.length ? <div className={styles.selectionEmpty}><ArrowUpRight size={23} aria-hidden /><b>Önce bir iş seçin</b><p>Ardından hangi yıl ne kadar ek fatura beklediğinizi girin. Birkaç işi birlikte deneyebilirsiniz.</p></div> : selections.map((selection) => {
               const deal = deals.find((candidate) => candidate.id === selection.id);
               if (!deal) return <div key={selection.id} className={styles.allocationCard}><p>Bu iş artık açık pipeline’da bulunmuyor.</p><button type="button" className={styles.textButton} onClick={() => remove(selection.id)}>Senaryodan çıkar</button></div>;
@@ -97,13 +116,13 @@ export default function PipelineScenario({ deals, year, baseline, target, hidden
                   {selection.allocations.map((row, index) => <div key={row.year} className={styles.allocationRow}>
                     <label><span>Fatura yılı</span><select aria-label={`${deal.name} ${index + 1}. fatura yılı`} value={row.year} onChange={(event) => update(deal.id, selection.allocations.map((item, rowIndex) => rowIndex === index ? { ...item, year: Number(event.target.value) } : item))}>{years.filter((option) => option === row.year || !selection.allocations.some((item) => item.year === option)).map((option) => <option key={option} value={option}>{option}</option>)}</select></label>
                     <label className={styles.amountInput}><span>Ek fatura · USD</span><input type="text" inputMode="decimal" autoComplete="off" placeholder="Tutar girin" value={row.amount} aria-label={`${deal.name} ${row.year} ek fatura tutarı USD`} aria-invalid={Boolean(allocation.error)} aria-describedby={allocation.error ? errorId : undefined} onChange={(event) => update(deal.id, selection.allocations.map((item, rowIndex) => rowIndex === index ? { ...item, amount: event.target.value.replace(",", ".") } : item))} /></label>
-                    <button type="button" className={styles.iconButton} disabled={selection.allocations.length === 1} onClick={() => update(deal.id, selection.allocations.filter((_, rowIndex) => rowIndex !== index))} aria-label={`${deal.name} ${row.year} dağılımını kaldır`}><X size={15} /></button>
+                    <button type="button" className={styles.iconButton} disabled={selection.allocations.length === 1} onClick={() => update(deal.id, selection.allocations.filter((_, rowIndex) => rowIndex !== index), true)} aria-label={`${deal.name} ${row.year} dağılımını kaldır`}><X size={15} /></button>
                   </div>)}
                 </div>
                 <div className={styles.allocationActions}>
                   <button type="button" className={styles.textButton} disabled={selection.allocations.length >= years.length} onClick={() => { const next = years.find((option) => !selection.allocations.some((item) => item.year === option)); if (next) update(deal.id, [...selection.allocations, { year: next, amount: "" }]); }}><Plus size={14} aria-hidden /> Yıl ekle</button>
-                  <button type="button" className={styles.textButton} onClick={() => update(deal.id, selection.allocations.map((row) => ({ ...row, amount: row.year === year ? String(allocation.available) : "" })))} disabled={Boolean(deal.sharedCommitment || allocation.available <= 0) || !selection.allocations.some((row) => row.year === year)}>Tamamı {year}</button>
-                  <button type="button" className={styles.textButton} onClick={() => { const halves = splitScenarioAmount(allocation.available); update(deal.id, selection.allocations.map((row, index) => ({ ...row, amount: index < 2 ? String(halves[index]) : "" }))); }} disabled={selection.allocations.length < 2 || deal.sharedCommitment || allocation.available <= 0}>İki yıla eşit böl</button>
+                  <button type="button" className={styles.textButton} onClick={() => update(deal.id, selection.allocations.map((row) => ({ ...row, amount: row.year === year ? String(allocation.available) : "" })), true)} disabled={Boolean(deal.sharedCommitment || allocation.available <= 0) || !selection.allocations.some((row) => row.year === year)}>Tamamı {year}</button>
+                  <button type="button" className={styles.textButton} onClick={() => { const halves = splitScenarioAmount(allocation.available); update(deal.id, selection.allocations.map((row, index) => ({ ...row, amount: index < 2 ? String(halves[index]) : "" })), true); }} disabled={selection.allocations.length < 2 || deal.sharedCommitment || allocation.available <= 0}>İki yıla eşit böl{selection.allocations.length >= 2 && <> · {selection.allocations[0].year} ve {selection.allocations[1].year}</>}</button>
                 </div>
                 {allocation.error ? <p id={errorId} className={styles.error} role="alert">{allocation.error} Bu iş hesaba katılmıyor.</p> : <p className={styles.allocationStatus}>{!allocation.hasAmount ? "Dağılım bekliyor · Tutar girilene kadar katkısı 0 USD." : allocation.unallocated > 0 ? `${money(allocation.unallocated)} henüz dağıtılmadı; hesaba katılmıyor.` : <><Check size={14} aria-hidden /> Dağıtılabilir tutarın tamamı planlandı.</>}</p>}
               </article>;
@@ -117,7 +136,7 @@ export default function PipelineScenario({ deals, year, baseline, target, hidden
             {result.coverage !== null ? <div className={styles.target}>
               <div><span>Hedef karşılama</span><b>{percent(result.coverage)}</b></div><div className={styles.meter} aria-hidden><i style={{ width: `${baseWidth}%` }} /><i style={{ width: `${additionWidth}%` }} /></div><div className={styles.legend}><span><i /> Mevcut</span><span><i /> Senaryo katkısı</span></div>
               <dl><div><dt>{year} hedefi</dt><dd>{money(target)}</dd></div><div><dt>{result.surplus ? "Hedefin üzerinde" : "Hedefe kalan"}</dt><dd>{money(result.surplus || result.remaining || 0)}</dd></div></dl>
-            </div> : <p className={styles.hint}>Bu yıl için hedef henüz tanımlanmadı. Tutar etkisini görebilirsiniz.</p>}
+            </div> : <p className={styles.hint}>{targetUnavailable}. Tutar etkisini görebilirsiniz.</p>}
             {selections.length ? <div className={styles.yearSummary}><h5>Yıllara göre ek katkı</h5>{years.filter((option) => result.byYear.has(option)).map((option) => <div key={option}><span>{option}{option === year ? " · Seçili rapor" : ""}</span><b>+{money(result.byYear.get(option) ?? 0)}</b></div>)}{result.pending ? <p>{result.pending} iş dağılım bekliyor.</p> : null}{result.unallocated > 0 ? <p>{money(result.unallocated)} henüz yıllara dağıtılmadı.</p> : null}{result.invalid ? <p className={styles.error} role="alert">{result.invalid} işteki dağılımı düzeltin; bu işler toplama dahil değil.</p> : null}</div> : null}
             <p className={styles.method}>Seçtiğiniz işler kazanılmış kabul edilir (%100). Mevcut weighted pipeline eklenmez. Bağlı, iptal edilmemiş faturalar ve açık order’lar tüm yıllarda dağıtılabilir tutardan düşülür. Bağlantısız kayıtlar eşleştirilemez.</p>
             <div className={styles.footer}><FlaskConical size={14} aria-hidden /> Senaryo · Rapor ve CRM kayıtları değişmez</div>

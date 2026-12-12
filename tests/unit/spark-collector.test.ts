@@ -15,7 +15,7 @@ function fixture(): Awaited<ReturnType<typeof fetchHubSpotData>> {
     deals: [row("d1", { dealstage: "open", closedate: "2026-12-31", createdate: "2026-11-10", amount_in_home_currency: "100", hs_projected_amount_in_home_currency: "37", dealtype: "newbusiness" }), row("won", { dealstage: "won", closedate: "2026-11-10", amount_in_home_currency: "999", dealtype: "newbusiness" }), row("carry", { dealstage: "won", closedate: "2025-11-10", dealtype: "newbusiness" }), row("lost", { dealstage: "lost", closedate: "2026-11-10", amount_in_home_currency: "999", dealtype: "newbusiness" }), row("missing", { dealstage: "open", amount_in_home_currency: "999" }), row("next", { dealstage: "open", closedate: "2026-12-31T21:00:00Z", amount_in_home_currency: "500", hs_projected_amount_in_home_currency: "50" })],
     invoices: [row("i1", { hs_invoice_date: "2026-11-01", hs_amount_billed_in_company_currency: "100", status: "Invoiced", hs_invoice_status: "paid", revenue_type: "License;Project" }), row("i2", { hs_invoice_date: "2026-11-02", hs_amount_billed_in_company_currency: "-10", hs_invoice_status: "open" }), row("cancelled", { hs_invoice_date: "2026-11-01", hs_amount_billed_in_company_currency: "999", status: "Cancelled" }), row("next-invoice", { hs_invoice_date: "2026-12-31T21:00:00Z", hs_amount_billed_in_company_currency: "500" })],
     orders: [row("o1", { hs_pipeline_stage: "open", hs_processed_date: "2026-12-01", hs_homecurrency_amount: "50" }), row("closed", { hs_pipeline_stage: "won", hs_processed_date: "2026-11-01", hs_homecurrency_amount: "999" }), row("cancelled", { hs_pipeline_stage: "cancel", hs_processed_date: "2026-11-01", hs_homecurrency_amount: "999" })],
-    dealStages: stages, orderStages: stages, ownerMap: new Map(), invoiceDeals: new Map([["i1", ["won"]], ["i2", ["carry"]]]), orderDeals: new Map([["o1", ["won"]]]), invoiceCancelledValue: "Cancelled",
+    dealStages: stages, orderStages: stages, ownerMap: new Map(), invoiceDeals: new Map([["i1", ["won"]], ["i2", ["carry"]], ["cancelled", []], ["next-invoice", []]]), orderDeals: new Map([["o1", ["won"]], ["closed", []], ["cancelled", []]]), invoiceCancelledValue: "Cancelled",
   };
 }
 beforeEach(() => { vi.stubEnv("SPARK_LICENSE_TARGET_2026", "100"); vi.stubEnv("SPARK_SERVICE_TARGET_2026", "100"); });
@@ -154,4 +154,45 @@ it("marks financial records associated with multiple deals as ambiguous for scen
   hubspot.invoiceDeals.set("i1", ["d1", "next"]);
   const { data } = await collectSparkData(now, { hubspot });
   expect(data.scenarioDeals?.filter((deal) => deal.sharedCommitment).map((deal) => deal.id)).toEqual(["d1", "next"]);
+});
+
+it("rebuilds historical years after midnight using the same read and late CRM corrections", async () => {
+  const { collectSparkReports } = await import("@/lib/spark/collector");
+  const hubspot = fixture();
+  const invoice = hubspot.invoices[0];
+  invoice.properties.hs_invoice_date = "2026-12-31T20:55:00Z";
+  const first = await collectSparkReports(new Date("2026-12-31T21:10:00Z"), [], hubspot);
+  const past = first.history.find(item => item.data.reportDate === "2026-12-31")!.data;
+  expect(past.generatedAt).toBe("2026-12-31T21:10:00.000Z");
+  expect(past.periodEnd).toBe("2026-12-31T20:59:59.999Z");
+  expect([past.ytdInvoice, past.monthInvoice, past.pipeline, past.monthExpected, past.target])
+    .toEqual([90, 100, 100, 50, 200]);
+  expect(first.current.data.ytdInvoice).toBe(500);
+  expect(first.planning.data.reportDate).toBe("2028-01-01");
+  expect(past.scenarioDeals).toBeUndefined();
+  expect(past.hygiene.some(h => h.key === "noCloseDate")).toBe(false);
+
+  invoice.properties.hs_amount_billed_in_company_currency = "225";
+  const adjusted = await collectSparkReports(new Date("2027-02-02T06:00:00Z"), [], hubspot);
+  expect(adjusted.history.find(s => s.data.reportDate === "2026-12-31")?.data.ytdInvoice).toBe(215);
+
+  // Moving the last invoice out of a year keeps it selectable with zero remaining.
+  hubspot.invoices = [invoice];
+  hubspot.deals = [];
+  hubspot.orders = [];
+  invoice.properties.hs_invoice_date = "2027-01-01";
+  const moved = await collectSparkReports(new Date("2027-02-02T11:00:00Z"), [2026], hubspot);
+  expect(moved.history[0].data.ytdInvoice).toBe(0);
+  expect(moved.current.data.ytdInvoice).toBe(225);
+});
+
+it("blocks partial association maps before computing unlinked invoices and scenario commitments", async () => {
+  const hubspot = fixture();
+  hubspot.invoiceDeals.delete("i1");
+  await expect(collectSparkData(now, { hubspot })).rejects.toThrow(/ilişki yanıtı eksik/);
+  hubspot.invoiceDeals.set("i1", []);
+  const { data } = await collectSparkData(now, { hubspot });
+  expect(data.hygiene.find(g => g.key === "invoice-without-deal")?.records.map(r => r.id)).toEqual(["i1"]);
+  hubspot.orderDeals.delete("o1");
+  await expect(collectSparkData(now, { hubspot })).rejects.toThrow(/ilişki yanıtı eksik/);
 });
