@@ -5,6 +5,7 @@ import { publicArticles } from "@/lib/website/article-editorial";
 import { articleRedirects } from "@/lib/website/planning";
 import archive from "@/content/soro/archive.json";
 import { mergeArticles, normalizeArticles, type ArticleHeader, type FeedArticle, type WebsiteArticle } from "@/lib/website/article-model";
+import { readArticleChanges, saveArticleChanges } from "@/lib/website/article-backup";
 import { persistArticles, readArticleBodies, readArticleHeaders } from "@/lib/website/article-store";
 
 export const SORO_REVALIDATE_SECONDS = 60;
@@ -39,13 +40,12 @@ async function archiveIndex(sync: boolean) {
     retryAfter = 0;
     return headers;
   } catch {
-    if (sync) throw new Error("Article archive read failed");
     retryAfter = Date.now() + 60_000;
     console.warn("Website article archive read unavailable; using feed and bundled archive.");
   }
 }
 
-async function fetchFeed(stored: ArticleHeader[]) {
+async function fetchFeed() {
   if (Date.now() < feedRetryAfter) throw new Error("Feed retry pending");
   const url = new URL(process.env.SORO_RSS_URL || "https://app.trysoro.com/api/rss/0cfffdcd-4a36-41c8-a6d7-160ab20e98bf");
   url.searchParams.set("ereteam_refresh", String(Math.floor(Date.now() / 60_000)));
@@ -56,28 +56,52 @@ async function fetchFeed(stored: ArticleHeader[]) {
     throw new Error("Feed unavailable");
   }
   const feed = await parser.parseString(await response.text());
-  const articles = normalizeArticles(feed.items, stored);
-  if (!articles.length) throw new Error("Empty feed");
-  return mergeArticles([], articles);
+  return feed.items;
 }
 
 async function loadCatalog(sync: boolean) {
-  const persisted = await archiveIndex(sync);
-  const stored = mergeArticles(seedHeaders, persisted ?? index?.headers ?? []);
-  const incoming = await fetchFeed(stored).catch(() => {
-    if (sync) throw new Error("Article feed unavailable");
-    console.warn("Soro feed unavailable; serving preserved website articles.");
-    return [];
+  const [persisted, items] = await Promise.all([
+    archiveIndex(sync), fetchFeed().catch(() => []),
+  ]);
+  // Another instance can receive a publication right before a feed outage.
+  // In that case even a recent empty local copy can hide a published URL.
+  const saved = await readArticleChanges(sync || !items.length);
+  const database = persisted ?? index?.headers ?? [];
+  const known = new Map(database.map(a => [a.id, a]));
+  const recovery = saved.filter(row => {
+    const current = known.get(row.id);
+    return !current || current.shareVersion === row.shareVersion ||
+      (row.modifiedAt ?? "") > (current.modifiedAt ?? "");
   });
-  const incomingHeaders = incoming.map(header);
-  const headers = mergeArticles(stored, incomingHeaders);
+  const newer = recovery.filter(row => known.get(row.id)?.shareVersion !== row.shareVersion);
+  const stored = mergeArticles(mergeArticles(seedHeaders, database), newer.map(header));
+  const incoming = mergeArticles([], normalizeArticles(items, stored).filter(a => a.content && a.title));
+  if (!incoming.length) console.warn("Soro feed unavailable; serving preserved website articles.");
+
+  // A database outage must not abort the scheduled feed read. Preserve the
+  // normalized source before editorial additions, including posts that later
+  // disappear from the RSS window. Unchanged bundled bodies cost no writes.
+  const backedUp = new Set(saved.map(row => row.id));
+  const updates = incoming.filter(row => {
+    const original = seed.get(row.id);
+    // Older bundled records omit derived language and modification dates.
+    // Neither those fields nor alias ordering warrants copying an entire body.
+    return !original || backedUp.has(row.id) || original.shareVersion !== row.shareVersion ||
+      original.author !== row.author || original.category !== row.category ||
+      original.sourceUrl !== row.sourceUrl || row.aliases.some(alias => !original.aliases.includes(alias));
+  });
+  await saveArticleChanges(updates);
+  if (sync && !persisted) throw new Error("Article archive read failed");
+  if (sync && !incoming.length) throw new Error("Article feed unavailable");
+
+  const current = mergeArticles(newer, incoming);
+  const headers = mergeArticles(stored, current.map(header));
   if (persisted && incoming.length) {
-    const previous = new Map(persisted.map(a => [a.id, a]));
-    const changes = incoming.filter((a, i) => !isDeepStrictEqual(previous.get(a.id), incomingHeaders[i]));
+    const changes = current.filter(a => !isDeepStrictEqual(known.get(a.id), header(a)));
     if (sync) {
       // Seed only missing IDs on a new database. Never replace an archived edit with a bundled copy.
-      const known = new Set([...previous.keys(), ...incoming.map(a => a.id)]);
-      changes.push(...bundled.filter(a => !known.has(a.id)));
+      const included = new Set([...known.keys(), ...current.map(a => a.id)]);
+      changes.push(...bundled.filter(a => !included.has(a.id)));
     }
     if (changes.length) {
       try {
@@ -89,7 +113,10 @@ async function loadCatalog(sync: boolean) {
       }
     }
   }
-  return { headers, feed: new Map(incoming.map(a => [a.id, a])) };
+  return {
+    headers, feed: new Map([...recovery, ...incoming].map(a => [a.id, a])),
+    unavailable: !incoming.length && !persisted,
+  };
 }
 
 let inFlight: ReturnType<typeof loadCatalog> | undefined;
@@ -98,8 +125,8 @@ function catalog() {
 }
 
 // Prefer fresh articles, then the matching bundled version. Fetch only missing or edited bodies.
-async function articlesFor(slug?: string) {
-  const { headers, feed } = await catalog();
+async function articlesFor(source: Awaited<ReturnType<typeof catalog>>, slug?: string) {
+  const { headers, feed } = source;
   const selected = slug === undefined ? headers : headers.filter(a => a.slug === slug);
   const bodies = new Map<string, WebsiteArticle>();
   const missing = selected.filter(a => {
@@ -124,19 +151,28 @@ async function articlesFor(slug?: string) {
   for (const meta of selected) {
     const article = feed.get(meta.id) ?? bodies.get(meta.id);
     const original = seed.get(meta.id);
-    if (article) result.push(article);
+    if (article) result.push({ ...article, ...meta });
     else if (original) result.push(original.shareVersion === meta.shareVersion ? { ...original, ...meta } : original);
   }
   return publicArticles(result);
 }
 
-export async function getSoroArticles() { return articlesFor(); }
-export async function getSoroArticle(slug: string) { return (await articlesFor(slug))[0]; }
-export async function getArticleByAlias(path: string) {
-  const { headers } = await catalog();
+export async function getSoroArticles() { return articlesFor(await catalog()); }
+
+function findAlias(headers: ArticleHeader[], path: string) {
   const found = headers.find(a => a.slug === path || a.aliases.includes(path));
   return found && (headers.find(a => a.slug === articleRedirects[found.slug]) ?? found);
 }
+
+export async function resolveSoroArticle(slug: string) {
+  const source = await catalog();
+  const article = (await articlesFor(source, slug))[0];
+  const alias = article ? undefined : findAlias(source.headers, slug);
+  return { article, alias, unavailable: source.unavailable || alias?.slug === slug };
+}
+
+export async function getSoroArticle(slug: string) { return (await resolveSoroArticle(slug)).article; }
+export async function getArticleByAlias(path: string) { return findAlias((await catalog()).headers, path); }
 
 export async function syncArticleArchive() {
   const { headers } = await loadCatalog(true);

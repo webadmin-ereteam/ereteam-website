@@ -37,6 +37,8 @@ export default function Image() {
         {/* Main title */}
         <div
           style={{
+            display: "flex",
+            flexDirection: "column",
             color: "#ffffff",
             fontSize: 72,
             fontWeight: 800,
@@ -44,9 +46,8 @@ export default function Image() {
             marginBottom: 24,
           }}
         >
-          Where Data
-          <br />
-          Comes Alive
+          <span>Where Data</span>
+          <span>Comes Alive</span>
         </div>
 
         {/* Description */}

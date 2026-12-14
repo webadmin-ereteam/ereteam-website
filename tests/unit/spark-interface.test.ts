@@ -9,10 +9,10 @@ import { loginSpark } from "@/lib/spark/sessionActions";
 import { POST } from "@/app/api/spark/chat/route";
 
 const mocks = vi.hoisted(() => ({ lock: vi.fn(), password: vi.fn(), execute: vi.fn() }));
-vi.mock("@/lib/presales/loginRateLimit", () => ({ checkLoginLock: mocks.lock, recordLoginResult: vi.fn() }));
+vi.mock("@/lib/presales/db", () => ({ prisma: { rateLimitBucket: { deleteMany: vi.fn() } } }));
 vi.mock("@/lib/presales/passwordHash", () => ({ verifyPassword: mocks.password }));
 vi.mock("@/lib/presales/session", () => ({ verifySessionToken: async () => true, createSessionToken: async () => "test", SESSION_MAX_AGE_SECONDS: 300 }));
-vi.mock("@/lib/rateLimit", () => ({ rateLimit: async () => ({ allowed: true }), getClientIp: () => "test" }));
+vi.mock("@/lib/rateLimit", () => ({ consumeRateLimitBucket: mocks.lock, rateLimit: async () => ({ allowed: true }), getClientIp: () => "test" }));
 vi.mock("next/navigation", () => ({ redirect: (url: string) => { throw new Error(url); } }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ set: vi.fn() }) }));
 vi.mock("@/lib/spark/chat", async (importOriginal) => ({
@@ -58,15 +58,18 @@ describe("Spark report view", () => {
 
   it("keeps the report year after expiration, a wrong password, lockout and login", async () => {
     vi.stubEnv("SPARK_PASSWORD", "test");
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "");
     const year = "/spark?year=2027";
     const form = new FormData();
     form.set("next", new URL(sparkLoginPath(year), "https://example.test").searchParams.get("next")!);
     form.set("password", "test");
-    mocks.lock.mockResolvedValue({ locked: false });
+    mocks.lock.mockResolvedValue({ allowed: true });
     mocks.password.mockResolvedValueOnce(false);
     await expect(loginSpark(form)).rejects.toThrow(sparkLoginPath(year, "1"));
-    mocks.lock.mockResolvedValueOnce({ locked: true, retryAfterMinutes: 5 });
+    mocks.lock.mockResolvedValueOnce({ allowed: false, retryAfterSeconds: 299 });
     await expect(loginSpark(form)).rejects.toThrow(sparkLoginPath(year, "locked", 5));
+    mocks.lock.mockResolvedValueOnce({ allowed: false, unavailable: true });
+    await expect(loginSpark(form)).rejects.toThrow(sparkLoginPath(year, "unavailable"));
     mocks.password.mockResolvedValueOnce(true);
     await expect(loginSpark(form)).rejects.toThrow(year);
   });

@@ -7,7 +7,23 @@ const checks: Array<{ path: string; status: number }> = [
   { path: "/api/cron/articles", status: 401 }, { path: "/seo-verification-unknown-address", status: 404 },
   ...["/insights", "/tr/insights", "/insights/guides", ...guideRoutePairs.filter(([path]) => path !== "/insights/guides").flatMap(([en, tr]) => [en, tr]), "/tr/use-cases/integrated-budget-planning-forecasting-platform"].map((path) => ({ path, status: 200 })),
 ];
+async function checkSharingImage() {
+  const path = "/opengraph-image";
+  const res = await fetch(base + path, { redirect: "manual" });
+  assert.equal(res.status, 200, path);
+  assert.match(res.headers.get("content-type") || "", /^image\/png(?:;|$)/i, `${path}: content type`);
+
+  // ImageResponse streams the body and can fail after sending 200 OK.
+  const png = Buffer.from(await res.arrayBuffer());
+  assert.equal(png.subarray(0, 16).toString("hex"), "89504e470d0a1a0a0000000d49484452", `${path}: PNG signature and IHDR`);
+  assert.ok(png.includes("IDAT") && png.subarray(-12).toString("hex") === "0000000049454e44ae426082", `${path}: complete PNG data`);
+  assert.equal(png.readUInt32BE(16), 1200, `${path}: width`);
+  assert.equal(png.readUInt32BE(20), 630, `${path}: height`);
+  return png.length;
+}
+
 async function main() {
+  const sharingImageBytes = await checkSharingImage();
   for (const { path, status } of checks) {
     const res = await fetch(base + path); assert.equal(res.status, status, path); const html = await res.text();
     if (status === 200 && !/sitemap|robots|llms/.test(path)) {
@@ -49,6 +65,6 @@ async function main() {
   assert.ok(!urls.some((url) => url.includes("/tr/basari-hikayeleri/")), "Old duplicate summaries are not separately indexed");
   assert.ok(feed.items.length >= 94); assert.ok(feed.items.every((item) => item.link?.startsWith("https://www.ereteam.com/insights/articles/")));
   assert.equal(new Set(feed.items.map((item) => item.link)).size, feed.items.length);
-  console.log(JSON.stringify({ checks: checks.length + redirects.length + 19, sitemapUrls: urls.length, canonicalFeedArticles: feed.items.length, latest: feed.items[0]?.title }));
+  console.log(JSON.stringify({ checks: checks.length + redirects.length + 20, sharingImageBytes, sitemapUrls: urls.length, canonicalFeedArticles: feed.items.length, latest: feed.items[0]?.title }));
 }
 main().catch((error) => { console.error(error.message); process.exitCode = 1; });

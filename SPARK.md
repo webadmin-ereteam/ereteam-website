@@ -124,6 +124,15 @@ used dashboard does not unexpectedly lose manual-refresh authorization. Spark se
 tokens carry a `spark` audience claim and Spark routes reject tokens without it, so a
 Presales session cookie replayed as `spark_session` never grants Spark access. The
 Spark login preserves the full `?year=` return target across session expiry.
+
+Spark allows six failed attempts per shared ten-minute window. Production uses
+the private `spark/v1/login-limit.json` counter throughout Neon outages and
+recovery. Conditional writes reserve an attempt before password verification.
+The file contains only the window start and random reservation IDs. A success
+clears that attempt and earlier attempts. Environments without Blob use the
+PostgreSQL bucket. If the configured counter cannot be verified, new logins
+pause and existing signed sessions remain valid.
+
 The header provides a temporary privacy view that masks every amount, percentage,
 and business record count. While values are hidden, record drill-downs, Excel export,
 manual refresh, and the live data assistant are disabled, and every data-derived

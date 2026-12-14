@@ -135,4 +135,7 @@ values, categories and scripts under CookieYes control. Original English Soro
 articles link back to the Turkish index. Language changes preserve available
 sections, case filters and product or career context. Article synchronization
 reports persistence and a completion timestamp only on success. During an outage
-the public catalog continues using the feed and preserved articles.
+the public catalog continues using the feed and preserved articles. The site
+automatically saves new and revised Soro articles to private Blob storage
+before reporting any database sync failure. The next successful sync restores
+those articles to PostgreSQL, including items no longer in the feed.

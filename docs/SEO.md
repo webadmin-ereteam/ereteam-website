@@ -44,9 +44,14 @@ All source articles are preserved in PostgreSQL `WebsiteArticle` through an
 additive migration. Identity derives from RSS GUID (or source URL/title fallback).
 Existing slugs are immutable; aliases preserve source paths and title changes.
 Missing feed items are never deleted. `content/soro/archive.json` is a bundled
-98-article recovery snapshot through 12 December 2026. Database outages fall back to
-this snapshot plus any currently readable feed; source outages fall back to the
-stored archive. Such fallbacks log a generic warning without credentials.
+100-article recovery snapshot through 14 December 2026. The site keeps new
+and revised source articles in the private `website/articles/v1/changes.json.gz`
+file. Conditional writes merge concurrent updates and skip unchanged bodies.
+If RSS fails, the reader checks the shared copy for recent publications even
+when its local cache is warm. The bundled archive remains available if all
+external sources fail. When neither RSS nor the database can confirm a missing
+article, the detail page offers a retry. Normal unknown URLs still return 404
+when the sources are available.
 
 To bound Neon transfer, PostgreSQL projects article headers without HTML or plain
 text. A server process can reuse this index for five minutes. The live RSS remains
@@ -59,7 +64,10 @@ read backs off for one minute without blocking fresh RSS or bundled content.
 
 Daily Vercel cron `/api/cron/articles` at 03:00 UTC (06:00 Istanbul) synchronizes
 the feed even without a page visit and seeds missing bundled IDs. It bypasses
-the header cache. The reader respects a numeric Retry-After on a rejected RSS
+the header cache. During a database outage it still saves feed changes to the
+private copy. Once the database returns, the next successful sync includes
+preserved articles that have already left the RSS window.
+The reader respects a numeric Retry-After on a rejected RSS
 request and serves the fallback during that interval. Failed archive reads, empty or failed feeds and failed writes
 return HTTP 503 from the cron even when the public fallback works. `CRON_SECRET` must exist; the route requires
 its bearer token. The existing production variable was verified present without
@@ -73,8 +81,7 @@ cannot become redirects. `/blog/[slug]` uses the same resolver.
 Two overlapping English article pairs are consolidated with permanent redirects
 in `lib/website/planning.ts`. Their originals stay archived. The primary pages
 retain the published content and add implementation considerations, service
-links and vendor sources. A 98-record archive currently produces 96 canonical
-public articles; this is intentional, not a publication delay.
+links and vendor sources. The 100 bundled records produce 98 canonical articles.
 
 The article index has 12 server-rendered cards per page. Pagination has its own
 canonical; topic filters are noindex/follow. All canonical article URLs remain in
@@ -130,6 +137,10 @@ expert reviews need real external cooperation; do not manufacture them.
 - `TEST_DATABASE_URL=<isolated> npm run test:integration`
 - `node --conditions=react-server --env-file=.env --import tsx scripts/sync-website-articles.ts`
 - `node --import tsx scripts/check-website-seo.ts https://www.ereteam.com`
+
+The SEO check reads the full `/opengraph-image` response and checks the PNG
+signature, image data, ending and dimensions (1200 × 630). A renderer can
+send HTTP 200 before it fails to write image data.
 
 Check mobile layout, Turkish content language, canonical/hreflang, pagination,
 legacy aliases, feed, stored-record counts, unauthorized cron rejection, public

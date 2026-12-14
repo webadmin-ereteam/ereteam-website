@@ -6,7 +6,7 @@ import ArticleShareActions from "@/components/insights/ArticleShareActions";
 import JsonLd from "@/components/seo/JsonLd";
 import { absoluteUrl, breadcrumbSchema, createPageMetadata, SITE_URL } from "@/lib/seo";
 import { articleTopic, articleExpertiseLinks } from "@/lib/website/expertise-links";
-import { getSoroArticle, getArticleByAlias } from "@/lib/soro";
+import { resolveSoroArticle } from "@/lib/soro";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +14,8 @@ type PageProps = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const article = await getSoroArticle(slug);
+  const { article, unavailable } = await resolveSoroArticle(slug);
+  if (!article && unavailable) return { title: "Article temporarily unavailable" };
   if (!article) return { title: "Article Not Found", robots: { index: false, follow: false } };
   const metadata = createPageMetadata({
     title: article.title,
@@ -33,10 +34,21 @@ function formatDate(value?: string, locale = "en") {
 
 export default async function ArticlePage({ params }: PageProps) {
   const { slug } = await params;
-  const article = await getSoroArticle(slug);
+  const { article, alias, unavailable } = await resolveSoroArticle(slug);
   if (!article) {
-    const alias = await getArticleByAlias(slug);
     if (alias && alias.slug !== slug) permanentRedirect(`/insights/articles/${alias.slug}`);
+    if (unavailable) return (
+      <section className="detail-hero bg-[#071A2A] pb-20 pt-40 text-white">
+        <div className="site-container">
+          <h1 className="text-3xl font-bold">This article is temporarily unavailable</h1>
+          <p className="mt-4">Please try again in a moment or browse our other articles.</p>
+          <div className="mt-6 flex flex-wrap gap-6 underline underline-offset-4">
+            <a href={`/insights/articles/${encodeURIComponent(slug)}`}>Try again</a>
+            <Link href="/insights/articles">All articles</Link>
+          </div>
+        </div>
+      </section>
+    );
     notFound();
   }
   const path = `/insights/articles/${article.slug}`;
