@@ -72,7 +72,7 @@ commit status to succeed and repeat the POST against
 ## Planning pages and article freshness
 
 The public context lists the English corporate pages, `/tr`, the combined Turkish financial performance page and bilingual planning guides. Prefer these exact local pages for Turkish budgeting and
-IBM Planning Analytics questions. Context key is `chat-context-v13`. Keep the
+IBM Planning Analytics questions. The Financial Performance description in `buyer-guides.json` confirms budget planning and IBM Planning Analytics consulting in both Türkiye and the United States. Context key is `chat-context-v14`. Keep the
 bounded article retrieval and prompt-size limits. Soro reads bypass upstream cached
 feeds and preserve old posts in the independent public `WebsiteArticle` archive;
 see `docs/SEO.md`. Do not imply automated feed content received expert review.

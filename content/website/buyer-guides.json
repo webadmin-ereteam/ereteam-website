@@ -4,6 +4,7 @@
       "id": "planning-project-scope",
       "eyebrow": "Before selecting a planning solution",
       "title": "Scope your IBM Planning Analytics and budgeting project.",
+      "description": "Ereteam provides budget planning and IBM Planning Analytics (TM1) consulting in Turkey and the United States, from forecasting to financial consolidation.",
       "intro": "A useful evaluation starts with the decisions your finance team needs to make. Bring one planning cycle, representative source data and a clear approval process to the discussion; assess the model against that workflow.",
       "checks": [
         {
@@ -31,6 +32,10 @@
         {
           "question": "What should we bring to a planning discovery meeting?",
           "answer": "Bring a sample budget workbook, a representative actuals extract, account and cost-centre hierarchies, required management reports and the planning calendar. Use anonymised or sample data for the initial discussion; agree any further data access separately."
+        },
+        {
+          "question": "Who can we contact about budget planning in Turkey or the United States?",
+          "answer": "Contact our Istanbul office for projects in Turkey or our New Jersey office for projects in the United States. If your budget covers both countries, we can discuss how to combine local budgets in a common reporting currency."
         }
       ],
       "links": [
@@ -58,7 +63,11 @@
         },
         {
           "href": "https://www.ibm.com/partnerplus/directory/company/9601",
-          "label": "Ereteam in IBM’s partner directory"
+          "label": "Ereteam in the IBM Partner Directory – United States"
+        },
+        {
+          "href": "https://www.ibm.com/partnerplus/directory/company/10080",
+          "label": "Ereteam in the IBM Partner Directory – Turkey"
         }
       ]
     },
@@ -66,6 +75,7 @@
       "id": "planning-project-scope",
       "eyebrow": "Planlama çözümü seçmeden önce",
       "title": "IBM Planning Analytics ve bütçe planlama projenizin kapsamını belirleyin.",
+      "description": "Ereteam, Türkiye’de ve ABD’de kurumsal bütçe planlama ve IBM Planning Analytics (TM1) danışmanlığı sunar. Tahmin ve finansal konsolidasyon modelleri geliştirir.",
       "intro": "Değerlendirmeye, finans ekibinizin hangi kararları alması gerektiğiyle başlayın. Bir bütçe dönemi, örnek kaynak veriler ve net bir onay süreci üzerinden ilerleyerek modelin gerçek çalışma biçiminize uygunluğunu değerlendirin.",
       "checks": [
         {
@@ -93,6 +103,10 @@
         {
           "question": "İlk görüşmeye hangi bilgilerle hazırlanmalıyız?",
           "answer": "Örnek bir bütçe dosyası, gerçekleşen veri örneği, hesap ve masraf merkezi hiyerarşileri, yönetim raporları ve bütçe takvimi yeterli bir başlangıç sağlar. İlk görüşmede örnek veya anonimleştirilmiş veri kullanın; sonraki veri erişim ihtiyaçlarını ayrıca değerlendirin."
+        },
+        {
+          "question": "Bütçe planlama projemiz için hangi ofisle görüşebiliriz?",
+          "answer": "Türkiye’deki projeleriniz için İstanbul, ABD’deki projeleriniz için New Jersey ofisimizle iletişime geçebilirsiniz. Bütçeniz her iki ülkeyi de kapsıyorsa yerel bütçeleri ortak bir raporlama para biriminde nasıl birleştireceğinizi birlikte değerlendirebiliriz."
         }
       ],
       "links": [
@@ -121,6 +135,10 @@
         {
           "href": "https://www.ibm.com/partnerplus/directory/company/10080",
           "label": "Ereteam’in IBM Türkiye iş ortağı kaydı"
+        },
+        {
+          "href": "https://www.ibm.com/partnerplus/directory/company/9601",
+          "label": "Ereteam’in IBM ABD iş ortağı kaydı"
         }
       ]
     }

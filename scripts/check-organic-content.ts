@@ -22,7 +22,18 @@ async function main() {
       assert.ok(html.includes(guide.questions[0].question), `${path}: visible buyer questions`);
       if (topic === "obserian" && locale === "tr") assert.doesNotMatch(html, /Integrate with databases, data warehouse/, "Translated source-connection step");
       for (const link of guide.links) assert.ok(html.includes(`href="${localizedPath(link.href, locale).replace(/&/g, "&amp;")}"`), `${path}: ${link.href}`);
-      if (topic === "finance") assert.doesNotMatch(html, /href="[^"]*integrated-budget-planning-forecasting-platform/, "Preserve removed service-to-budget-case link");
+      if (topic === "finance") {
+        assert.doesNotMatch(html, /href="[^"]*integrated-budget-planning-forecasting-platform/, "Preserve removed service-to-budget-case link");
+        const hero = html.match(/<section class="detail-hero[^>]*>([\s\S]*?)<\/section>/)?.[1] || "";
+        assert.ok(hero.includes(locale === "tr" ? "Türkiye’de ve ABD’de" : "in Turkey and the United States"), "Visible planning markets");
+        const description = guides.finance[locale].description;
+        assert.ok(html.includes(`name="description" content="${description}"`), "Local planning metadata");
+        const service = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+          .map(match => JSON.parse(match[1])).find(schema => schema["@type"] === "Service");
+        assert.equal(service?.description, description);
+        assert.deepEqual(service.areaServed, ["Türkiye", "United States"]);
+        for (const id of ["10080", "9601"]) assert.ok(html.includes(`href="https://www.ibm.com/partnerplus/directory/company/${id}"`));
+      }
     }
     for (const [slug, service] of [
       ["integrated-commercial-reporting-platform", "/services/financial-performance-intelligence"],

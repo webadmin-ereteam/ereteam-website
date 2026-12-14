@@ -1,3 +1,4 @@
+import buyerGuides from "@/content/website/buyer-guides.json";
 import { obserian } from "@/lib/website/obserian";
 import QualityGuide from "@/app/insights/data-quality-tools/page";
 import { qualityGuide } from "@/lib/website/data-quality-guide";
@@ -28,7 +29,7 @@ export const corporatePages: Record<string, Page> = {
   "/": { component: Home, title: "Ereteam | Veriye Hayat Veriyoruz", description: "25 yıllık kurumsal veri ve analitik deneyimi. Veri, bulut, yapay zekâ, finansal performans ve pazarlama analitiği danışmanlığı.", image: "/images/editorial/hero-data-ai.png" },
   "/services": { component: Services, title: "Hizmetlerimiz", description: "Veri, bulut ve yapay zekâ, finansal performans ve pazarlama analitiği hizmetlerimizle tanışın." },
   "/services/data-cloud-ai": { component: Data, title: "Veri, Bulut ve Yapay Zekâ", description: "Veri mühendisliği, veri yönetişimi, bulut platformları ve yapay zekâ uygulamaları için kurumsal danışmanlık.", image: "/images/editorial/service-data-ai-v2.png" },
-  "/services/financial-performance-intelligence": { component: Finance, title: "IBM Planning Analytics ve Bütçe Planlama Danışmanlığı", description: "IBM Planning Analytics ve TM1 ile kurumsal bütçe planlama, rolling forecast, personel bütçesi ve finansal konsolidasyon. Proje kapsamını Ereteam ile belirleyin.", image: "/images/editorial/service-finance-v2.png" },
+  "/services/financial-performance-intelligence": { component: Finance, title: "IBM Planning Analytics ve Bütçe Planlama Danışmanlığı", description: buyerGuides.finance.tr.description, image: "/images/editorial/service-finance-v2.png" },
   "/services/marketing-intelligence": { component: Marketing, title: "Pazarlama Analitiği", description: "Müşteri analitiği, kampanya yönetimi ve pazarlama performansını birleştiren kurumsal çözümler.", image: "/images/editorial/service-marketing-v2.png" },
   "/products": { component: Products, title: "Ürünlerimiz", description: "Obserian, Pharmeta ve Maturytics: kurumsal veri ve analitik ihtiyaçları için geliştirilen Ereteam ürünleri." },
   "/products/obserian": { component: Obserian, title: obserian.tr.title, description: obserian.tr.description, image: "/images/editorial/product-obserian-v2.png" },

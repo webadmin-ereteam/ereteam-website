@@ -55,7 +55,7 @@ export default function FinancialPerformancePage({ locale = "en" }: {
     locale?: SiteLocale;
 } = {}) {
     return localizeTree((<div className="detail-page">
-      <ServiceDetailHero title="IBM Planning Analytics & Budget Planning" tagline="Plan budgets and forecasts together." description="We build financial models in IBM Planning Analytics and TM1 for budgeting, rolling forecasts, workforce planning and consolidation." bullets={[
+      <ServiceDetailHero title="IBM Planning Analytics & Budget Planning" tagline="Plan budgets and forecasts together." description="We provide budget planning consulting in Turkey and the United States. We build models in IBM Planning Analytics (TM1) for budgeting, rolling forecasts, workforce planning and consolidation." bullets={[
             "Driver-based planning in real time",
             "Multi-entity financial consolidation",
             "Scenario modelling for leadership",

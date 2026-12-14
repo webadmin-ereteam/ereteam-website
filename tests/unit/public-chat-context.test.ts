@@ -14,6 +14,7 @@ describe("public assistant product and service coverage", () => {
   it("retains both planning and data observability in English", async () => {
     const context = await buildChatContext("en");
     expect(context).toContain("IBM Planning Analytics");
+    expect(context).toContain("consulting in Turkey and the United States");
     expect(context).toContain("AI-powered data observability, quality and governance");
     expect(context).toContain("/products/obserian");
     expect(context).toContain("/services/financial-performance-intelligence");
@@ -22,6 +23,7 @@ describe("public assistant product and service coverage", () => {
     const context = await buildChatContext("tr");
     expect(context).toContain("yapay zekâ destekli veri gözlemlenebilirliği");
     expect(context).toContain("Finansal Performans");
+    expect(context).toContain("Türkiye’de ve ABD’de kurumsal bütçe planlama");
     expect(context).toContain("/tr/products/obserian");
     expect(context).toContain("/tr/rehberler");
     expect(context).not.toContain("AI-yüklü");

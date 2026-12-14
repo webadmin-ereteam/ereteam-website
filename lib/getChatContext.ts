@@ -1,3 +1,4 @@
+import buyerGuides from "@/content/website/buyer-guides.json";
 import { unstable_cache } from "next/cache";
 import { company, contact, industries, notableClients, services, products, pages } from "./siteData";
 import { getAllSuccessStories, getAllActiveJobPostings, getAllPartners, getPartnersBoard } from "./sanity/queries";
@@ -64,6 +65,7 @@ Ereteam is an enterprise data & analytics consultancy founded in ${company.found
 INDUSTRIES: ${industries.join(", ")}
 
 SERVICES:
+${buyerGuides.finance[locale].description}
 ${services.map((s, i) => `${i + 1}. ${translateText(s.title, locale)} — ${s.capabilities.map((capability) => translateText(capability, locale)).join(", ")} (${s.technologies.join(", ")})`).join("\n")}
 
 PRODUCTS:
@@ -105,6 +107,6 @@ RULES:
 
 export const getChatContext = unstable_cache(
   buildChatContext,
-  ["chat-context-v13"],
+  ["chat-context-v14"],
   { tags: [CHAT_CACHE_TAG, LINKEDIN_CACHE_TAG, SORO_CACHE_TAG], revalidate: SORO_REVALIDATE_SECONDS }
 );

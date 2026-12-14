@@ -145,6 +145,7 @@ export function serviceSchema(options: {
   description: string;
   path: string;
   serviceType: string;
+  areaServed?: string[];
 }) {
   return {
     "@context": "https://schema.org",
@@ -155,7 +156,7 @@ export function serviceSchema(options: {
     serviceType: options.serviceType,
     url: absoluteUrl(options.path),
     provider: { "@id": `${SITE_URL}/#organization` },
-    areaServed: ["United States", "Türkiye", "Europe", "Global"],
+    areaServed: options.areaServed ?? ["United States", "Türkiye", "Europe", "Global"],
   };
 }
 

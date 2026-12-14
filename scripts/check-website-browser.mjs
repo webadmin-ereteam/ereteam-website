@@ -285,7 +285,9 @@ async function checkNavigation(page) {
   assert.deepEqual(await visibleCases(), filtered);
 
   await visit(page, "/tr" + finance + "#budget-planning");
+  await checkLayout(page);
   await follow(page, language(page, "en"), finance + "#budget-planning");
+  await checkLayout(page);
   await page.locator('main nav a[href="#ibm-planning-analytics"]').click();
   await page.locator(`header nav a[href="/tr${finance}#ibm-planning-analytics"]:visible`).waitFor();
   await follow(page, language(page, "tr"), "/tr" + finance + "#ibm-planning-analytics");
