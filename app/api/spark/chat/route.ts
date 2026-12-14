@@ -1,3 +1,4 @@
+import { fromArea } from "@/lib/operations/traffic";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { verifySessionToken } from "@/lib/presales/session";
@@ -40,7 +41,7 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) return NextResponse.json({ error: "Geçersiz sorgu." }, { status: 400 });
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) return NextResponse.json({ error: "Sorgu planlayıcısı yapılandırılmamış." }, { status: 503 });
-    return NextResponse.json(await executeSparkChatQuery(parsed.data.question, apiKey, parsed.data.context));
+    return NextResponse.json(await fromArea("assistant", () => executeSparkChatQuery(parsed.data.question, apiKey, parsed.data.context)));
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.error("Spark chat error:", message);

@@ -139,3 +139,27 @@ the public catalog continues using the feed and preserved articles. The site
 automatically saves new and revised Soro articles to private Blob storage
 before reporting any database sync failure. The next successful sync restores
 those articles to PostgreSQL, including items no longer in the feed.
+
+## Daily checks and pre-release browser tests
+
+The protected Vercel cron /api/cron/health runs daily in the 13 UTC hour
+(16:00–16:59 Istanbul). It opens the production Spark page with an internal
+signed session and checks its heading, source and generation time. The site
+assistant receives a single synthetic planning question through the normal
+handler including its rate limits. The internal probe suppresses the exchange
+log and retains only success or failure. It never submits a lead. The public
+feed and article body are verified against the newest readable Soro article.
+Archive synchronization records its own success or failure and preserves the
+last successful timestamp even in an outage. Checks are stored in private
+Blob operations/v1/checks.json. No customer data or response text is retained.
+Status and alerts are visible only in Spark.
+
+The Vercel build command runs npm run build followed by npm run check:release.
+The latter uses a temporary copy of the production output, without the data
+cache or project secrets. Browser requests use local fixtures and simulated
+submissions. Failure stops the release. The suite covers English and Turkish,
+navigation, long text, short screens, CookieYes language, forms, history and
+chat retry. On macOS use a matching Playwright Chromium or supply a local
+PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH. On Vercel the Linux browser is packaged
+as a development dependency. Never load the fixture preload into the real
+production build or runtime.

@@ -763,3 +763,47 @@ After deployment, check the cron response storage flags and verify `/spark/login
 authorized call to `/api/cron/spark` before considering the installation live.
 Run `npm run build` and `git diff --check`; preserve unrelated worktree changes,
 especially user-owned changes in `PRESALES.md`.
+
+## Calculation details and bulk correction results
+
+“Nasıl hesaplanır?” explains the reporting period and filters of the executive
+overview. Record dialogs and the second Excel sheet (“Kapsam”) carry the
+applicable calculation, reporting period, source, Istanbul timestamp, filters
+and counts. The first worksheet (“Kayıtlar”) preserves the displayed data and
+sort order. Company targets stay company-wide. Monthly, weekly and historical
+calculations have their own date boundaries. Spark assistant explanations use
+the resolved query or snapshot scope independently of overview controls.
+These explanations and rows stay out of Groq follow-up context.
+
+Bulk hygiene responses distinguish verified, conflicting and failed records
+with bounded reasons. Only failed records still present can be selected for
+an explicit retry. A lost response never starts another write. Users can
+refresh without closing the dialog. Only a later, confirmed report of the
+same year and check can report how many issues remain. Missing groups and
+stale timestamps do not constitute success.
+
+## Spark-only operational status
+
+The signed Spark session authorizes GET /api/spark/status. The “Sistem durumu”
+panel hides in privacy mode. No messages or email are sent. The panel polls
+while visible every 15 minutes. The server reuses a result for up to five minutes.
+A missing or overdue daily run is displayed even if the scheduler stopped.
+Reports, article availability, assistant replies and archive synchronization
+are checked independently. See WEBSITE_AI.md for the daily service checks.
+
+The monthly limit is 5 GB. Alert levels are 70%, 90% and exhausted. When configured,
+the server reads the current project transfer estimate using only GET on the
+fixed Neon project endpoint with NEON_USAGE_PROJECT_ID and NEON_USAGE_API_KEY.
+Use only a project-scoped secret restricted to production. If unavailable,
+the most recent reading can be shown with its timestamp for up to 26 hours
+within the same UTC month. Otherwise the panel explicitly labels the sum of
+measured result sizes as an estimate. A provider quota denial takes priority.
+No provider response, API key, CRM content or SQL text is stored in telemetry.
+
+SiteTransferDaily contains UTC date, area, query count and approximate bytes
+of serialized results. Only successful calls count. Cached responses, writes
+to the monitoring table, protocol overhead and unrelated applications are
+excluded. The data starts at installation. The migration is additive and
+idempotent. On recovery the application can create the same table if absent.
+Portal reads and writes continue independently of telemetry availability.
+Daily maintenance retains the current day and up to 62 earlier days.

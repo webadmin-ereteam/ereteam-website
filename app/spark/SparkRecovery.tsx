@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { SparkReports } from "@/lib/spark/types";
 import { sparkLoginPath } from "@/lib/spark/sessionPath";
 import Dashboard from "./Dashboard";
+import { SystemStatus } from "./SystemStatus";
 
 export default function SparkRecovery({ year, liveYear, reason }: {
   year: number;
@@ -79,6 +80,7 @@ export default function SparkRecovery({ year, liveYear, reason }: {
           : reason === "missing" && year === liveYear ? "Güncel rapor henüz hazır değil. Bir süre sonra yeniden deneyin."
           : "Rapor yılını kontrol edin veya güncel rapora dönün."}
       </p>
+      <SystemStatus />
       <div className="mt-6 flex flex-wrap items-center gap-4 text-sm font-semibold">
         {eligible && <button type="button" onClick={openReport} disabled={busy || retrying}
           className="cursor-pointer rounded-xl bg-sky-200 px-4 py-3 text-slate-950 hover:bg-sky-100 disabled:cursor-wait">

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { measured } from "@/lib/operations/traffic";
 import { prisma } from "@/lib/presales/db";
 
 export type RateLimitResult = {
@@ -36,7 +37,7 @@ export async function consumeRateLimitBucket(
   }
 
   try {
-    const rows = await database.$queryRaw<Array<{ count: number; expiresAtMs: number }>>`
+    const query = database.$queryRaw<Array<{ count: number; expiresAtMs: number }>>`
       WITH bounds AS (
         SELECT
           to_timestamp(floor(extract(epoch FROM clock_timestamp()) * 1000 / ${windowMs}) * ${windowMs} / 1000.0) AT TIME ZONE 'UTC' AS "windowStart",
@@ -49,6 +50,11 @@ export async function consumeRateLimitBucket(
       RETURNING "count", (extract(epoch FROM "expiresAt") * 1000)::double precision AS "expiresAtMs"
     `;
 
+    const rows = key.startsWith("chat:") ? await measured("chat", query)
+      : key.startsWith("lead:") ? await measured("lead", query)
+      : key.startsWith("spark-chat:") ? await measured("assistant", query)
+      : key.startsWith("spark-hygiene-") ? await measured("hygiene", query)
+      : await query;
     const bucket = rows[0];
     if (!bucket) throw new Error("Rate-limit bucket was not returned");
     const retryAfterSeconds = Math.max(1, Math.ceil((bucket.expiresAtMs - Date.now()) / 1000));

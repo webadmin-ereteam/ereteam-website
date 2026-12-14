@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { verifySessionToken } from "@/lib/presales/session";
 import { getClientIp, rateLimit } from "@/lib/rateLimit";
+import type { HygieneReason } from "@/lib/spark/hygieneResults";
 import { editableHygieneProperties } from "@/lib/spark/hygiene";
 import { isReportingYear, istanbulParts, reportDateKey } from "@/lib/spark/time";
 import {
@@ -178,31 +179,37 @@ type Update = z.infer<typeof updateSchema>;
 type RecordRef = Update["records"][number];
 type Outcome = Pick<RecordRef, "objectType" | "id">;
 
-function stillEligible(change: Update, record: RecordRef, row: HubSpotObject, stages: StageMap, cancelled?: string) {
+function conflictReason(change: Update, record: RecordRef, row: HubSpotObject, stages: StageMap, cancelled?: string): HygieneReason | null {
   const p = row.properties;
   const { property, reportYear: year } = change;
   if (record.objectType === "Invoice") {
-    if (!cancelled || !isIncludedInvoice(row, cancelled) || !isReportingYear(p.hs_invoice_date, year)) return false;
+    if (!cancelled || !isIncludedInvoice(row, cancelled)) return "excludedInvoice";
+    if (!isReportingYear(p.hs_invoice_date, year)) return "year";
     if (property === "hs_invoice_status") {
-      return p.hs_invoice_status !== "paid" && (p.hs_invoice_status ?? null) === record.expectedStatus;
+      if (p.hs_invoice_status === "paid") return "alreadyPaid";
+      return (p.hs_invoice_status ?? null) === record.expectedStatus ? null : "invoiceStatus";
     }
   } else if (record.objectType === "Order") {
-    if (!isHubSpotOpenOrder(row, stages) || !isReportingYear(p.hs_processed_date, year)) return false;
+    if (!isHubSpotOpenOrder(row, stages)) return "inactiveOrder";
+    if (!isReportingYear(p.hs_processed_date, year)) return "year";
   } else {
     if (hubspotDealState(row, stages) !== "open"
-      || (p.hs_is_closed !== "false" && stages.get(p.dealstage ?? "")?.isClosed !== false)) return false;
-    if (property === "closedate" && !p.closedate) return record.expectedDate === null;
-    if (!isReportingYear(p.closedate, year)) return false;
+      || (p.hs_is_closed !== "false" && stages.get(p.dealstage ?? "")?.isClosed !== false)) return "inactiveDeal";
+    if (property === "closedate" && !p.closedate) return record.expectedDate === null ? null : "date";
+    if (!isReportingYear(p.closedate, year)) return "year";
     if (property === "closedate") {
-      return Boolean(record.expectedDate) && Date.parse(p.closedate!) === Date.parse(record.expectedDate!)
+      const sameOverdueDate = record.expectedDate && Date.parse(p.closedate!) === Date.parse(record.expectedDate)
         && reportDateKey(new Date(p.closedate!)) < reportDateKey(new Date());
+      return sameOverdueDate ? null : "date";
     }
     if (property === "amount") {
-      return p.deal_currency_code === change.currency && parseHubSpotAmount(p.amount, "amount") === 0
+      if (p.deal_currency_code !== change.currency) return "currency";
+      const empty = parseHubSpotAmount(p.amount, "amount") === 0
         && parseHubSpotAmount(p.amount_in_home_currency, "amount_in_home_currency") === 0;
+      return empty ? null : "amount";
     }
   }
-  return !(p[property] ?? "").split(";").some(value => value.trim());
+  return (p[property] ?? "").split(";").some(value => value.trim()) ? "changed" : null;
 }
 
 function matchesWrittenValue(change: Update, row: HubSpotObject, value: string, multiple: boolean) {
@@ -263,6 +270,9 @@ export async function PATCH(request: NextRequest) {
         return NextResponse.json({
           ok: false, updated: [], conflicts: refs.filter(row => byId.get(row.id) !== parsed.data.currency),
           failed: refs.filter(row => byId.get(row.id) === parsed.data.currency),
+          reasons: refs.map(ref => ({
+            ...ref, reason: !byId.has(ref.id) ? "missing" : byId.get(ref.id) === parsed.data.currency ? "mixedCurrency" : "currency",
+          })),
           error: "Deal bulunamadı veya para birimi değişti. Aynı para birimindeki kayıtları seçip yeniden deneyin.",
         }, { status: 409 });
       }
@@ -300,6 +310,11 @@ export async function PATCH(request: NextRequest) {
     const updated: Outcome[] = [];
     const conflicts: Outcome[] = [];
     const failed: Outcome[] = [];
+    const reasons: Array<Outcome & { reason: HygieneReason }> = [];
+    function assign(group: Outcome[], ref: Outcome, reason: HygieneReason) {
+      group.push(ref);
+      reasons.push({ ...ref, reason });
+    }
     const cancelled = catalogs.has("Invoice") ? validateInvoiceStatusProperty(catalogs.get("Invoice")!).cancelledValue : undefined;
     const [dealStages, orderStages] = await Promise.all([
       catalogs.has("Deal") ? fetchHubSpotStages("deals") : new Map(),
@@ -320,43 +335,45 @@ export async function PATCH(request: NextRequest) {
       // candidate even after a timeout or 207 because a subset may have changed.
       for (let offset = 0; offset < records.length; offset += 10) {
         const batch = records.slice(offset, offset + 10);
-        const fresh = await fetchHubSpotObjectsByIds(type, batch.map(row => row.id), fields).catch(() => []);
-        const current = new Map(fresh.map(row => [row.id, row]));
+        const fresh = await fetchHubSpotObjectsByIds(type, batch.map(row => row.id), fields).catch(() => null);
+        const current = new Map(fresh?.map(row => [row.id, row]));
         const candidates: Outcome[] = [];
         for (const record of batch) {
           const ref = { objectType, id: record.id };
           const row = current.get(record.id);
-          if (!row) { failed.push(ref); continue; }
+          if (!row) { assign(failed, ref, fresh ? "missing" : "unreadable"); continue; }
           try {
-            if (stillEligible(change, record, row, stages, cancelled)) candidates.push(ref);
-            else conflicts.push(ref);
+            const reason = conflictReason(change, record, row, stages, cancelled);
+            if (reason) assign(conflicts, ref, reason);
+            else candidates.push(ref);
           } catch {
-            failed.push(ref);
+            assign(failed, ref, "invalid");
           }
         }
         if (!candidates.length) continue;
-        await updateHubSpotObjectPropertiesBatch(type, candidates.map(({ id }) => ({
+        const acknowledged = await updateHubSpotObjectPropertiesBatch(type, candidates.map(({ id }) => ({
           id, properties: { [propertyName]: value },
-        }))).catch(() => undefined);
+        }))).then(() => true, () => false);
         const verified = await fetchHubSpotObjectsByIds(type, candidates.map(row => row.id), verifyFields).catch(() => []);
         const byId = new Map(verified.map(row => [row.id, row]));
         for (const ref of candidates) {
           const row = byId.get(ref.id);
-          if (row && matchesWrittenValue(change, row, value, multiple)) updated.push(ref);
-          else failed.push(ref);
+          if (!row) assign(failed, ref, "readback");
+          else if (matchesWrittenValue(change, row, value, multiple)) assign(updated, ref, "verified");
+          else assign(failed, ref, acknowledged ? "mismatch" : "write");
         }
       }
     }));
     const status = updated.length ? 200 : failed.length ? 503 : 409;
     return NextResponse.json({
       ok: !conflicts.length && !failed.length, property: propertyName, values,
-      updated, conflicts, failed,
+      updated, conflicts, failed, reasons,
       error: status === 503 ? "Güncellemeler doğrulanamadı. Veriyi yenileyip kontrol edin."
         : status === 409 ? "Kayıtlar değişti. Veriyi yenileyin." : undefined,
     }, { status });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "HubSpot kaydı güncellenemedi." },
+      { error: "HubSpot kayıtları doğrulanamadı. Veriyi yenileyip kontrol edin." },
       { status: 503 },
     );
   }

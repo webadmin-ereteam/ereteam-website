@@ -18,7 +18,9 @@
     "test:spark-amplemarket": "tsx scripts/test-spark-amplemarket.ts",
     "prisma:generate": "prisma generate",
     "db:seed": "tsx prisma/seed.ts",
-    "postinstall": "npm run prisma:generate"
+    "postinstall": "npm run prisma:generate",
+    "test:website-browser": "node scripts/check-website-browser.mjs",
+    "check:release": "node scripts/check-release.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.48.0",
@@ -50,6 +52,7 @@
   },
   "devDependencies": {
     "@sanity/vision": "6.19.0",
+    "@sparticuz/chromium": "158.0.1",
     "@tailwindcss/postcss": "4.3.3",
     "@types/he": "^1.2.3",
     "@types/node": "^24",
@@ -60,6 +63,7 @@
     "dotenv": "^18.0.8",
     "eslint": "9.39.2",
     "eslint-config-next": "16.4.6",
+    "playwright": "1.62.1",
     "postcss": "^8",
     "prisma": "6.12.0",
     "sanity": "6.19.0",

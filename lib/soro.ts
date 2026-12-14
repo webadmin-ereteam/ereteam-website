@@ -1,4 +1,5 @@
 import "server-only";
+import { fromArea, measured } from "@/lib/operations/traffic";
 import { isDeepStrictEqual } from "node:util";
 import Parser from "rss-parser";
 import { publicArticles } from "@/lib/website/article-editorial";
@@ -35,7 +36,7 @@ async function archiveIndex(sync: boolean) {
   if (!sync && index && Date.now() < index.expires) return index.headers;
   if (!sync && Date.now() < retryAfter) return undefined;
   try {
-    const headers = (await readArticleHeaders()).map(a => ({ ...a, aliases: [...a.aliases].sort() }));
+    const headers = (await measured("list", readArticleHeaders())).map(a => ({ ...a, aliases: [...a.aliases].sort() }));
     index = { headers, expires: Date.now() + 300_000 };
     retryAfter = 0;
     return headers;
@@ -105,7 +106,7 @@ async function loadCatalog(sync: boolean) {
     }
     if (changes.length) {
       try {
-        await persistArticles(changes);
+        await measured("list", persistArticles(changes));
         index = undefined; // read back immutable slugs and any concurrently added aliases
       } catch {
         if (sync) throw new Error("Article archive write failed");
@@ -115,7 +116,7 @@ async function loadCatalog(sync: boolean) {
   }
   return {
     headers, feed: new Map([...recovery, ...incoming].map(a => [a.id, a])),
-    unavailable: !incoming.length && !persisted,
+    unavailable: !incoming.length && !persisted, latestIncoming: incoming.find(a => !articleRedirects[a.slug]),
   };
 }
 
@@ -138,7 +139,7 @@ async function articlesFor(source: Awaited<ReturnType<typeof catalog>>, slug?: s
   });
   if (missing.length && Date.now() >= retryAfter) {
     try {
-      for (const a of await readArticleBodies(missing.map(a => a.id))) {
+      for (const a of await measured("list", readArticleBodies(missing.map(a => a.id)))) {
         bodies.set(a.id, a);
         archivedBodies.set(a.id, a);
         if (archivedBodies.size > 256) archivedBodies.delete(archivedBodies.keys().next().value!);
@@ -164,7 +165,11 @@ function findAlias(headers: ArticleHeader[], path: string) {
   return found && (headers.find(a => a.slug === articleRedirects[found.slug]) ?? found);
 }
 
-export async function resolveSoroArticle(slug: string) {
+export function resolveSoroArticle(slug: string) {
+  return fromArea("article", () => resolveDetail(slug));
+}
+
+async function resolveDetail(slug: string) {
   const source = await catalog();
   const article = (await articlesFor(source, slug))[0];
   const alias = article ? undefined : findAlias(source.headers, slug);
@@ -175,7 +180,14 @@ export async function getSoroArticle(slug: string) { return (await resolveSoroAr
 export async function getArticleByAlias(path: string) { return findAlias((await catalog()).headers, path); }
 
 export async function syncArticleArchive() {
-  const { headers } = await loadCatalog(true);
+  const { headers } = await fromArea("sync", () => loadCatalog(true));
   const published = headers.filter(a => !articleRedirects[a.slug]);
   return { articles: published.length, latest: published[0]?.publishedAt };
+}
+
+// The daily probe must distinguish an upstream outage from a healthy archive.
+// Use the same stable slugs and editorial redirects as the public catalog.
+export async function checkArticleSource() {
+  const { latestIncoming: article } = await catalog();
+  return article && { slug: article.slug, publishedAt: article.publishedAt };
 }

@@ -1,3 +1,4 @@
+import { measured } from "@/lib/operations/traffic";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/presales/db";
 import { revalidateTag, unstable_cache } from "next/cache";
@@ -24,10 +25,10 @@ const snapshotYear = (snapshot: SparkSnapshot) => Number(snapshot.data.reportDat
 const annualSnapshotId = (year: number) => `year:${year}`;
 
 const readSparkSnapshot = unstable_cache(async (id: string) => {
-  const snapshot = await prisma.sparkDashboardSnapshot.findUnique({
+  const snapshot = await measured("spark", prisma.sparkDashboardSnapshot.findUnique({
     where: { id },
     select: { payload: true },
-  });
+  }));
   if (!snapshot) throw new Error("Spark snapshot henüz oluşturulmadı.");
   const parsed = parseSnapshot(snapshot.payload);
   if (id.startsWith("year:") && annualSnapshotId(snapshotYear(parsed)) !== id) {
@@ -38,13 +39,13 @@ const readSparkSnapshot = unstable_cache(async (id: string) => {
 
 // Keep report JSON on the database server when populating the year selector.
 export async function readSparkIndex() {
-  const rows = await prisma.$queryRaw<{ id: string; date: string | null }[]>`
+  const rows = await measured("spark", prisma.$queryRaw<{ id: string; date: string | null }[]>`
     SELECT "id", "payload" #>> '{data,reportDate}' AS "date"
     FROM "SparkDashboardSnapshot"
     WHERE ("id" = 'current' OR "id" LIKE 'year:%')
       AND jsonb_typeof("payload" #> '{data,generatedAt}') = 'string'
       AND ("payload" #>> '{data,generatedAt}') <> ''
-  `;
+  `);
   const years = new Set<number>();
   let currentYear: number | null = null;
   for (const { id, date } of rows) {
@@ -87,19 +88,19 @@ const REFRESH_LEASE_SECONDS = 10 * 60;
 
 async function acquireRefreshLease() {
   const token = randomUUID();
-  const rows = await prisma.$queryRaw<Array<{ id: string }>>`
+  const rows = await measured("refresh", prisma.$queryRaw<Array<{ id: string }>>`
     INSERT INTO "SparkDashboardSnapshot" ("id", "payload", "generatedAt", "updatedAt")
     VALUES ('refresh-lease', jsonb_build_object('token', ${token}::text), now(), now())
     ON CONFLICT ("id") DO UPDATE SET "payload" = EXCLUDED."payload", "generatedAt" = now(), "updatedAt" = now()
     WHERE "SparkDashboardSnapshot"."generatedAt" < now() - make_interval(secs => ${REFRESH_LEASE_SECONDS})
-    RETURNING "id"`;
+    RETURNING "id"`);
   return rows.length > 0 ? token : null;
 }
 
 async function releaseRefreshLease(token: string) {
-  await prisma.$executeRaw`
+  await measured("refresh", prisma.$executeRaw`
     DELETE FROM "SparkDashboardSnapshot"
-    WHERE "id" = 'refresh-lease' AND "payload"->>'token' = ${token}::text`;
+    WHERE "id" = 'refresh-lease' AND "payload"->>'token' = ${token}::text`);
 }
 
 // One lock and a single transaction for manual refresh, cron and recovery.
@@ -117,28 +118,28 @@ export async function persistSparkReport(report: SparkReports, liveYear: number,
   }
 
   const saved = await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(${SNAPSHOT_WRITE_LOCK})::text AS locked`;
+    await measured("refresh", tx.$queryRaw`SELECT pg_advisory_xact_lock(${SNAPSHOT_WRITE_LOCK})::text AS locked`);
     let changed = false;
     for (const [id, snapshot] of entries) {
       const generatedAt = new Date(snapshot.data.generatedAt);
-      const stored = await tx.sparkDashboardSnapshot.findUnique({ where: { id }, select: { generatedAt: true } });
+      const stored = await measured("refresh", tx.sparkDashboardSnapshot.findUnique({ where: { id }, select: { generatedAt: true } }));
       if (stored && stored.generatedAt >= generatedAt) {
         if (id === CURRENT_SNAPSHOT_ID && !verify) return false;
         continue;
       }
       const payload = snapshot as unknown as Prisma.InputJsonValue;
-      await tx.sparkDashboardSnapshot.upsert({
+      await measured("refresh", tx.sparkDashboardSnapshot.upsert({
         select: { id: true }, where: { id }, create: { id, payload, generatedAt }, update: { payload, generatedAt },
-      });
+      }));
       changed = true;
     }
     return changed;
   }, { timeout: 15_000 });
   if (saved) revalidateTag(SNAPSHOT_TAG, { expire: 0 });
   if (verify) {
-    const rows = await prisma.sparkDashboardSnapshot.findMany({
+    const rows = await measured("refresh", prisma.sparkDashboardSnapshot.findMany({
       where: { id: { in: entries.map(([id]) => id) } }, select: { id: true, generatedAt: true },
-    });
+    }));
     for (const [id, snapshot] of entries) {
       if (!rows.some(r => r.id === id && r.generatedAt >= new Date(snapshot.data.generatedAt))) {
         throw new Error("Spark kayıt doğrulaması başarısız.");
@@ -215,9 +216,9 @@ async function refresh() {
         const saved = await persistSparkReport(winner, liveYear, enabled);
         database = true;
         if (!saved && !enabled) {
-          const stored = await prisma.sparkDashboardSnapshot.findUnique({
+          const stored = await measured("refresh", prisma.sparkDashboardSnapshot.findUnique({
             where: { id: CURRENT_SNAPSHOT_ID }, select: { payload: true },
-          });
+          }));
           if (!stored) throw new Error("Güncel rapor bulunamadı.");
           snapshot = parseSnapshot(stored.payload);
         }

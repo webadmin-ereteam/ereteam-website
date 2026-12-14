@@ -42,6 +42,7 @@ import {
   type SparkObjectType,
 } from "./chatKnowledge";
 import { domainGroup, overviewFilters } from "./overview";
+import { calculationRules, calendarPeriod, overviewLabel, revenueRule, type CalculationScope } from "./calculation";
 
 type ObjectType = SparkObjectType;
 type FlatRecord = Record<string, string> & { _id: string; _url: string; _object: ObjectType };
@@ -159,8 +160,8 @@ export type SparkChatContextItem = {
 export type SparkChatExecutionResult =
   | { kind: "metric"; title: string; value: number; formattedValue: string; recordCount: number; interpretation: string; queryContext: SparkChatQueryContext; queriedAt: string; source: "live_hubspot" }
   | { kind: "breakdown"; title: string; groupLabel: string; items: Array<{ key: string; label: string; value: number; formattedValue: string; recordCount: number }>; summary: string; recordCount: number; interpretation: string; queryContext: SparkChatQueryContext; queriedAt: string; source: "live_hubspot" }
-  | { kind: "text"; title: string; text: string; queriedAt: string; source: "planner_knowledge" | "dashboard_snapshot" | "live_hubspot" }
-  | { kind: "records"; title: string; objectLabel: string; totalRecords: number; shownRecords: number; interpretation: string; queryContext: SparkChatQueryContext; columns: Array<{ key: string; label: string; format: "currency" | "date" | "text" }>; records: Array<{ id: string; url: string; values: Record<string, string> }>; queriedAt: string; source: "live_hubspot" };
+  | { kind: "text"; title: string; text: string; interpretation?: string; snapshotLabel?: string; queriedAt: string; source: "planner_knowledge" | "dashboard_snapshot" | "live_hubspot" }
+  | { kind: "records"; title: string; objectLabel: string; calculation?: CalculationScope; totalRecords: number; shownRecords: number; interpretation: string; queryContext: SparkChatQueryContext; columns: Array<{ key: string; label: string; format: "currency" | "date" | "text" }>; records: Array<{ id: string; url: string; values: Record<string, string> }>; queriedAt: string; source: "live_hubspot" };
 type DateRange = { start: string; endExclusive: string; label: string };
 
 function dateParts(date: Date) {
@@ -965,7 +966,13 @@ export function sparkChatMatchesFilter(record: Record<string, string>, filter: z
 
 function labelMap(catalog: HubSpotProperty[]) {
   const labels = new Map([...catalog.map((property) => [property.name, property.label] as const), ["_owner_name", "Owner"], ["_stage_label", "Stage"]]);
-  labels.set("hs_processed_date", "Tarih");
+  labels.set("hs_processed_date", "Planlanan fatura tarihi");
+  labels.set("createdate", "Oluşturulma tarihi");
+  labels.set("closedate", "Kapanış tarihi");
+  labels.set("_is_open", "Açık");
+  labels.set("_is_closed", "Kapalı");
+  labels.set("_is_won", "Kazanıldı");
+  labels.set("hs_projected_amount_in_home_currency", "Ağırlıklı tutar (USD)");
   labels.set("hs_invoice_date", "Fatura tarihi");
   labels.set("hs_due_date", "Vade tarihi");
   labels.set("hs_homecurrency_amount", "Tutar (USD)");
@@ -1014,36 +1021,63 @@ function formatPlanDate(value: string, endExclusive = false) {
   return new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
-function interpretation(plan: QueryPlan, catalog: HubSpotProperty[]) {
-  const labels = labelMap(catalog);
-  const dateProperty = plan.object === "deals"
-    ? plan.filters.find((filter) => filter.property === "createdate" || filter.property === "closedate")?.property
-    : plan.filters.find((filter) => filter.property === dateProperties[plan.object] || filter.property === SPARK_CHAT_KNOWLEDGE.invoiceDueDate.property)?.property
-      ?? dateProperties[plan.object];
-  const start = dateProperty ? plan.filters.find((filter) => filter.property === dateProperty && filter.operator === "gte")?.value : null;
-  const end = dateProperty ? plan.filters.find((filter) => filter.property === dateProperty && filter.operator === "lt")?.value : null;
-  const bounds = start && end ? `${formatPlanDate(start)}–${formatPlanDate(end, true)}`
-    : end ? `${formatPlanDate(end)} öncesi` : start ? `${formatPlanDate(start)} ve sonrası` : "Tüm tarihler";
-  const period = dateProperty === SPARK_CHAT_KNOWLEDGE.invoiceDueDate.property ? `Vade tarihi ${bounds}` : bounds;
-  const measure = plan.responseType === "records" ? "Kayıt listesi"
-    : plan.aggregate?.operation === "count" ? "Kayıt sayısı"
-    : plan.aggregate?.operation === "average" ? "Ortalama USD tutarı" : "Toplam USD tutarı";
-  const filterValue = (filter: QueryPlan["filters"][number]) => {
-    const value = filter.value ?? filter.values?.join(", ") ?? "";
-    if (filter.operator === "neq") return `${value} değil`;
-    if (filter.operator === "not_contains") return `${value} hariç`;
-    if (filter.operator === "contains") return `${value} içerir`;
-    if (filter.operator === "is_empty") return "boş";
-    if (filter.operator === "not_empty") return "dolu";
-    return value || filter.operator;
+function describeFilter(filter: QueryPlan["filters"][number], labels: Map<string, string>) {
+  const { property, operator } = filter;
+  const name = labels.get(property) ?? property;
+  const valueLabel = (value: string) => {
+    if (dateFields.has(property)) return formatPlanDate(value);
+    if (property === "country") return sparkBreakdownValueLabel(canonicalSparkCountry(value) ?? value);
+    if (property === "dealtype" || property === "_revenue_group") return sparkBreakdownValueLabel(value);
+    if (property.startsWith("_is_")) return value === "true" ? "evet" : "hayır";
+    return value;
   };
-  const otherFilters = plan.filters
-    .filter((filter) => filter.property !== dateProperty)
-    .slice(0, 3)
-    .map((filter) => `${labels.get(filter.property) ?? filter.property}: ${filterValue(filter)}`);
-  if (plan.associatedDealFilters.length) otherFilters.push("Bağlı deal filtresi uygulandı");
-  if (plan.groupBy) otherFilters.push(`Kırılım: ${labels.get(plan.groupBy) ?? plan.groupBy}`);
-  return [objectNames[plan.object], period, measure, ...otherFilters].join(" · ");
+  const value = filter.value == null ? "" : valueLabel(filter.value);
+  const values = (filter.values ?? []).map(valueLabel);
+  const meaning = {
+    eq: value, neq: value + " hariç", contains: value + " içerir", not_contains: value + " içermez",
+    is_empty: "boş", not_empty: "dolu", between: values.join(" – "), in: values.join(" veya "),
+    gt: "> " + value, gte: "≥ " + value, lt: "< " + value, lte: "≤ " + value,
+  }[operator];
+  return name + " " + meaning;
+}
+
+// Describe the resolved query, including associated filters. Nothing here is
+// inferred from dashboard state or from the returned records.
+function planScope(plan: QueryPlan, catalogs: Record<ObjectType, HubSpotProperty[]>): CalculationScope {
+  const labels = labelMap(catalogs[plan.object]);
+  const dateFilters = plan.filters.filter(filter => dateFields.has(filter.property));
+  const periods: string[] = [];
+  for (const property of new Set(dateFilters.map(filter => filter.property))) {
+    const same = dateFilters.filter(filter => filter.property === property);
+    const start = same.find(filter => filter.operator === "gte")?.value;
+    const end = same.find(filter => filter.operator === "lt")?.value;
+    if ((start || end) && same.length === Number(!!start) + Number(!!end)) {
+      const range = start && end ? `${formatPlanDate(start)} – ${formatPlanDate(end, true)}`
+        : end ? `${formatPlanDate(end)} öncesi` : `${formatPlanDate(start!)} ve sonrası`;
+      periods.push(labels.get(property) + " " + range);
+    } else {
+      periods.push(...same.map(filter => describeFilter(filter, labels)));
+    }
+  }
+  const filters = plan.filters.filter(filter => !dateFields.has(filter.property))
+    .filter(filter => !(plan.object === "orders" && filter.property === "_is_open" && filter.value === "true"))
+    .map(filter => describeFilter(filter, labels));
+  if (plan.object !== "deals" && plan.associatedDealFilters.length) {
+    const dealLabels = labelMap(catalogs.deals);
+    filters.push("Bağlı fırsat · " + plan.associatedDealFilters.map(filter => describeFilter(filter, dealLabels)).join(", "));
+  }
+  const selection = filters.length ? filters.join(" · ") : "Tüm şirket";
+  const measure = plan.responseType === "records" ? "Kayıt listesi"
+    : !plan.aggregate || plan.aggregate.operation === "count" ? "Kayıt sayısı"
+    : plan.aggregate?.operation === "average" ? "Ortalama USD tutarı" : "Toplam USD tutarı";
+  const basis = plan.object === "invoices" ? "İptal edilmemiş faturalar"
+    : plan.object === "orders" ? "Açık siparişler" : "Fırsatlar";
+  const group = plan.groupBy ? (labels.get(plan.groupBy) ?? plan.groupBy) + " kırılımı" : "";
+  const overlap = plan.groupBy && SPARK_CHAT_KNOWLEDGE.filterContracts.multiValueProperties.some(p => p === plan.groupBy);
+  const formula = [basis, measure, group, overlap && calculationRules.overlap,
+    plan.metricKind === "weighted_pipeline" && calculationRules.weighted,
+    plan.object === "orders" && calculationRules.overdue].filter(Boolean).join(" · ");
+  return { period: periods.join(" · ") || "Tüm tarihler", selection, formula };
 }
 
 class InvalidAmounts extends Error {
@@ -1073,8 +1107,8 @@ async function dashboardAnswer(question: string, metric: SparkDashboardMetricKin
   const { year, country, domain, revenue } = scope;
   const { getSparkReport, getBackupReport } = await import("./cache");
   let unavailable = false;
-  const report = await getSparkReport(year).catch(() => { unavailable = true; return null; })
-    ?? await getBackupReport(year).catch(() => { unavailable = true; return null; });
+  const primary = await getSparkReport(year).catch(() => { unavailable = true; return null; });
+  const report = primary ?? await getBackupReport(year).catch(() => { unavailable = true; return null; });
   if (!report || Number(report.snapshot.data.reportDate.slice(0, 4)) !== year) {
     return answer(`${year} yıllık rapor`, unavailable ? `${year} raporu şu anda okunamıyor.` : `${year} raporu bulunamadı.`);
   }
@@ -1089,7 +1123,18 @@ async function dashboardAnswer(question: string, metric: SparkDashboardMetricKin
     guaranteed_coverage: "Garanti revenue coverage",
     forecast_coverage: "Forecast coverage",
   }[metric]].filter(Boolean).join(" · ");
-  const reply = (text: string) => answer(title, text, data.generatedAt);
+  const hasTarget = !!sourceState?.budget?.ok && Number.isFinite(data.target) && data.target > 0;
+  const rules = calculationRules;
+  const formula = metric === "annual_target" ? rules.target
+    : metric === "annual_forecast" ? [rules.guaranteed, rules.forecast, rules.overdue].join(" ")
+    : metric === "remaining_target" ? [rules.guaranteed, hasTarget ? rules.remaining : rules.unavailable].join(" ")
+    : revenueRule(metric === "forecast_coverage", hasTarget, !overviewUnfiltered);
+  const scopeLabel = overviewLabel(country ?? "all", domainGroup(domain) ?? "all", revenue) || "Tüm şirket";
+  const reply = (text: string) => ({
+    ...answer(title, text, data.generatedAt),
+    snapshotLabel: primary ? "Kayıtlı rapor" : "Yedek rapor",
+    interpretation: [calendarPeriod(year), scopeLabel, formula].join(" · "),
+  });
   if (metric === "annual_target" && !overviewUnfiltered) {
     return reply("Bu kırılım için ayrı bir yıllık hedef tanımlı değil. Kapsama oranı şirket hedefine katkı olarak hesaplanır.");
   }
@@ -1105,7 +1150,7 @@ async function dashboardAnswer(question: string, metric: SparkDashboardMetricKin
     return reply(`Toplam forecast ${money(forecast)}. Faturalar ${money(invoice)}, açık siparişler ${money(orders)}, ağırlıklı pipeline ${money(weighted)}.`);
   }
   const { target } = data;
-  if (!sourceState?.budget?.ok || !Number.isFinite(target) || target <= 0) {
+  if (!hasTarget) {
     return reply(`${year} yıllık hedefi tanımlı değil veya okunamadı. Hedefe bağlı tutar ve oranlar hesaplanamıyor. Forecast ${money(forecast)}, garanti gelir ${money(guaranteed)}.`);
   }
   if (metric === "annual_target") return reply(`Yıllık Lisans + Servis hedefi ${money(target)}.`);
@@ -1251,9 +1296,10 @@ async function executeCompositeRevenueFromPlan(
   const metric = compositeMetricKind === "guaranteed_revenue"
     ? SPARK_CHAT_KNOWLEDGE.compositeMetrics.guaranteedRevenue
     : SPARK_CHAT_KNOWLEDGE.compositeMetrics.expectedRevenue;
-  const invoicePeriod = interpretation(invoices.resolvedPlan, catalogs.invoices).split(" · ")[1];
-  const orderPeriod = interpretation(orders.resolvedPlan, catalogs.orders).split(" · ")[1];
-  const period = invoicePeriod === orderPeriod ? invoicePeriod : `Faturalar ${invoicePeriod} · Açık siparişler ${orderPeriod}`;
+  const invoiceScope = planScope(invoices.resolvedPlan, catalogs);
+  const orderScope = planScope(orders.resolvedPlan, catalogs);
+  const scope = invoiceScope.selection === orderScope.selection ? invoiceScope.selection
+    : `Faturalar ${invoiceScope.selection} · Siparişler ${orderScope.selection}`;
   // Compute the unique-row total before grouping. A record can have multiple
   // vendors or revenue types, so summing group totals would inflate it.
   const rows = [...invoices.filtered, ...orders.filtered];
@@ -1270,7 +1316,12 @@ async function executeCompositeRevenueFromPlan(
     kind: "breakdown", title: metric.label, groupLabel, items,
     summary: `${metric.label} ${money(total.value)}. Faturalanan ${money(invoice.value)}, açık siparişler ${money(order.value)}.`,
     recordCount: total.recordCount,
-    interpretation: `${period} · Toplam USD tutarı${groupBy ? ` · ${groupLabel} kırılımı` : ""}`,
+    interpretation: [invoiceScope.period, invoiceScope.period !== orderScope.period && orderScope.period, scope,
+      metric.label + " = iptal edilmemiş faturalar + açık siparişler.",
+      calculationRules.overdue,
+      groupBy && groupLabel + " kırılımı",
+      groupBy && SPARK_CHAT_KNOWLEDGE.filterContracts.multiValueProperties.some(p => p === groupBy) && calculationRules.overlap,
+    ].filter(Boolean).join(" · "),
     queryContext: { ...queryContext(invoices.resolvedPlan), metricKind: compositeMetricKind },
     queriedAt: new Date().toISOString(), source: "live_hubspot",
   };
@@ -1374,7 +1425,8 @@ function breakdownItems(resolvedPlan: QueryPlan, filtered: FlatRecord[], operati
 async function executePlannedSparkQuery(plan: QueryPlan, catalogs: Record<ObjectType, HubSpotProperty[]>): Promise<SparkChatExecutionResult> {
   const { filtered, resolvedPlan, valid } = await loadPlanRows(plan, catalogs);
   const queriedAt = new Date().toISOString();
-  const planInterpretation = interpretation(resolvedPlan, catalogs[resolvedPlan.object]);
+  const calculation = planScope(resolvedPlan, catalogs);
+  const planInterpretation = [calculation.period, calculation.selection, calculation.formula].join(" · ");
   const compactQuery = queryContext(resolvedPlan);
   if (resolvedPlan.responseType === "metric") {
     const operation = resolvedPlan.aggregate?.operation ?? "count";
@@ -1404,6 +1456,7 @@ async function executePlannedSparkQuery(plan: QueryPlan, catalogs: Record<Object
     objectLabel: objectNames[resolvedPlan.object],
     totalRecords: filtered.length,
     shownRecords: shown.length,
+    calculation,
     interpretation: planInterpretation,
     queryContext: compactQuery,
     columns: fields.map((key) => ({ key, label: labels.get(key) ?? key, format: key.includes("amount") ? "currency" : key.includes("date") ? "date" : "text" })),

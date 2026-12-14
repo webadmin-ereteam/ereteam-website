@@ -1,3 +1,4 @@
+import { writeStatus } from "@/lib/operations/state";
 import { timingSafeEqual } from "node:crypto";
 import { syncArticleArchive } from "@/lib/soro";
 export const dynamic = "force-dynamic";
@@ -9,9 +10,11 @@ export async function GET(request: Request) {
   try {
     const archive = await syncArticleArchive();
     const syncedAt = new Date().toISOString();
+    await writeStatus({ archive: { at: syncedAt, ok: true } }).catch(() => console.warn("Archive health marker unavailable"));
     console.info("Article archive synchronized", { syncedAt, articles: archive.articles });
     return Response.json({ ...archive, syncedAt, persisted: true }, { headers });
   } catch {
+    await writeStatus({ archive: { at: new Date().toISOString(), ok: false } }).catch(() => console.warn("Archive health marker unavailable"));
     console.warn("Article archive synchronization failed", { failedAt: new Date().toISOString() });
     return Response.json({ persisted: false, error: "Article archive synchronization failed" }, { status: 503, headers });
   }

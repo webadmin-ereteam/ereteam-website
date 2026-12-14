@@ -357,3 +357,13 @@ model WebsiteArticle {
   publishedAt DateTime? @db.Timestamptz
   updatedAt   DateTime @default(now()) @db.Timestamptz
 }
+
+// Aggregate estimates only. No query text, identifiers or source records.
+model SiteTransferDaily {
+  day     DateTime @db.Date
+  area    String   @db.VarChar(16)
+  queries BigInt
+  bytes   BigInt
+
+  @@id([day, area])
+}

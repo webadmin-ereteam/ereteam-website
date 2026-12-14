@@ -7,6 +7,8 @@ import styles from "./sparkChat.module.css";
 
 import type { SparkChatExecutionResult as QueryResult } from "@/lib/spark/chat";
 import { compactContext, sparkContextLimits, type SparkChatHistoryItem as HistoryItem } from "@/lib/spark/chatContext";
+import { recordWorkbook } from "@/lib/spark/recordWorkbook";
+import { sparkTimestamp } from "@/lib/spark/calculation";
 import { sparkLoginPath, sparkSessionExpired } from "@/lib/spark/sessionPath";
 
 type Column = Extract<QueryResult, { kind: "records" }>["columns"][number];
@@ -36,7 +38,7 @@ function dataFileDate() {
 
 function ResultView({ result }: { result: QueryResult }) {
   const [exporting, setExporting] = useState(false);
-  const time = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }).format(new Date(result.queriedAt));
+  const time = sparkTimestamp(result.queriedAt);
   if (result.kind === "metric") return (
     <section className={styles.metricResult}>
       <span>{result.title}</span>
@@ -54,7 +56,11 @@ function ResultView({ result }: { result: QueryResult }) {
     </section>
   );
   if (result.kind === "text") return (
-    <section className={styles.textResult}><span>{result.title}</span><p>{result.text}</p><small>Yanıt {time}</small></section>
+    <section className={styles.textResult}>
+      <span>{result.title}</span><p>{result.text}</p>
+      {result.interpretation && <p className={styles.interpretation}>{result.interpretation}</p>}
+      <small>{result.snapshotLabel ?? "Yanıt"} · {time}</small>
+    </section>
   );
   const exportExcel = async () => {
     if (!result.records.length || exporting) return;
@@ -78,8 +84,11 @@ function ResultView({ result }: { result: QueryResult }) {
         return row;
       }));
       worksheet["!cols"] = [...result.columns.map((column) => ({ wch: column.format === "currency" ? 16 : column.format === "date" ? 14 : 26 })), { wch: 48 }];
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Kayıtlar");
+      const workbook = recordWorkbook(XLSX.utils, worksheet, {
+        title: result.title, source: "Canlı HubSpot sorgusu", updated: result.queriedAt,
+        shown: result.records.length, matched: result.totalRecords, period: result.calculation?.period,
+        selection: result.calculation?.selection, explanation: result.calculation?.formula ?? result.interpretation,
+      });
       const scope = result.title.toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
       XLSX.writeFile(workbook, `spark-chat-${scope || "kayitlar"}-${dataFileDate()}.xlsx`, { compression: true });
     } finally {
@@ -150,8 +159,8 @@ export default function SparkChatWidget() {
 
   return <div className={styles.shell}>
     <AnimatePresence>{open && <motion.section className={styles.panel} initial={{ opacity: 0, y: 18, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 18, scale: .97 }} transition={{ duration: .2 }} aria-label="Spark veri asistanı">
-      <header className={styles.header}><div className={styles.identity}><span className={styles.icon}><Database size={17} /></span><div><b>Revenue Data Assistant</b><small>HubSpot ve rapor verileri</small></div></div><button type="button" onClick={close} aria-label="Asistanı kapat"><X size={19} /></button></header>
-      <div className={styles.scope}><Bot size={16} /><span>Groq yalnızca soruyu sorguya çevirir. Canlı sorgular HubSpot’tan, rapor metrikleri son kayıtlı rapordan gelir.</span></div>
+      <header className={styles.header}><div className={styles.identity}><span className={styles.icon}><Database size={17} /></span><div><b>Revenue Data Assistant</b><small>HubSpot ve rapor verileri · İstanbul saati</small></div></div><button type="button" onClick={close} aria-label="Asistanı kapat"><X size={19} /></button></header>
+      <div className={styles.scope}><Bot size={16} /><span>Groq yalnızca soruyu sorguya çevirir. Özet filtreleri buraya taşınmaz. Dönemi ve filtreleri soruda belirtin.</span></div>
       <div className={styles.messages} aria-live="polite">
         {!history.length && <div className={styles.suggestions}><p>Tek bir değer veya kayıt listesi sorabilirsin.</p>{suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => send(suggestion)}>{suggestion}</button>)}</div>}
         {history.map((item, index) => <div className={styles.queryBlock} key={`${item.question}-${index}`}><div className={styles.userMessage}>{item.question}</div>{item.result && <ResultView result={item.result} />}{item.error && <div className={styles.error}>{item.error} {item.error === sparkSessionExpired && <a href={sparkLoginPath(location.pathname + location.search)}>Giriş yap</a>}</div>}</div>)}

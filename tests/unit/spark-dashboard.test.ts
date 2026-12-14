@@ -8,6 +8,7 @@ import type { SparkData, SparkRecord } from "@/lib/spark/types";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("@/app/spark/SystemStatus", () => ({ SystemStatus: () => null }));
 vi.mock("next/image", () => ({ default: () => null }));
 
 const row = (id: string, objectType: SparkRecord["objectType"], amount: number): SparkRecord =>
