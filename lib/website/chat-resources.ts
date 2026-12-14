@@ -1,7 +1,8 @@
 import { planningPages } from "./planning";
 import buyerGuides from "@/content/website/buyer-guides.json";
 import { planningExampleContext } from "./planning-examples";
-import { localizedPath, type SiteLocale } from "./locales";
+import { qualityGuide } from "./data-quality-guide";
+import { englishPath, localizedPath, QUALITY_GUIDE, type SiteLocale } from "./locales";
 import type { SanitySuccessStory } from "../sanity/queries";
 
 const normalise = (value: string) => value.toLocaleLowerCase("tr-TR").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
@@ -32,11 +33,25 @@ export function planningChatContext(question: string, currentPage: string, local
 }
 
 export function observabilityChatContext(question: string, currentPage: string, locale: SiteLocale): string {
-  if (!/obserian|observability|gözlemlenebilir|gozlemlenebilir|data quality|veri kalitesi/i.test(question)
-    && !/\/products\/obserian/.test(currentPage)) return "";
+  const query = normalise(question);
+  const productTopic = /obserian|observability|gozlemlenebilir|data quality|veri kalite|veri mutabakat|data reconciliation/.test(query);
+  const onGuide = englishPath(currentPage.split(/[?#]/)[0]) === QUALITY_GUIDE;
+  if (!productTopic && !onGuide && !currentPage.includes("/products/obserian")) return "";
+  if (!productTopic && /budget|butce|planning|planlama|tm1/.test(query)) return "";
+  const asksForExample = /orne[kg]|siparis|mutabakat|example|reconcil|csv|order_id|orders?\b|10(497|517|533)/.test(query);
+  if ((onGuide && !productTopic) || asksForExample) {
+    const c = qualityGuide[locale];
+    return [
+      `\nPUBLISHED GUIDE WITH ILLUSTRATIVE DATA: ${c.title} (${localizedPath(QUALITY_GUIDE, locale)})`,
+      c.lead, c.finding, c.setup, c.boundary, c.demo,
+      `Obserian: ${localizedPath("/products/obserian", locale)}`,
+      c.tests.map(([name]) => name).join(", "),
+    ].join("\n").slice(0, 1_600);
+  }
   const guide = buyerGuides.obserian[locale];
+  const reference = qualityGuide[locale];
   const questions = guide.questions.map((faq) => ({ faq, score: relevance(question, `${faq.question} ${faq.answer}`) })).sort((a, b) => b.score - a.score).slice(0, 2);
-  return `\nPUBLISHED OBSERIAN EXPLANATION (${localizedPath("/products/obserian#data-observability", locale)}):\n${guide.intro}\n${questions.map(({ faq }) => `${faq.question} ${faq.answer}`).join("\n")}`.slice(0, 1_600);
+  return `\nPUBLISHED OBSERIAN EXPLANATION (${localizedPath("/products/obserian#data-observability", locale)}):\n${reference.title} (${localizedPath(QUALITY_GUIDE, locale)})\n${guide.intro}\n${questions.map(({ faq }) => `${faq.question} ${faq.answer}`).join("\n")}`.slice(0, 1_600);
 }
 
 export function storyChatContext(question: string, currentPage: string, locale: SiteLocale, stories: SanitySuccessStory[]): string {

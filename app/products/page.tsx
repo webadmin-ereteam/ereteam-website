@@ -17,7 +17,7 @@ const products = [
     {
         logo: "/logos/products/obserian.svg",
         name: "Obserian",
-        tagline: "Data Observability & Governance",
+        tagline: "Data Quality & Data Observability",
         href: "/products/obserian",
         externalHref: "https://obserian.com",
         image: "/images/editorial/product-obserian-v2.png",

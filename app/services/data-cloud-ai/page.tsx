@@ -15,6 +15,7 @@ const serviceAreas = [
         title: "Data Governance & Quality",
         content: "Identify who owns each data set, track where it comes from and define checks for missing or inconsistent values.",
         image: "/images/editorial/service-detail/data-governance-quality.jpg",
+        link: { href: "/products/obserian", label: "Data quality and data observability with Obserian" },
     },
     {
         title: "Predictive AI & Generative AI",

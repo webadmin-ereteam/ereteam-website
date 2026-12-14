@@ -1,0 +1,6 @@
+order_id,status,value
+10482,shipped,12.5
+10497,shipped,0.125
+10503,pending,5.0
+10517,pending,0.0
+10541,delivered,7.5

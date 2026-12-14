@@ -18,6 +18,12 @@ LinkedIn: https://www.linkedin.com/company/ereteam
 - Pharmeta, AI-powered product and customer data management: https://www.ereteam.com/products/pharmeta
 - Maturytics, data and analytics maturity assessment: https://www.ereteam.com/products/maturytics
 
+## Data quality and data observability
+
+- Obserian, veri kalitesi ve veri gözlemlenebilirliği platformu: https://www.ereteam.com/tr/products/obserian
+- Veri kalitesi araçlarını test etmek için temsili veri mutabakatı örneği: https://www.ereteam.com/tr/insights/veri-kalitesi-araclari
+- Testing data quality tools with illustrative order data: https://www.ereteam.com/insights/data-quality-tools
+
 ## Evidence and company information
 
 - Discover / Keşfet: https://www.ereteam.com/insights · https://www.ereteam.com/tr/insights

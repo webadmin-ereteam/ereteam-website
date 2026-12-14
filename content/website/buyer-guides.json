@@ -129,8 +129,8 @@
     "en": {
       "id": "data-observability",
       "eyebrow": "Understand the approach",
-      "title": "What is data observability, and where should you start?",
-      "intro": "Data observability helps teams notice changes in their data, investigate the cause and understand which downstream reports or workflows may be affected. It connects monitoring signals with data-quality checks, known dependencies and ownership so an alert can lead to an investigation.",
+      "title": "What is data observability and where do you start?",
+      "intro": "Data observability helps you investigate when data changed, where a problem started and which reports it could affect. If sales look low in the morning report, check the last refresh, look for missing orders and trace the tables that feed the report.",
       "checks": [
         {
           "label": "Data quality: is the data fit for use?",
@@ -151,16 +151,20 @@
           "answer": "A quality test checks a defined expectation. Observability brings those checks together with change signals and dependency context to help a team investigate issues. They work together; monitoring does not replace the business rules needed to decide whether data is correct."
         },
         {
-          "question": "What does Obserian bring to a data observability workflow?",
-          "answer": "Obserian brings monitoring, validation, data lineage, incident context and governance into one platform. Evaluate it against a representative data flow and the specific database, BI and deployment requirements of your environment. Use the official product pages to confirm current capabilities and connector scope."
+          "question": "What data quality checks does Obserian support?",
+          "answer": "Check for missing values, duplicates, invalid formats and out-of-range values. Use SQL for custom business rules and compare records across two data sources using a unique key."
         },
         {
-          "question": "How can we evaluate a data observability platform?",
-          "answer": "Choose a report or data flow with a clear owner. Define expected refresh times, quality rules and downstream dependencies. In the evaluation, test a late refresh, a failed validation and an investigation from alert to owner; agree the evidence you need before expanding the scope."
+          "question": "What does Obserian monitor for data observability?",
+          "answer": "Obserian learns a table’s expected refresh pattern and row count range from past loads. It monitors late refreshes, unusual changes in volume and schema changes such as added or removed columns and changes in data type."
         },
         {
-          "question": "Can we assess Obserian for an on-premises environment?",
-          "answer": "Obserian describes on-premises and cloud deployment options. Discuss your target environment, connectivity and access requirements during scoping. Supported connectors and deployment details should be confirmed for your architecture rather than assumed to be identical across environments."
+          "question": "Which databases and reporting tools can I connect?",
+          "answer": "Obserian supports monitoring and validation for sources including PostgreSQL, Oracle, SQL Server, MySQL, Teradata and BigQuery. Power BI and MicroStrategy connections provide catalog and lineage information. They do not validate report content directly. Coverage depends on configuration and permissions."
+        },
+        {
+          "question": "Do I have to move my data to the cloud?",
+          "answer": "No. Obserian can run on premises, in an air-gapped network or in the cloud. Review connectivity, permissions and network requirements for your environment before deployment."
         }
       ],
       "links": [
@@ -179,46 +183,62 @@
       ],
       "sources": [
         {
-          "href": "https://www.obserian.com/",
-          "label": "Obserian: official platform, capability and deployment information"
+          "href": "https://www.obserian.com/platform/data-validation/",
+          "label": "Validation and reconciliation"
+        },
+        {
+          "href": "https://www.obserian.com/platform/data-monitoring/",
+          "label": "Monitoring and profiling"
+        },
+        {
+          "href": "https://www.obserian.com/integrations/",
+          "label": "Supported integrations"
+        },
+        {
+          "href": "https://www.obserian.com/platform/quality-and-reliability/",
+          "label": "Quality scores and coverage"
         }
       ]
     },
     "tr": {
       "id": "data-observability",
-      "eyebrow": "Yaklaşımı tanıyın",
+      "eyebrow": "Ürün seçimi",
       "title": "Veri gözlemlenebilirliği nedir, nereden başlanır?",
-      "intro": "Veri gözlemlenebilirliği, verideki beklenmeyen değişiklikleri fark etmeyi, nedenini araştırmayı ve hangi rapor ya da iş akışlarının etkilenebileceğini anlamayı sağlar. İzleme sinyallerini veri kalitesi kontrolleri, bilinen veri bağımlılıkları ve sorumluluk bilgisiyle bir araya getirerek uyarıların araştırılmasını kolaylaştırır.",
+      "intro": "Veri gözlemlenebilirliği, bir verinin ne zaman değiştiğini, sorunun nerede başladığını ve hangi raporların etkilenebileceğini araştırma sürecidir. Örneğin sabah raporunda satışlar düşük göründüğünde önce son yüklemenin zamanına, ardından eksik kayıtlara ve raporu besleyen tablolara bakabilirsiniz.",
       "checks": [
         {
-          "label": "Veri kalitesi: veri, kullanım amacına uygun mu?",
-          "detail": "Kalite kontrolleri belirlenen beklentileri sınar: zorunlu alanlar dolu mu, anahtarlar benzersiz mi, değerler doğru biçimde mi, ilişkili toplamlar tutarlı mı? Hangi kuralların uygulanacağı, veriyi kullanan iş sürecine göre belirlenir."
+          "label": "Veri kalitesi",
+          "detail": "Sipariş numarası her kayıtta var mı? Aynı sipariş iki kez mi yüklenmiş? Tutar, kaynak sistemdeki değerle aynı mı? Kalite kurallarını raporun kullanım amacına göre belirleyin."
         },
         {
-          "label": "Gözlemlenebilirlik: ne değişti, neresi etkileniyor?",
-          "detail": "Güncellik, veri hacmi ve yapı değişiklikleri beklenmeyen durumları fark etmeye yardımcı olur. Bu sinyaller doğrulama sonuçları ve bilinen veri soy ağacıyla birlikte değerlendirilerek bir raporun, veri kümesinin veya yapay zekâ iş akışının etkilenip etkilenmediği araştırılır."
+          "label": "Veri gözlemlenebilirliği",
+          "detail": "Yükleme gecikti mi? Beklenenden az satır mı geldi? Bir sütunun adı mı değişti? Bu değişikliklerin hangi raporlara yansıyabileceğini veri soy ağacından inceleyin."
         },
         {
-          "label": "Yönetişim: tanımın ve çözümün sorumlusu kim?",
-          "detail": "Veri kataloğu, iş terimleri sözlüğü ve belirlenmiş sorumlular, ekiplerin aynı bağlam üzerinden çalışmasını sağlar. Bir pilot çalışmada başarısız kontrolden sorumlu kişiye ulaşmaya ve yapılan işlemi kaydetmeye kadar tüm akış denenmelidir."
+          "label": "Veri yönetişimi",
+          "detail": "“Satış” tanımına iadeler dahil mi? Tanımı kim onaylıyor? Hatalı kaydı kim düzeltecek? Ortak bir sözlük ve sorumlulukların açıkça belirlenmesi bu soruları yanıtlamayı kolaylaştırır."
         }
       ],
       "questions": [
         {
           "question": "Veri gözlemlenebilirliği ile veri kalitesi arasındaki fark nedir?",
-          "answer": "Veri kalitesi testi, tanımlanmış bir beklentinin karşılanıp karşılanmadığını kontrol eder. Gözlemlenebilirlik ise bu kontrolleri değişim sinyalleri ve bağımlılık bilgisiyle birleştirerek sorunların araştırılmasına yardımcı olur. Birbirini tamamlarlar; izleme yapmak, verinin doğruluğunu değerlendiren iş kurallarının yerini almaz."
+          "answer": "Kalite kontrolü bir iş kuralını sınar. Örneğin tutarı boş olan siparişleri bulur. Gözlemlenebilirlik ise hatanın hangi yüklemede başladığını ve hangi raporlara yansıyabileceğini araştırmaya yardımcı olur. Birbirini tamamlarlar."
         },
         {
-          "question": "Obserian veri gözlemlenebilirliği sürecinde ne sunar?",
-          "answer": "Obserian; izleme, doğrulama, veri soy ağacı, olayların değerlendirilmesi ve veri yönetişimini ortak bir platformda birleştirir. Değerlendirmeyi örnek bir veri akışı üzerinden, kurumunuzun veritabanı, iş zekâsı ve kurulum ihtiyaçlarını dikkate alarak yapın. Güncel özellikleri ve bağlantı kapsamını resmi ürün sayfalarından doğrulayın."
+          "question": "Obserian hangi veri kalitesi kontrollerini yapar?",
+          "answer": "Obserian ile boş alanları, yinelenen kayıtları, hatalı biçimleri ve belirlediğiniz aralığın dışındaki değerleri bulabilirsiniz. Özel iş kurallarını SQL ile tanımlayabilir, iki veri kaynağındaki kayıtları benzersiz bir anahtar üzerinden karşılaştırabilirsiniz."
         },
         {
-          "question": "Veri gözlemlenebilirliği platformunu nasıl değerlendirmeliyiz?",
-          "answer": "Sorumlusu belli bir rapor veya veri akışı seçin. Beklenen güncelleme zamanlarını, kalite kurallarını ve veriyi kullanan rapor ve sistemlerle bağımlılıkları tanımlayın. Değerlendirmede geciken bir güncellemeyi, başarısız bir doğrulamayı ve uyarıdan sorumluya uzanan inceleme sürecini deneyin; kapsamı büyütmeden önce hangi kanıtları görmek istediğinizi belirleyin."
+          "question": "Obserian veri gözlemlenebilirliği için neleri izler?",
+          "answer": "Obserian, her tablonun geçmiş yüklemelerine göre beklenen güncelleme zamanını ve satır sayısı aralığını belirler. Geciken yüklemeleri, veri hacmindeki olağan dışı değişimleri ve sütunların eklenmesi, kaldırılması veya veri tipinin değişmesi gibi durumları izler."
         },
         {
-          "question": "Obserian kurum içi altyapı için değerlendirilebilir mi?",
-          "answer": "Obserian’ın kurum içi ve bulut kurulum seçenekleri bulunur. Hedef ortamı, bağlantı ve erişim gereksinimlerini kapsam görüşmesinde değerlendirin. Desteklenen bağlantılar ve kurulum ayrıntıları her ortamda aynı varsayılmamalı, kurumunuzun mimarisi için ayrıca doğrulanmalıdır."
+          "question": "Hangi veri tabanları ve raporlama araçlarıyla çalışır?",
+          "answer": "Obserian, PostgreSQL, Oracle, SQL Server, MySQL, Teradata ve BigQuery gibi kaynaklarda veri izleme ve doğrulama sunar. Power BI ve MicroStrategy bağlantıları katalog ve veri soy ağacı içindir. Rapor içeriğini doğrudan doğrulamaz. Kapsam, bağlantı ayarlarına ve erişim izinlerine bağlıdır."
+        },
+        {
+          "question": "Verilerimizi buluta taşımamız gerekiyor mu?",
+          "answer": "Hayır. Obserian kurum içinde, internete kapalı bir ağda veya bulutta çalışabilir. Kurulumdan önce bağlantıları, yetkileri ve ağ gereksinimlerini kullandığınız sistemlere göre değerlendirin."
         }
       ],
       "links": [
@@ -237,8 +257,20 @@
       ],
       "sources": [
         {
-          "href": "https://www.obserian.com/",
-          "label": "Obserian: resmi platform, özellik ve kurulum bilgileri"
+          "href": "https://www.obserian.com/tr/platform/data-validation/",
+          "label": "Veri doğrulama ve mutabakat"
+        },
+        {
+          "href": "https://www.obserian.com/tr/platform/data-monitoring/",
+          "label": "Veri izleme ve profilleme"
+        },
+        {
+          "href": "https://www.obserian.com/tr/integrations/",
+          "label": "Desteklenen bağlantılar"
+        },
+        {
+          "href": "https://www.obserian.com/tr/platform/quality-and-reliability/",
+          "label": "Veri kalitesi puanı ve kontrol kapsamı"
         }
       ]
     }

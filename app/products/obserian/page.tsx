@@ -4,13 +4,14 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { ObserianFlow } from "@/components/website/ObserianFlow";
 import BuyerGuide from "@/components/website/BuyerGuide";
 import { productContactPath } from "@/lib/website/contact-intent";
-import { localizedPath, type SiteLocale } from "@/lib/website/locales";
+import { localizedPath, QUALITY_GUIDE, type SiteLocale } from "@/lib/website/locales";
 import { createPageMetadata } from "@/lib/seo";
+import { obserian } from "@/lib/website/obserian";
 import styles from "./obserian.module.css";
 
 export const metadata = createPageMetadata({
-  title: "Obserian – Data Observability, Quality & Governance",
-  description: "Monitor data quality, check records across systems and trace how data issues may affect reports with Obserian.",
+  title: obserian.en.title,
+  description: obserian.en.description,
   path: "/products/obserian",
   image: "/images/editorial/product-obserian-v2.png",
   keywords: ["data observability", "data quality platform", "enterprise data governance", "data lineage", "Obserian"],
@@ -18,8 +19,8 @@ export const metadata = createPageMetadata({
 
 const content = {
   tr: {
-    title: "Veri hatası hangi", focus: "raporu etkiliyor?",
-    intro: "Obserian ile veri kalitesini izleyin. Bir sorun çıktığında verinin kaynaktan rapora kadar izlediği yolu inceleyin.",
+    title: "Veri kalitesi ve", focus: "veri gözlemlenebilirliği",
+    guide: "Veri mutabakatı örneği",
     example: "Örnek veri akışı",
     issue: "Eksik bir sipariş tutarı, satış raporundaki toplamı etkileyebilir.",
     question: "Satış toplamı beklenenden düşükse nereden başlamalı?",
@@ -28,13 +29,7 @@ const content = {
       ["Veri ambarı", "Aktarım", "Aynı siparişi kaynak sistemde ve veri ambarında karşılaştırın."],
       ["Rapor", "Etki", "İlgili alanı kullanan raporları belirleyin. Satış toplamının nasıl hesaplandığını inceleyin."],
     ],
-    heading: "Veri kalitesi ve yönetişim",
-    features: [
-      ["İzleme", "Verinin güncelliğini, kayıt sayısını ve tablo yapısındaki değişiklikleri takip edin."],
-      ["Doğrulama", "Hazır kontroller veya SQL sorguları kullanarak kurallar tanımlayın ve farklı sistemlerdeki kayıtları karşılaştırın."],
-      ["Veri soy ağacı", "Tablolar ve sütunlar arasındaki bilinen bağlantıları izleyerek bir değişiklikten hangi raporların etkilenebileceğini görün."],
-      ["Sorumluluk ve takip", "Bir sorunu ilgili kişiye atayın. Önceliği, yorumları ve durum değişikliklerini aynı kayıtta izleyin."],
-    ],
+    heading: "Obserian ile hangi kontrolleri yapabilirsiniz?",
     deployment: "Obserian nerede çalışır?",
     hosting: "Obserian’ı kurum içinde, internete kapalı bir ağda veya bulut ortamında çalıştırabilirsiniz. Kurulum öncesinde veri kaynaklarını, erişim izinlerini ve ağ gereksinimlerini birlikte değerlendirelim.",
     details: "Kurulum seçeneklerini inceleyin", lineage: "Veri soy ağacını inceleyin",
@@ -42,8 +37,8 @@ const content = {
     demo: "Demo isteyin", website: "Ürün sitesi", capabilities: "Platform özellikleri",
   },
   en: {
-    title: "Which reports could", focus: "a data error affect?",
-    intro: "Monitor data quality with Obserian. When something looks wrong, trace the data from its source to the reports that use it.",
+    title: "Data quality and", focus: "data observability",
+    guide: "Data reconciliation example",
     example: "Example data flow",
     issue: "A missing order amount can change the total in a sales report.",
     question: "Where do you start if reported sales look too low?",
@@ -52,13 +47,7 @@ const content = {
       ["Warehouse", "Data transfer", "Compare the same order in the source system and the data warehouse."],
       ["Report", "Impact", "Identify reports that use the field and check how the sales total is calculated."],
     ],
-    heading: "Data quality and governance",
-    features: [
-      ["Monitoring", "Track data freshness, record counts and changes to table structures."],
-      ["Validation", "Define rules with built-in checks or SQL queries and compare records across systems."],
-      ["Data lineage", "Follow known table and column dependencies to identify reports that a change could affect."],
-      ["Incident management", "Assign an issue to an owner and keep track of its priority, comments and status changes in one place."],
-    ],
+    heading: "What can you check with Obserian?",
     deployment: "Where can you run Obserian?",
     hosting: "Run Obserian on premises, in an air-gapped network or in the cloud. We can review your data sources, access permissions and network requirements with you before deployment.",
     details: "Explore deployment options", lineage: "Explore data lineage",
@@ -70,7 +59,7 @@ const content = {
 export default function ObserianPage({ locale = "en" }: {locale?: SiteLocale}) {
   const c = content[locale];
   const tr = locale === "tr";
-  const url = tr ? "https://www.obserian.com/tr/" : "https://www.obserian.com/";
+  const { url, features, intro } = obserian[locale];
   const contact = localizedPath(productContactPath("Obserian"), locale);
   return (
     <div className="detail-page">
@@ -83,10 +72,10 @@ export default function ObserianPage({ locale = "en" }: {locale?: SiteLocale}) {
           <div className="mt-7 grid items-center gap-9 lg:mt-14 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
             <div>
               <Image src="/logos/products/obserian.svg" alt="Obserian" width={213} height={52} priority className="h-auto w-44 brightness-0 invert lg:w-56" />
-              <h1 className="mt-7 text-[clamp(2rem,9.8vw,3.75rem)] lg:text-[clamp(3rem,4.55vw,4.2rem)]">
-                {c.title}<br /><em className="not-italic text-[#cfb4ef]">{c.focus}</em>
+              <h1 className="mt-7 text-[clamp(1.6rem,8.5vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.045em] lg:text-[clamp(2.5rem,4.2vw,3.75rem)]">
+                {c.title}{" "}<br /><em className="not-italic text-[#cfb4ef]">{c.focus}</em>
               </h1>
-              <p className="mt-5 max-w-xl leading-relaxed text-white/85 sm:text-lg">{c.intro}</p>
+              <p className="mt-5 max-w-xl leading-relaxed text-white/85 sm:text-lg">{intro}</p>
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 lg:mt-9">
                 <Link href={contact} className={`site-button ${styles.demo}`}>{c.demo}<ArrowRight size={16} aria-hidden /></Link>
                 <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-3 text-sm font-medium underline underline-offset-4">{c.website} <ArrowUpRight size={15} aria-hidden /></a>
@@ -106,6 +95,7 @@ export default function ObserianPage({ locale = "en" }: {locale?: SiteLocale}) {
         <div className="site-container flex flex-wrap gap-x-8 gap-y-4 py-6 text-sm font-semibold underline underline-offset-4">
           <a href="#data-observability">{tr ? "Veri gözlemlenebilirliği nedir?" : "What is data observability?"}</a>
           <a href="#obserian-capabilities">{c.capabilities}</a>
+          <Link href={localizedPath(QUALITY_GUIDE, locale)}>{c.guide}</Link>
           <a href="#obserian-deployment">{tr ? "Kurulum seçenekleri" : "Deployment options"}</a>
         </div>
       </nav>
@@ -125,9 +115,15 @@ export default function ObserianPage({ locale = "en" }: {locale?: SiteLocale}) {
       </section>
       <section id="obserian-capabilities" className="scroll-mt-28">
         <div className="site-container grid gap-9 lg:grid-cols-[.8fr_1.2fr]">
-          <div><p className="site-kicker">{c.capabilities}</p><h2 className="mt-5">{c.heading}</h2></div>
+          <div>
+            <p className="site-kicker">{c.capabilities}</p>
+            <h2 className="mt-5">{c.heading}</h2>
+            <Link href={localizedPath(QUALITY_GUIDE, locale)} className="mt-7 inline-flex items-center gap-2 font-medium underline underline-offset-4">
+              {tr ? "Oracle ve PostgreSQL örneğini inceleyin" : "Try the Oracle and PostgreSQL example"} <ArrowRight size={16} aria-hidden />
+            </Link>
+          </div>
           <div className="divide-y divide-brand-dark/20 border-y border-brand-dark/20">
-            {c.features.map(([name, description]) => (
+            {features.map(([name, description]) => (
               <article key={name} className="py-6">
                 <h3 className="font-semibold">{name}</h3>
                 <p className="mt-2 leading-7 text-text-body">{description}</p>

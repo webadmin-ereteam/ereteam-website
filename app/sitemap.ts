@@ -1,4 +1,4 @@
-import { corporatePaths, localizedPath } from "@/lib/website/locales";
+import { corporatePaths, localizedPath, QUALITY_GUIDE } from "@/lib/website/locales";
 import { planningPages } from "@/lib/website/planning";
 import { getAllSuccessStories } from "@/lib/sanity/queries";
 import { caseStudySlug } from "@/lib/website/case-studies";
@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/use-cases`, lastModified: websiteRevision("/"), changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/insights/articles`, lastModified: websiteRevision("/insights/articles"), changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/insights`, lastModified: websiteRevision("/"), changeFrequency: "monthly", priority: 0.8 },
+    { url: SITE_URL + QUALITY_GUIDE, lastModified: websiteRevision(QUALITY_GUIDE), changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/insights/guides`, lastModified: websiteRevision("/"), changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/social-media`, lastModified: websiteRevision("/"), changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/contact`, lastModified: websiteRevision("/"), changeFrequency: "monthly", priority: 0.8 },

@@ -218,3 +218,30 @@ The three pending guides have paired EN/TR worked examples and acceptance checkl
 - The existing ChatGPT Business Hub profile displayed verification review in progress. That profile review is a separate process from organic ChatGPT search citations; do not treat its approval as a ranking guarantee.
 - IBM's Turkey entry `https://www.ibm.com/partnerplus/directory/company/10080` names Ereteam, Istanbul, budget planning/scenario/forecasting, and Planning Analytics. Turkish finance-page navigation and sources now point to this local entry; English keeps the established US entry `9601`. No new certification claim or external account edit is introduced.
 - Next work should use demonstrated consulting intent and first-party project detail; preserve anonymous cases and the existing consolidated Financial Performance page. Daily English article volume alone is not proof of Turkish consulting visibility. Do not create keyword-variant pages or promise top positions.
+
+## Obserian product discovery, 14 December 2026
+
+Keep the paired product pages at `/products/obserian` and `/tr/products/obserian`.
+The product introduction and visible features also supply the SoftwareApplication
+description and feature list. Use the [product site](https://www.obserian.com/),
+[validation](https://www.obserian.com/platform/data-validation/),
+[monitoring](https://www.obserian.com/platform/data-monitoring/),
+[quality coverage](https://www.obserian.com/platform/quality-and-reliability/)
+and [integrations](https://www.obserian.com/integrations/) to verify claims.
+Connector capabilities depend on configuration. BI lineage does not establish
+direct validation of report contents.
+
+The Discover data-quality link opens `/insights/data-quality-tools` or
+`/tr/insights/veri-kalitesi-araclari`. These are paired editorial resources,
+separate from the six planning guides and original Soro posts. The exercise
+follows slides 5 and 8 of the supplied Obserian presentation and the
+[reconciliation workflow](https://www.obserian.com/solutions/data-reconciliation/).
+The six Oracle rows, five PostgreSQL rows and three differences are illustrative.
+Keep status strings and decimal precision in both CSVs. The numeric column has
+no stated unit. Do not attach a customer, currency or outcome to it.
+
+Search Console baseline before publication, Web, Turkey, URLs containing
+`/products/obserian`, 13 September–12 December 2026. All 41 reported impressions
+and seven clicks were on the English page. The Obserian brand query accounted
+for 39 impressions and all seven clicks. The Turkish product URL was indexed
+when inspected on 14 December. These observations predate this release.

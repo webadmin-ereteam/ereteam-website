@@ -1,3 +1,4 @@
+import { QUALITY_GUIDE } from "./locales";
 import { financeArticle } from "./planning";
 import { caseSolutionArea } from "./case-solution-areas";
 
@@ -22,7 +23,8 @@ export function articleExpertiseLinks(topic: ArticleTopic) {
       { href: "https://www.ibm.com/products/planning-analytics", label: "IBM Planning Analytics: official product information" },
     ];
     case "observability": return [
-      { href: "/products/obserian#data-observability", label: "Data observability, quality and governance with Obserian" },
+      { href: "/products/obserian#data-observability", label: "Data quality and data observability with Obserian" },
+      { href: QUALITY_GUIDE, label: "How to test data quality tools with sample orders" },
       { href: "/services/data-cloud-ai", label: "Data engineering and governance consulting" },
       { href: "https://www.obserian.com/", label: "Obserian: official platform information" },
     ];

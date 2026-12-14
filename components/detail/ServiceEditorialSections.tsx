@@ -1,10 +1,12 @@
 import { localizeTree } from "@/lib/website/localize";
 import type { SiteLocale } from "@/lib/website/locales";
+import Link from "next/link";
 import Image from "next/image";
 type ServiceArea = {
     title: string;
     content: string;
     image: string;
+    link?: { href: string; label: string };
 };
 type ProcessStep = {
     title: string;
@@ -48,6 +50,7 @@ export function ServiceAreasEditorial({ areas, eyebrow, title, accent, locale = 
                   <h3 className="font-semibold text-brand-dark">{area.title}</h3>
                 </div>
                 <p className="mt-4 max-w-2xl leading-7 text-text-body">{area.content}</p>
+                {area.link && <Link href={area.link.href} className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">{area.link.label}</Link>}
               </div>
             </article>
           ))}

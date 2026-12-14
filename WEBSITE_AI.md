@@ -190,3 +190,12 @@ The order amount in the Obserian diagram is illustrative. The platform's
 and [deployment options](https://www.obserian.com/deployment/) inform the
 product description. Do not attribute incident reductions, savings or delivery
 times to the product without an identified source and scope.
+
+## Obserian reconciliation exercise
+
+For data quality examples, use the localized published guide from
+`lib/website/data-quality-guide.ts`. The data comes from slide 8 of the supplied
+Obserian presentation. Order 10497 has a numeric difference, 10517 has a status
+difference and 10533 is absent from the target. The figures are illustrative
+and have no specified unit. Keep the localized resource within 1,600 characters.
+The product FAQs remain the source for capabilities and deployment questions.

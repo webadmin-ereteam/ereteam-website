@@ -171,10 +171,12 @@ async function checkPages(page) {
       assert.equal(await planning.isVisible(), false);
       assert.equal((await product.boundingBox()).width, first.width);
       assert.equal((await hero.boundingBox()).height, first.height);
+      await product.locator("h1").waitFor({ state: "visible" });
       assert.equal(await hero.locator("h1:visible").count(), 1);
       await checkLayout(page);
       await choices.last().press("ArrowLeft");
       await budget.waitFor();
+      await planning.locator("h1").waitFor({ state: "visible" });
       assert.equal(await example.isVisible(), false);
       for (const route of [finance + "#budget-planning", "/services/data-cloud-ai"]) {
         await page.locator(`main a[href="${prefix}${route}"]`).first().waitFor();
@@ -196,9 +198,18 @@ async function checkPages(page) {
     }
   }
   for (const prefix of ["", "/tr"]) {
+    const guide = prefix ? "/tr/insights/veri-kalitesi-araclari" : "/insights/data-quality-tools";
+    await visit(page, guide);
+    await checkLayout(page);
+    assert.equal(await page.locator("main tbody tr").count(), 6);
+    assert.equal(await page.locator("main a[download]").count(), 2);
+    await page.locator(`main a[href="${prefix}/products/obserian"]`).first().waitFor();
     for (const product of ["obserian", "pharmeta", "maturytics"]) {
       await visit(page, `${prefix}/products/${product}`);
-      if (product === "obserian") await page.locator("#example-data-flow").waitFor();
+      if (product === "obserian") {
+        await page.locator("#example-data-flow").waitFor();
+        await page.locator(`main nav a[href="${guide}"]`).waitFor();
+      }
       await page.locator(".product-sample-row > div:nth-child(3)").first().waitFor();
       await checkLayout(page);
       await page.locator(`main a[href="${prefix}/contact?product=${product}"]`).first().waitFor();

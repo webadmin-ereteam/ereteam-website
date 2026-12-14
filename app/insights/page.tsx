@@ -2,11 +2,11 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbSchema, createPageMetadata } from "@/lib/seo";
-import { localizedPath, type SiteLocale } from "@/lib/website/locales";
+import { localizedPath, QUALITY_GUIDE, type SiteLocale } from "@/lib/website/locales";
 export const metadata = createPageMetadata({ title: "Discover Ereteam", description: "Explore enterprise data and analytics articles, planning guides, success stories and the latest from Ereteam.", path: "/insights" });
 const resources = [
   { path: "/insights/articles", en: ["Articles", "Perspectives on enterprise data, cloud, AI and financial performance. Articles remain in their original English."], tr: ["Makaleler", "Kurumsal veri, bulut, yapay zekâ ve finansal performans üzerine yazılar. Makaleler özgün İngilizce içerikleriyle yayımlanır."] },
-  { path: "/insights/articles?topic=observability", en: ["Data Quality & Observability", "Explore data quality, lineage, governance and observability articles alongside Obserian."], tr: ["Veri Kalitesi ve Gözlemlenebilirlik", "Veri kalitesi, soy ağacı, yönetişim ve gözlemlenebilirlik yazılarını Obserian ile birlikte keşfedin."] },
+  { path: QUALITY_GUIDE, en: ["Data Quality & Observability", "Test data quality tools with six sample orders. Explore data reconciliation and monitoring with Obserian."], tr: ["Veri Kalitesi ve Gözlemlenebilirlik", "Altı örnek siparişle veri kalitesi araçlarını test edin. Obserian ile veri mutabakatını ve izleme adımlarını inceleyin."] },
   { path: "/insights/guides", en: ["Planning Guides", "Practical guidance for budgeting, rolling forecasts, scenarios, workforce and cash flow planning."], tr: ["Planlama Rehberleri", "Bütçe, rolling forecast, senaryo, personel ve nakit akışı planlaması için uygulamaya yönelik rehberler."] },
   { path: "/use-cases", en: ["Success stories", "Implementation scopes and published outcomes from enterprise projects across industries."], tr: ["Başarı hikâyeleri", "Farklı sektörlerde yürüttüğümüz kurumsal projelerin kapsamı ve elde edilen sonuçlar."] },
   { path: "/social-media", en: ["Ereteam on LinkedIn", "Project updates, product thinking and the people behind our work."], tr: ["LinkedIn’de Ereteam", "Projelerimizden, ürünlerimizden ve ekibimizden güncel paylaşımlar."] },
