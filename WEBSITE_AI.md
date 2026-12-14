@@ -173,9 +173,10 @@ Obserian shows the illustrative order-to-report flow shared with its product
 page and links to the example and preselected demo form in both languages.
 Rotation runs every 7.5 seconds while in view, respects reduced motion and
 stops on manual selection. Keep touch, keyboard and pause controls available.
-Budget planning and data/AI shortcuts remain in the expertise section. On
-narrow screens the chat launcher occupies a dedicated header slot, keeping
-forms and navigation accessible. Match assistant link labels to the answer
+Budget planning and data/AI shortcuts remain in the expertise section. Keep
+the chat launcher fixed at the lower right with safe-area spacing, including
+while scrolling and opening or closing chat. The mobile menu and phone cookie
+notice take precedence. Match assistant link labels to the answer
 language. The contact and career forms retain their existing request paths.
 
 The time comparisons in `lib/website/story-highlights.ts` are tied to specific

@@ -156,7 +156,7 @@ export default function Navbar() {
           <Link href="/contact" className={`ml-5 inline-flex min-h-11 items-center border px-5 text-[11px] font-bold uppercase tracking-[.12em] transition-colors ${overHero ? "border-white/60 text-white hover:bg-white hover:text-brand-dark" : "border-brand-dark bg-brand-dark text-white hover:bg-[#B96F38] hover:border-[#B96F38]"}`}>Contact</Link>
         </div>
 
-        <div className="ml-auto mr-[60px] xl:hidden"><Suspense fallback={<span className="inline-block h-10 w-24 sm:w-32" />}><LanguageSwitch light={overHero} onSelect={() => setMobileOpen(false)} /></Suspense></div>
+        <div className="ml-auto mr-3 xl:hidden"><Suspense fallback={<span className="inline-block h-10 w-24 sm:w-32" />}><LanguageSwitch light={overHero} onSelect={() => setMobileOpen(false)} /></Suspense></div>
         <button ref={menuButtonRef} type="button" aria-controls="public-mobile-menu" aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen} onClick={() => setMobileOpen((value) => !value)} className={`relative z-50 flex h-11 w-11 items-center justify-center border xl:hidden ${mobileOpen ? "border-brand-dark text-brand-dark" : overHero ? "border-white/50 text-white" : "border-brand-dark/30 text-brand-dark"}`}>
           {mobileOpen ? <X size={22}/> : <Menu size={22}/>}
         </button>

@@ -71,6 +71,23 @@ const launcher = ".public-chat-widget button[aria-expanded]";
 const finance = "/services/financial-performance-intelligence";
 const language = (page, lang) => page.locator(`header nav a[hreflang="${lang}"]:visible`);
 
+async function checkChatPosition(page) {
+  const button = page.locator(launcher);
+  const { width, height } = page.viewportSize();
+  const initial = await button.boundingBox();
+  const right = width - initial.x - initial.width;
+  const bottom = height - initial.y - initial.height;
+  assert.ok(right >= 10 && right <= 24 && bottom >= 10 && bottom <= 24, "Chat must stay in the lower right");
+  assert.ok(initial.width >= 44 && initial.height >= 44);
+  for (const top of [height, 40, 0]) {
+    await page.evaluate(y => {
+      window.scrollTo({ top: y, behavior: "instant" });
+      return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    }, top);
+    assert.deepEqual(await button.boundingBox(), initial, "Scrolling must not move the launcher");
+  }
+}
+
 async function visit(page, path) {
   const res = await page.goto(path, { waitUntil: "load" });
   assert.equal(res.status(), 200, path);
@@ -181,14 +198,7 @@ async function checkPages(page) {
       for (const route of [finance + "#budget-planning", "/services/data-cloud-ai"]) {
         await page.locator(`main a[href="${prefix}${route}"]`).first().waitFor();
       }
-      if (page.viewportSize().width < 1280) {
-        assert.ok(await page.locator(launcher).evaluate(button => {
-          const rect = button.getBoundingClientRect();
-          const menu = document.querySelector('header button[aria-controls="public-mobile-menu"]').getBoundingClientRect();
-          const language = [...document.querySelectorAll('header [role="group"]')].find(el => el.offsetWidth);
-          return language && rect.left >= language.getBoundingClientRect().right && rect.right <= menu.left && rect.bottom <= menu.bottom + 2;
-        }), "The mobile launcher must fit between the language switch and the menu");
-      }
+      await checkChatPosition(page);
       const labels = path === "/" ? ["Financial Performance & Intelligence", "Data, Cloud & AI", "Marketing Intelligence"]
         : ["Finansal Performans", "Veri, Bulut ve Yapay Zekâ", "Pazarlama Analitiği"];
       for (const [index, target] of [finance, "/services/data-cloud-ai", "/services/marketing-intelligence"].entries()) {
@@ -235,6 +245,9 @@ async function checkCookies(page) {
   await visit(page, "/contact");
   await showBanner();
   assert.equal(await page.locator(".cky-title").textContent(), "We value your privacy");
+  assert.equal(await page.locator(launcher).isVisible(), false);
+  await page.locator(".cky-consent-container").evaluate(banner => banner.classList.add("cky-hide"));
+  await page.locator(launcher).waitFor();
   await visit(page, "/tr/contact");
   await showBanner();
   const title = page.locator(".cky-title");
@@ -301,6 +314,9 @@ async function checkContact(page) {
   await follow(page, language(page, "tr"), "/tr/contact?product=obserian");
 
   const submit = page.locator('main form button[type="submit"]');
+  const submitBox = await submit.boundingBox();
+  assert.ok(submitBox.x + submitBox.width <= (await page.locator(launcher).boundingBox()).x,
+    "The fixed chat button must leave room for contact submission");
   await page.locator("#fullName").fill("   ");
   await page.locator("#company").fill(" ");
   await page.locator("#email").fill("example@example.invalid");
@@ -335,14 +351,17 @@ async function checkAssistant(page) {
   const widget = page.locator(".public-chat-widget");
   const open = page.locator(launcher);
   const input = widget.locator('input[aria-describedby="chat-length"]');
+  const anchor = await open.boundingBox();
   await open.click();
   await input.fill("a".repeat(2001));
+  assert.deepEqual(await open.boundingBox(), anchor, "Opening chat must not move its close button");
   assert.equal(await input.getAttribute("aria-invalid"), "true");
   assert.ok(await widget.getByRole("button", { name: "Mesaj gönder" }).isDisabled());
   await input.press("Enter");
   await input.fill("Taslak");
   await input.press("Escape");
   await page.locator(launcher + ":focus").waitFor();
+  assert.deepEqual(await open.boundingBox(), anchor, "Closing chat must restore the same button position");
   await open.click();
   assert.equal(await input.inputValue(), "Taslak");
 

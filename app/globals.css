@@ -341,8 +341,15 @@ body:has(.site-header) main a[class*="bg-gradient-to-r"] {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* The narrow header reserves a slot between language and menu for the launcher.
-   Keep the open conversation at the bottom so its input stays within reach. */
+/* One fixed anchor for the launcher and the open conversation. */
+.public-chat-widget {
+  --chat-edge: 12px;
+  right: calc(var(--chat-edge) + env(safe-area-inset-right));
+  bottom: calc(var(--chat-edge) + env(safe-area-inset-bottom));
+}
+@media (min-width: 640px) {
+  .public-chat-widget { --chat-edge: 20px; }
+}
 body:has(.site-header) [data-contact-form] :is(input, textarea, select) {
   font-size: 1rem;
   min-height: 3rem;
@@ -350,21 +357,13 @@ body:has(.site-header) [data-contact-form] :is(input, textarea, select) {
 }
 @media (max-width: 639px) {
   body:has(.site-header) [data-contact-form] :is(input, textarea, select) { background: white; }
-}
-@media (max-width: 1279px) {
-  .public-chat-widget > button[aria-expanded="false"] {
-    position: fixed;
-    top: 15px;
-    right: calc(1rem + 52px);
-    width: 44px;
-    height: 44px;
-    margin: 0;
-    box-shadow: none;
+  body:has(.cky-consent-container:not(.cky-hide, [hidden], [aria-hidden="true"]), .cky-overlay:not(.cky-hide)) .public-chat-widget {
+    display: none;
   }
 }
-@media (min-width: 768px) and (max-width: 1279px) {
-  .public-chat-widget > button[aria-expanded="false"] { right: calc(2rem + 52px); }
-}
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .public-chat-widget > button[aria-expanded="false"] { top: 21px; }
+@media (max-width: 1023px) {
+  [data-contact-form] button[type="submit"] {
+    width: calc(100% - 3.5rem);
+    scroll-margin-block: 7rem;
+  }
 }

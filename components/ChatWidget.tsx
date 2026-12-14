@@ -135,7 +135,7 @@ export default function ChatWidget() {
   if (pathname.startsWith("/presales") || pathname.startsWith("/spark")) return null;
 
   return localizeTree((
-    <div className="public-chat-widget fixed bottom-3 right-3 z-50 flex flex-col items-end sm:bottom-5 sm:right-5">
+    <div className="public-chat-widget fixed z-50 flex flex-col items-end gap-2">
       <AnimatePresence>
         {open && (
           <motion.div
@@ -145,8 +145,8 @@ export default function ChatWidget() {
             transition={{ duration: 0.18, ease: "easeOut" }}
             className="flex flex-col overflow-hidden"
             style={{
-              width: "min(360px, calc(100vw - 24px))",
-              height: "min(520px, calc(100svh - 84px))",
+              width: "min(360px, calc(100vw - 24px - env(safe-area-inset-right) - env(safe-area-inset-left)))",
+              height: "min(520px, calc(100svh - 84px - env(safe-area-inset-bottom) - env(safe-area-inset-top)))",
               background: "#FBFAF7",
               border: "1px solid rgba(7,26,42,0.16)",
               boxShadow: "0 18px 48px rgba(7,26,42,0.18)",
@@ -309,14 +309,13 @@ export default function ChatWidget() {
         )}
       </AnimatePresence>
 
-      <motion.button ref={launcher} aria-expanded={open}
-        initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }}
+      <button type="button" ref={launcher} aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className="mt-2 flex size-12 items-center justify-center rounded-full border border-white/60 bg-[#071A2A] text-white shadow-[0_10px_28px_rgba(7,26,42,.2)] transition-opacity hover:opacity-90"
-        whileHover={{ y: -2 }} whileTap={{ y: 0 }} aria-label={open ? "Close Ereteam AI" : "Open Ereteam AI"}
+        className="flex size-12 cursor-pointer items-center justify-center rounded-full border border-white/60 bg-[#071A2A] text-white shadow-[0_10px_28px_rgba(7,26,42,.2)] transition-opacity hover:opacity-90"
+        aria-label={open ? "Close Ereteam AI" : "Open Ereteam AI"}
       >
         {open ? <X size={22} aria-hidden /> : <MessageSquareText size={23} strokeWidth={1.7} aria-hidden />}
-      </motion.button>
+      </button>
     </div>
   ), locale);
 }
