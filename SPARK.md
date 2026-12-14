@@ -794,7 +794,12 @@ are checked independently. See WEBSITE_AI.md for the daily service checks.
 The monthly limit is 5 GB. Alert levels are 70%, 90% and exhausted. When configured,
 the server reads the current project transfer estimate using only GET on the
 fixed Neon project endpoint with NEON_USAGE_PROJECT_ID and NEON_USAGE_API_KEY.
-Use only a project-scoped secret restricted to production. If unavailable,
+The production deployment uses a project-scoped key provisioned on 14 December
+2026. Keep the key sensitive and both variables restricted to production.
+The project key has Editor permissions in Neon. Never use it for mutations.
+After rotation, verify that the authenticated status response reports
+`quota.source` as `neon` and compare its value with the project dashboard.
+If the provider reading is unavailable,
 the most recent reading can be shown with its timestamp for up to 26 hours
 within the same UTC month. Otherwise the panel explicitly labels the sum of
 measured result sizes as an estimate. A provider quota denial takes priority.
