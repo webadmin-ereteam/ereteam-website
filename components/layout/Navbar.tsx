@@ -1,6 +1,6 @@
 "use client";
 import { localizeTree } from "@/lib/website/localize";
-import type { SiteLocale } from "@/lib/website/locales";
+import { QUALITY_GUIDE, type SiteLocale } from "@/lib/website/locales";
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -59,6 +59,7 @@ const groups: readonly NavGroup[] = [
         items: [
             { label: "Articles", href: "/insights/articles" },
             { label: "Planning Guides", href: "/insights/guides" },
+            { label: "Data Quality Guide", href: QUALITY_GUIDE },
             { label: "Success Stories", href: "/use-cases" },
             { label: "Ereteam on LinkedIn", href: "/social-media" },
         ],

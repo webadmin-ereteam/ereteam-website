@@ -199,7 +199,20 @@ async function checkPages(page) {
   }
   for (const prefix of ["", "/tr"]) {
     const guide = prefix ? "/tr/insights/veri-kalitesi-araclari" : "/insights/data-quality-tools";
-    await visit(page, guide);
+    const guideLabel = prefix ? "Veri Kalitesi Rehberi" : "Data Quality Guide";
+    await visit(page, prefix + "/insights");
+    assert.equal(await page.locator(`footer a[href="${guide}"]`).innerText(), guideLabel);
+    const mobile = page.viewportSize().width < 1280;
+    const group = mobile ? "mobile-group-discover" : "desktop-group-discover";
+    if (mobile) {
+      await page.locator('button[aria-controls="public-mobile-menu"]').click();
+      await page.locator(`button[aria-controls="${group}"]`).click();
+    } else {
+      await page.locator(`a[aria-controls="${group}"]`).hover();
+    }
+    const guideLink = page.locator(`#${group}`).getByRole("link", { name: guideLabel, exact: true });
+    await follow(page, guideLink, guide);
+    await guideLink.waitFor({ state: "hidden" });
     await checkLayout(page);
     assert.equal(await page.locator("main tbody tr").count(), 6);
     assert.equal(await page.locator("main a[download]").count(), 2);
