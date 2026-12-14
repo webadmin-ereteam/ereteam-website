@@ -150,7 +150,25 @@ async function checkPages(page) {
     if (path === "/" || path === "/tr") {
       assert.equal(await page.locator('main [aria-roledescription="carousel"]').count(), 0);
       const prefix = path === "/" ? "" : "/tr";
-      await page.locator(`main nav a[href="${prefix}/products/obserian"]`).waitFor();
+      const panels = page.locator("main [data-focus]");
+      assert.equal(await panels.count(), 2);
+      const planning = panels.first();
+      const product = panels.last();
+      await planning.locator(`a[href="${prefix}${finance}"]`).waitFor();
+      await product.locator(`a[href="${prefix}/products/obserian"]`).waitFor();
+      await product.locator(`a[href="${prefix}/contact?product=obserian"]`).waitFor();
+      const left = await planning.boundingBox();
+      const right = await product.boundingBox();
+      assert.equal(left.width, right.width);
+      if (page.viewportSize().width >= 900) {
+        assert.equal(left.y, right.y);
+        assert.ok(right.x >= left.x + left.width);
+      } else {
+        assert.ok(right.y >= left.y + left.height);
+      }
+      for (const route of [finance + "#budget-planning", "/services/data-cloud-ai"]) {
+        await page.locator(`main a[href="${prefix}${route}"]`).first().waitFor();
+      }
       if (page.viewportSize().width < 1280) {
         assert.ok(await page.locator(launcher).evaluate(button => {
           const rect = button.getBoundingClientRect();

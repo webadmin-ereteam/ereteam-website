@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 700" fill="none">
+  <defs>
+    <linearGradient id="trace" x1="85" x2="720" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c8adf7" stop-opacity="0"/>
+      <stop offset=".66" stop-color="#c8adf7" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#e8dbff" stop-opacity=".8"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#b99cff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#9982f4" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="22" height="22">
+      <circle cx="6" cy="6" r="1" fill="#dccbff" opacity=".22"/>
+    </pattern>
+    <g id="point">
+      <circle r="34" fill="url(#halo)"/>
+      <circle r="10" stroke="#d1b8fe" stroke-opacity=".6"/>
+      <circle r="4" fill="#ede6ff"/>
+    </g>
+  </defs>
+  <path fill="url(#dots)" d="M470 110H760V690H470z"/>
+  <circle cx="685" cy="320" r="270" fill="url(#halo)" opacity=".7"/>
+  <g stroke="#d5bcff" opacity=".23">
+    <circle cx="685" cy="320" r="126"/>
+    <circle cx="685" cy="320" r="163" stroke-dasharray="3 8"/>
+    <circle cx="685" cy="320" r="215"/>
+    <circle cx="685" cy="320" r="262" stroke-dasharray="1 6"/>
+  </g>
+  <g stroke="url(#trace)" stroke-width="1.6">
+    <path d="M15 502H351C504 502 462 320 589 320H768"/>
+    <path d="M15 235H358C464 235 474 320 589 320"/>
+    <path d="M150 599H459C620 599 534 390 685 390H767"/>
+    <path d="M133 180H410C512 180 535 250 640 250H768"/>
+    <path d="M190 105H501C650 105 638 182 720 182H767"/>
+  </g>
+  <circle cx="685" cy="320" r="70" stroke="#cfb5ff" opacity=".6"/>
+  <use href="#point" x="559" y="320"/>
+  <use href="#point" x="685" y="250"/>
+  <use href="#point" x="685" y="390"/>
+  <use href="#point" x="685" y="320"/>
+</svg>

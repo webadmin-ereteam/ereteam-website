@@ -167,7 +167,10 @@ production build or runtime.
 
 ## Public site design and sources, 14 December 2026
 
-The homepage and services use a static introduction and localized links. On
+The homepage gives financial planning and Obserian equal space in two static
+banners, side by side on wide screens and stacked on phones. Both languages
+link to the product and its dedicated demo form. Service shortcuts for budget
+planning and data/AI remain in the expertise section. On
 narrow screens the chat launcher occupies a dedicated header slot, keeping
 forms and navigation accessible. Match assistant link labels to the answer
 language. The contact and career forms retain their existing request paths.
