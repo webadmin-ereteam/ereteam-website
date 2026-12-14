@@ -167,10 +167,13 @@ production build or runtime.
 
 ## Public site design and sources, 14 December 2026
 
-The homepage gives financial planning and Obserian equal space in two static
-banners, side by side on wide screens and stacked on phones. Both languages
-link to the product and its dedicated demo form. Service shortcuts for budget
-planning and data/AI remain in the expertise section. On
+The homepage shows one full-width banner at a time. Each switch changes the
+photo, links and lower graphic together. Only planning shows the budget case.
+Obserian shows the illustrative order-to-report flow shared with its product
+page and links to the example and preselected demo form in both languages.
+Rotation runs every 7.5 seconds while in view, respects reduced motion and
+stops on manual selection. Keep touch, keyboard and pause controls available.
+Budget planning and data/AI shortcuts remain in the expertise section. On
 narrow screens the chat launcher occupies a dedicated header slot, keeping
 forms and navigation accessible. Match assistant link labels to the answer
 language. The contact and career forms retain their existing request paths.

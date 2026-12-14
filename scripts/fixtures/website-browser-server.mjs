@@ -15,6 +15,11 @@ const stories = Object.entries(assignments).map(([slug, solution], index) => ({
   tr: { project: `Örnek performans değerlendirmesi ve bütçe planlaması ${index}` },
 }));
 
+// Use the exact reviewed outcome so the conditional home highlight is rendered.
+const planningCase = stories.find(story => story.slug === "integrated-budget-planning-forecasting-platform");
+planningCase.results = "Reduced budget cycle from 6 weeks to 10 days.";
+planningCase.tr.results = "Bütçe hazırlama süresi 6 haftadan 10 güne indirildi.";
+
 const fetchLocal = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input);

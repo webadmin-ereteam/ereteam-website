@@ -2,6 +2,7 @@ import { localizeTree } from "@/lib/website/localize";
 import type { SiteLocale } from "@/lib/website/locales";
 import HeroSection from "@/components/sections/HeroSection";
 import StatsBar from "@/components/sections/StatsBar";
+import { ObserianHighlight } from "@/components/website/ObserianFlow";
 import StoryHighlight from "@/components/website/StoryHighlight";
 import LogoTicker from "@/components/sections/LogoTicker";
 import CTABanner from "@/components/sections/CTABanner";
@@ -24,8 +25,10 @@ export default function HomePage({ locale = "en" }: {
     locale?: SiteLocale;
 } = {}) {
     return localizeTree((<>
-      <HeroSection locale={locale}/>
-      <StoryHighlight area="home" locale={locale} />
+      <HeroSection locale={locale}
+        planningHighlight={<StoryHighlight area="home" locale={locale} />}
+        obserianHighlight={<ObserianHighlight locale={locale} />}
+      />
       <ServicesSection locale={locale}/>
       <StatsBar locale={locale}/>
       <ProductsSection locale={locale}/>

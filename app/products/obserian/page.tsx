@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChartColumn, Database, ReceiptText } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ObserianFlow } from "@/components/website/ObserianFlow";
 import BuyerGuide from "@/components/website/BuyerGuide";
 import { productContactPath } from "@/lib/website/contact-intent";
 import { localizedPath, type SiteLocale } from "@/lib/website/locales";
@@ -21,7 +22,6 @@ const content = {
     intro: "Obserian ile veri kalitesini izleyin. Bir sorun çıktığında verinin kaynaktan rapora kadar izlediği yolu inceleyin.",
     example: "Örnek veri akışı",
     issue: "Eksik bir sipariş tutarı, satış raporundaki toplamı etkileyebilir.",
-    nodes: ["Siparişler", "Veri ambarı", "Satış raporu"],
     question: "Satış toplamı beklenenden düşükse nereden başlamalı?",
     checks: [
       ["Kaynak", "Eksik tutar", "Sipariş kaydındaki tutar alanının boş olup olmadığını kontrol edin."],
@@ -46,7 +46,6 @@ const content = {
     intro: "Monitor data quality with Obserian. When something looks wrong, trace the data from its source to the reports that use it.",
     example: "Example data flow",
     issue: "A missing order amount can change the total in a sales report.",
-    nodes: ["Orders", "Data warehouse", "Sales report"],
     question: "Where do you start if reported sales look too low?",
     checks: [
       ["Source", "Missing amount", "Check whether the amount field is empty in the original order."],
@@ -73,7 +72,6 @@ export default function ObserianPage({ locale = "en" }: {locale?: SiteLocale}) {
   const tr = locale === "tr";
   const url = tr ? "https://www.obserian.com/tr/" : "https://www.obserian.com/";
   const contact = localizedPath(productContactPath("Obserian"), locale);
-  const icons = [ReceiptText, Database, ChartColumn];
   return (
     <div className="detail-page">
       <section className="detail-hero relative overflow-hidden bg-[#071A2A] pb-12 pt-24 text-white lg:pb-20 lg:pt-32">
@@ -99,15 +97,7 @@ export default function ObserianPage({ locale = "en" }: {locale?: SiteLocale}) {
                 <span className="text-[11px] font-bold uppercase tracking-[.16em] text-[#cfb4ef]">{c.example}</span>
                 <strong className="mt-3 block max-w-md text-balance text-[1.375rem] font-semibold leading-tight tracking-tight lg:text-3xl">{c.issue}</strong>
               </figcaption>
-              <ol className={styles.flow}>
-                {c.nodes.map((node, index) => {
-                  const Icon = icons[index];
-                  return <li key={node}>
-                    <div><Icon size={26} strokeWidth={1.7} aria-hidden />{index === 0 && <b aria-hidden>!</b>}</div>
-                    {node}
-                  </li>;
-                })}
-              </ol>
+              <ObserianFlow locale={locale} />
             </figure>
           </div>
         </div>
@@ -119,7 +109,7 @@ export default function ObserianPage({ locale = "en" }: {locale?: SiteLocale}) {
           <a href="#obserian-deployment">{tr ? "Kurulum seçenekleri" : "Deployment options"}</a>
         </div>
       </nav>
-      <section>
+      <section id="example-data-flow" className="scroll-mt-28">
         <div className="site-container">
           <p className="site-kicker">{c.example}</p>
           <h2 className="mb-9 mt-5 max-w-4xl text-balance">{c.question}</h2>

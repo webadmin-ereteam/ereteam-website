@@ -148,24 +148,34 @@ async function checkPages(page) {
     await visit(page, path);
     await checkLayout(page);
     if (path === "/" || path === "/tr") {
-      assert.equal(await page.locator('main [aria-roledescription="carousel"]').count(), 0);
       const prefix = path === "/" ? "" : "/tr";
-      const panels = page.locator("main [data-focus]");
-      assert.equal(await panels.count(), 2);
-      const planning = panels.first();
-      const product = panels.last();
+      const hero = page.locator("main [data-home-banners]");
+      const choices = hero.locator("button[aria-current]");
+      const planning = hero.locator('[data-focus="planning"]');
+      const product = hero.locator('[data-focus="obserian"]');
+      const budget = hero.locator('[data-highlight="planning"] [data-case]');
+      const example = hero.locator('[data-highlight="obserian"] a');
+      assert.equal(await choices.count(), 2);
       await planning.locator(`a[href="${prefix}${finance}"]`).waitFor();
+      await budget.waitFor();
+      assert.equal(await product.isVisible(), false);
+      assert.equal(await example.isVisible(), false);
+      const first = await hero.boundingBox();
+      assert.equal((await planning.boundingBox()).width, page.viewportSize().width);
+      await choices.last().click();
       await product.locator(`a[href="${prefix}/products/obserian"]`).waitFor();
       await product.locator(`a[href="${prefix}/contact?product=obserian"]`).waitFor();
-      const left = await planning.boundingBox();
-      const right = await product.boundingBox();
-      assert.equal(left.width, right.width);
-      if (page.viewportSize().width >= 900) {
-        assert.equal(left.y, right.y);
-        assert.ok(right.x >= left.x + left.width);
-      } else {
-        assert.ok(right.y >= left.y + left.height);
-      }
+      await example.waitFor();
+      assert.equal(await example.getAttribute("href"), prefix + "/products/obserian#example-data-flow");
+      assert.equal(await budget.isVisible(), false);
+      assert.equal(await planning.isVisible(), false);
+      assert.equal((await product.boundingBox()).width, first.width);
+      assert.equal((await hero.boundingBox()).height, first.height);
+      assert.equal(await hero.locator("h1:visible").count(), 1);
+      await checkLayout(page);
+      await choices.last().press("ArrowLeft");
+      await budget.waitFor();
+      assert.equal(await example.isVisible(), false);
       for (const route of [finance + "#budget-planning", "/services/data-cloud-ai"]) {
         await page.locator(`main a[href="${prefix}${route}"]`).first().waitFor();
       }
@@ -188,6 +198,7 @@ async function checkPages(page) {
   for (const prefix of ["", "/tr"]) {
     for (const product of ["obserian", "pharmeta", "maturytics"]) {
       await visit(page, `${prefix}/products/${product}`);
+      if (product === "obserian") await page.locator("#example-data-flow").waitFor();
       await page.locator(".product-sample-row > div:nth-child(3)").first().waitFor();
       await checkLayout(page);
       await page.locator(`main a[href="${prefix}/contact?product=${product}"]`).first().waitFor();

@@ -196,18 +196,18 @@ body:has(.site-header) main > div > section:first-child {
   isolation: isolate;
   border-bottom: 1px solid rgba(255,255,255,.16);
 }
-body:has(.site-header) main > section:first-child:not([aria-roledescription="carousel"]),
+body:has(.site-header) main > section:first-child:not([data-home-banners]),
 body:has(.site-header) main > div > section:first-child {
   background: var(--ink) !important;
 }
-body:has(.site-header) main > section:first-child:not([aria-roledescription="carousel"]) h1,
+body:has(.site-header) main > section:first-child:not([data-home-banners]) h1,
 body:has(.site-header) main > div > section:first-child h1 {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   font-weight: 650;
   letter-spacing: -.048em;
   line-height: .96;
 }
-body:has(.site-header) main > section:first-child:not([aria-roledescription="carousel"]) h1 span,
+body:has(.site-header) main > section:first-child:not([data-home-banners]) h1 span,
 body:has(.site-header) main > div > section:first-child h1 span {
   color: #d69a6e !important;
   background: none !important;
