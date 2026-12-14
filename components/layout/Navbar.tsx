@@ -8,7 +8,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { usePublicOverlay } from "@/components/website/usePublicOverlay";
 import LanguageSwitch from "./LanguageSwitch";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 type NavItem = {
     label: string;
     href: string;
@@ -116,7 +116,7 @@ export default function Navbar() {
     }} className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500 ${overHero ? "border-white/20 bg-transparent" : "border-[#071A2A]/10 bg-[#f9f7f2]"}`}>
       <nav className="site-container flex h-[74px] items-center justify-between lg:h-[86px]" aria-label="Primary navigation" lang={locale}>
         <Link href="/" className="relative z-50 flex items-center" aria-label="Ereteam home" onClick={() => setMobileOpen(false)}>
-          <Image src="/logos/ereteam-logo.png" alt="Ereteam" width={115} height={66} priority className={`h-[66px] w-auto transition ${overHero ? "brightness-0 invert" : ""}`}/>
+          <Image src="/logos/ereteam-logo.png" alt="Ereteam" width={115} height={66} priority className={`h-[43px] w-auto transition min-[360px]:h-[54px] sm:h-[66px] ${overHero ? "brightness-0 invert" : ""}`}/>
         </Link>
 
         <div className="hidden h-full items-center xl:flex">
@@ -151,17 +151,17 @@ export default function Navbar() {
                   </div>))}
               </div>
             </div>))}
-          <div className="ml-3"><Suspense fallback={<span className="inline-block h-10 w-32" />}><LanguageSwitch light={overHero} /></Suspense></div>
+          <div className="ml-3"><Suspense fallback={<span className="inline-block h-10 w-24 sm:w-32" />}><LanguageSwitch light={overHero} /></Suspense></div>
           <Link href="/contact" className={`ml-5 inline-flex min-h-11 items-center border px-5 text-[11px] font-bold uppercase tracking-[.12em] transition-colors ${overHero ? "border-white/60 text-white hover:bg-white hover:text-brand-dark" : "border-brand-dark bg-brand-dark text-white hover:bg-[#B96F38] hover:border-[#B96F38]"}`}>Contact</Link>
         </div>
 
-        <div className="ml-auto mr-3 xl:hidden"><Suspense fallback={<span className="inline-block h-10 w-32" />}><LanguageSwitch light={overHero} onSelect={() => setMobileOpen(false)} /></Suspense></div>
+        <div className="ml-auto mr-[60px] xl:hidden"><Suspense fallback={<span className="inline-block h-10 w-24 sm:w-32" />}><LanguageSwitch light={overHero} onSelect={() => setMobileOpen(false)} /></Suspense></div>
         <button ref={menuButtonRef} type="button" aria-controls="public-mobile-menu" aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen} onClick={() => setMobileOpen((value) => !value)} className={`relative z-50 flex h-11 w-11 items-center justify-center border xl:hidden ${mobileOpen ? "border-brand-dark text-brand-dark" : overHero ? "border-white/50 text-white" : "border-brand-dark/30 text-brand-dark"}`}>
           {mobileOpen ? <X size={22}/> : <Menu size={22}/>}
         </button>
       </nav>
 
-      {mobileOpen && (<div id="public-mobile-menu" className="absolute left-0 right-0 top-full z-40 h-[calc(100dvh-74px)] lg:h-[calc(100dvh-86px)] overflow-y-auto bg-[#f3f0e8] px-4 pb-10 xl:hidden">
+      {mobileOpen && (<div id="public-mobile-menu" className="absolute left-0 right-0 top-full z-40 h-[calc(100dvh-74px)] lg:h-[calc(100dvh-86px)] overflow-y-auto bg-[#f3f0e8] px-1 pb-10 xl:hidden">
           <div className="site-container border-t border-brand-dark/15">
             {navGroups.map((group) => (<div key={group.label} className="border-b border-brand-dark/15">
                 <div className="flex items-center">
@@ -177,8 +177,17 @@ export default function Navbar() {
                       </div>))}
                   </div>)}
               </div>))}
-            <div className="mt-7"><Suspense fallback={<span className="inline-block h-10 w-32" />}><LanguageSwitch onSelect={() => setMobileOpen(false)} /></Suspense></div>
-            <Link href="/contact" onClick={() => setMobileOpen(false)} className="site-button mt-8 w-full">Start a conversation</Link>
+            <Link href="/contact" onClick={closeMenu} className="site-button mt-7 w-full">Start a conversation</Link>
+            <p className="site-kicker mb-2 mt-10">{locale === "tr" ? "Hızlı erişim" : "Quick links"}</p>
+            {[
+              ["/services/financial-performance-intelligence#budget-planning", "Budget planning"],
+              ["/products/obserian", "Obserian"],
+              ["/use-cases", "Success stories"],
+            ].map(([href, label]) => (
+              <Link key={href} href={href} onClick={closeMenu} className="flex min-h-12 items-center justify-between border-b border-brand-dark/15 py-3 pr-3 text-brand-dark">
+                {label} <ArrowUpRight size={17} aria-hidden />
+              </Link>
+            ))}
           </div>
         </div>)}
     </header>), locale);

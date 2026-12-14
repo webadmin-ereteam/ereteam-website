@@ -124,6 +124,9 @@ async function checkShortScreen(page) {
   await page.getByRole("button", { name: "Menüyü aç" }).click();
   const menu = page.locator("#public-mobile-menu");
   await menu.waitFor();
+  assert.equal(await page.locator('header [role="group"]:visible').count(), 1);
+  await menu.locator('a[href="/tr/products/obserian"]').waitFor();
+  await menu.locator('a[href="/tr/services/financial-performance-intelligence#budget-planning"]').waitFor();
   assert.equal(await page.locator(launcher).isVisible(), false, "Chat must not cover the menu");
   const contact = menu.locator('a[href="/tr/contact"]');
   await contact.scrollIntoViewIfNeeded();
@@ -145,6 +148,17 @@ async function checkPages(page) {
     await visit(page, path);
     await checkLayout(page);
     if (path === "/" || path === "/tr") {
+      assert.equal(await page.locator('main [aria-roledescription="carousel"]').count(), 0);
+      const prefix = path === "/" ? "" : "/tr";
+      await page.locator(`main nav a[href="${prefix}/products/obserian"]`).waitFor();
+      if (page.viewportSize().width < 1280) {
+        assert.ok(await page.locator(launcher).evaluate(button => {
+          const rect = button.getBoundingClientRect();
+          const menu = document.querySelector('header button[aria-controls="public-mobile-menu"]').getBoundingClientRect();
+          const language = [...document.querySelectorAll('header [role="group"]')].find(el => el.offsetWidth);
+          return language && rect.left >= language.getBoundingClientRect().right && rect.right <= menu.left && rect.bottom <= menu.bottom + 2;
+        }), "The mobile launcher must fit between the language switch and the menu");
+      }
       const labels = path === "/" ? ["Financial Performance & Intelligence", "Data, Cloud & AI", "Marketing Intelligence"]
         : ["Finansal Performans", "Veri, Bulut ve Yapay Zekâ", "Pazarlama Analitiği"];
       for (const [index, target] of [finance, "/services/data-cloud-ai", "/services/marketing-intelligence"].entries()) {

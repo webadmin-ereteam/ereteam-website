@@ -25,5 +25,7 @@ describe("public assistant product and service coverage", () => {
     expect(context).toContain("/tr/products/obserian");
     expect(context).toContain("/tr/rehberler");
     expect(context).not.toContain("AI-yüklü");
+    expect(context).toContain("[Daha fazla bilgi →]");
+    expect(context).toContain("veri soy ağacı");
   });
 });

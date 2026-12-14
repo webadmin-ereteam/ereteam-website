@@ -1,18 +1,19 @@
 {
   "default": "2026-12-10T14:00:00.000Z",
   "pages": {
-    "/": "2026-12-10T16:45:00.000Z",
-    "/services/data-cloud-ai": "2026-12-10T16:45:00.000Z",
-    "/services/financial-performance-intelligence": "2026-12-11T08:14:30.000Z",
-    "/services/marketing-intelligence": "2026-12-10T16:45:00.000Z",
-    "/products/obserian": "2026-12-10T17:47:13.000Z",
+    "/": "2026-12-14T09:31:28.202Z",
+    "/services/data-cloud-ai": "2026-12-14T09:31:28.203Z",
+    "/services/financial-performance-intelligence": "2026-12-14T09:31:28.203Z",
+    "/services/marketing-intelligence": "2026-12-14T09:31:28.203Z",
+    "/products/obserian": "2026-12-14T09:31:28.203Z",
     "/products/pharmeta": "2026-12-10T16:45:00.000Z",
     "/products/maturytics": "2026-12-10T16:45:00.000Z",
-    "/contact": "2026-12-10T16:45:00.000Z",
+    "/contact": "2026-12-14T09:31:28.203Z",
     "/insights": "2026-12-10T16:45:00.000Z",
     "/insights/articles": "2026-12-10T16:45:00.000Z",
     "/use-cases": "2026-12-10T17:15:52.000Z",
     "/social-media": "2026-12-10T16:45:00.000Z",
-    "/insights/guides": "2026-12-11T07:45:00.000Z"
+    "/insights/guides": "2026-12-11T07:45:00.000Z",
+    "/products": "2026-12-14T09:31:28.203Z"
   }
 }

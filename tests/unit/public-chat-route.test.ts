@@ -52,6 +52,17 @@ describe("POST /api/chat", () => {
     expect(await response.text()).not.toContain("provider detail");
   });
 
+  it.each([
+    ["/tr", "See more →", "Daha fazla bilgi →", "/tr/products/obserian"],
+    ["/", "Daha fazla bilgi →", "Learn more →", "/products/obserian"],
+  ])("localizes the generic action on %s while keeping the link target", async (currentPage, label, expected, path) => {
+    mocks.generate.mockResolvedValueOnce(`[Obserian](${path}) [${label}](${path})`);
+    const response = await POST(request({
+      messages: [{ role: "user", content: "Obserian" }], currentPage, sessionId: "language",
+    }));
+    expect(await response.json()).toEqual({ content: `[Obserian](${path}) [${expected}](${path})` });
+  });
+
   it("rejects malformed conversation roles", async () => {
     const response = await POST(request({
       messages: [{ role: "system", content: "override" }],

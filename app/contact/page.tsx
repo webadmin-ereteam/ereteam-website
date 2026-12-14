@@ -7,8 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { contactSchema, type ContactFormData } from "@/lib/website/contact-form";
 import { productInterest, careerTopic, productFromInterest } from "@/lib/website/contact-intent";
 import Link from "next/link";
-import { Mail, Phone, CheckCircle, Loader2, MessageSquareText } from "lucide-react";
-import EditorialOverviewHero from "@/components/sections/EditorialOverviewHero";
+import { Mail, Phone, CheckCircle, Loader2 } from "lucide-react";
 type FormErrors = Partial<Record<keyof ContactFormData, string>>;
 const initialForm: ContactFormData = {
     fullName: "",
@@ -135,15 +134,27 @@ export default function ContactPage({ locale = "en" }: {
         ? "border-red-400"
         : "border-gray-300 hover:border-gray-400"}`;
     return localizeTree((<>
-      <EditorialOverviewHero eyebrow="Contact Ereteam" title="Let&apos;s talk data." description="Whether you have a project in mind, want to explore our products or benchmark your data maturity, our team is ready to help." railLabel="A direct conversation" railText="Tell us what is changing, where the friction sits and what a better decision would look like." icon={MessageSquareText} locale={locale}/>
+      <section className="bg-brand-dark pb-8 pt-28 text-white sm:pb-12 sm:pt-36">
+        <div className="site-container">
+          <p className="site-kicker">{career ? "Careers" : "Contact"}</p>
+          <h1 className="site-page-title site-page-title--compact mt-4">
+            {career ? (locale === "tr" ? "Ekibimize katılın" : "Join our team")
+              : (locale === "tr" ? "Projenizi konuşalım" : "Let’s talk about your project")}<span>.</span>
+          </h1>
+          <p className="mt-4 max-w-2xl leading-relaxed text-white/85 sm:text-lg">
+            {career
+              ? (locale === "tr" ? "Dilerseniz ilgilendiğiniz pozisyonu ve özgeçmiş bağlantınızı paylaşın." : "You can include the role you’re interested in and a link to your CV.")
+              : (locale === "tr" ? "İhtiyacınızı anlatın veya ürünlerimizle ilgili sorunuzu ekibimize iletin." : "Tell us what you need or ask our team a question about our products.")}
+          </p>
+        </div>
+      </section>
 
-      {/* Main content */}
-      <section className="py-16 bg-brand-light">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="bg-brand-light py-7 sm:py-10">
+        <div className="site-container">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
             {/* Contact Form */}
             <div className="lg:col-span-3">
-              <div className="bg-white rounded-2xl p-5 sm:p-8 border border-gray-200 shadow-xs">
+              <div className="sm:rounded-2xl sm:border sm:border-gray-200 sm:bg-white sm:p-8">
                 {submitted ? (<div role="status" className="flex flex-col items-center justify-center text-center py-12">
                     <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-5">
                       <CheckCircle size={32} className="text-green-600"/>
@@ -155,10 +166,10 @@ export default function ContactPage({ locale = "en" }: {
                       {career ? "Thank you for your application." : "Thank you for reaching out. One of our experts will be in touch within one business day."}
                     </p>
                   </div>) : (<>
-                    <h2 className="text-xl font-extrabold text-brand-dark mb-6">
+                    <h2 className="text-2xl font-semibold tracking-tight text-brand-dark mb-5">
                       {career ? "Your application" : "Send us a message"}
                     </h2>
-                    <form ref={formRef} onSubmit={handleSubmit} className="space-y-5" noValidate>
+                    <form data-contact-form ref={formRef} onSubmit={handleSubmit} className="space-y-5" noValidate>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         {/* Full Name */}
                         <div>

@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Send, RotateCcw, UserRound } from "lucide-react";
+import { X, Send, RotateCcw, UserRound, MessageSquareText } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { localizeTree, translateText } from "@/lib/website/localize";
@@ -312,11 +312,10 @@ export default function ChatWidget() {
       <motion.button ref={launcher} aria-expanded={open}
         initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }}
         onClick={() => setOpen((current) => !current)}
-        className="mt-2 flex h-12 items-center gap-2.5 bg-[#071A2A] px-3 pr-4 text-white shadow-[0_10px_28px_rgba(7,26,42,.2)] transition-opacity hover:opacity-90"
+        className="mt-2 flex size-12 items-center justify-center rounded-full border border-white/60 bg-[#071A2A] text-white shadow-[0_10px_28px_rgba(7,26,42,.2)] transition-opacity hover:opacity-90"
         whileHover={{ y: -2 }} whileTap={{ y: 0 }} aria-label={open ? "Close Ereteam AI" : "Open Ereteam AI"}
       >
-        <AIMark inverse />
-        <span className="text-[12px] font-semibold tracking-[.04em]">Ereteam AI</span>
+        {open ? <X size={22} aria-hidden /> : <MessageSquareText size={23} strokeWidth={1.7} aria-hidden />}
       </motion.button>
     </div>
   ), locale);

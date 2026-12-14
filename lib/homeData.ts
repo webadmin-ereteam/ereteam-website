@@ -46,7 +46,7 @@ export const products = [
     internalHref: "/products/obserian",
     tagline: "Validate. Monitor. Trust.",
     description:
-      "AI-powered data observability, quality and governance. Automated validation, lineage tracking and governance reporting at enterprise scale.",
+      "Monitor data quality, compare records across systems and see which reports a change could affect.",
     logo: "/logos/products/obserian.svg",
     color: "#7454A2",
     image: "/images/ai/product_obserian.png",
@@ -55,9 +55,9 @@ export const products = [
     name: "Pharmeta",
     href: "https://pharmeta.io",
     internalHref: "/products/pharmeta",
-    tagline: "Your data is costing you money.",
+    tagline: "Product and customer data",
     description:
-      "AI-powered product and customer data management. Match, standardize, and govern trusted golden records across markets and systems.",
+      "Match and standardize product and customer records across systems to create a shared view of each product or customer.",
     logo: "/logos/products/pharmeta_logo.png",
     color: "#305d9a",
     image: "/images/ai/product_pharmeta.png",
@@ -66,9 +66,9 @@ export const products = [
     name: "Maturytics",
     href: "https://maturytics.com",
     internalHref: "/products/maturytics",
-    tagline: "Step up your Maturity.",
+    tagline: "Data and analytics maturity",
     description:
-      "SaaS platform for data & analytics maturity assessments. From signal to strategy in one platform.",
+      "Assess how your organization uses data and analytics and decide where to focus your next improvements.",
     logo: "/logos/products/maturytics.svg",
     color: "var(--orange-ink)",
     image: "/images/ai/product_maturytics.png",
@@ -76,30 +76,9 @@ export const products = [
 ];
 
 export const selectedWork = [
-  {
-    industry: "Pharma & Biotech",
-    project: "Commercial Analytics & Market Intelligence Platform",
-    result: "25 markets on single platform. 40% reduction in time-to-insight.",
-    href: "/use-cases/commercial-analytics-market-intelligence-platform",
-    tags: ["Tableau", "Databricks", "Alteryx"],
-    image: "/images/ai/work_pharma.png",
-  },
-  {
-    industry: "Banking & Finance",
-    project: "Enterprise Risk & Performance Analytics",
-    result: "Real-time Basel III monitoring. 60% less manual report preparation.",
-    href: "/use-cases/enterprise-risk-performance-analytics-platform",
-    tags: ["IBM Cognos", "Planning Analytics", "Python"],
-    image: "/images/ai/work_finance1.png",
-  },
-  {
-    industry: "Banking & Finance",
-    project: "Integrated Budget Planning & Forecasting",
-    result: "Budget cycle reduced from 6 weeks to 10 days.",
-    href: "/use-cases",
-    tags: ["IBM TM1", "Planning Analytics"],
-    image: "/images/ai/work_finance2.png",
-  },
+  { slug: "commercial-analytics-market-intelligence-platform", image: "/images/ai/work_pharma.png" },
+  { slug: "enterprise-risk-performance-analytics-platform", image: "/images/ai/work_finance1.png" },
+  { slug: "enterprise-financial-planning-consolidation", image: "/images/ai/work_finance2.png" },
 ];
 
 export const partners = [

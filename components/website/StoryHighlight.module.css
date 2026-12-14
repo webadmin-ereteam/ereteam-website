@@ -1,0 +1,24 @@
+.strip { display: grid; align-items: center; gap: .85rem; padding-block: 1.9rem; }
+.duration {
+  display: flex;
+  align-items: center;
+  gap: .26em;
+  font-size: clamp(2.75rem, 15.9vw, 5.25rem);
+  letter-spacing: -.06em;
+  font-weight: 550;
+  line-height: 1.05;
+}
+.duration small { font-size: .45em; letter-spacing: -.035em; }
+.duration i { position: relative; width: .84em; min-width: .4em; height: 2px; background: currentColor; color: #bb7b4c; margin-top: .18em; }
+.duration i::after {
+  content: ""; position: absolute; width: .18em; height: .18em; right: 0; top: 50%;
+  border: solid currentColor; border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg);
+}
+:global(.text-white) .duration :is(i, span:last-child) { color: #e4a675; }
+@media (min-width: 900px) {
+  .strip { grid-template-columns: minmax(0, 1fr) auto auto; gap: clamp(2rem, 6vw, 7rem); padding-block: clamp(2.2rem, 6svh, 4.25rem); padding-right: 3rem; }
+  .duration { font-size: clamp(3.25rem, 5.25vw, 5.25rem); }
+}
+@media (max-width: 899px) {
+  .strip .duration { font-size: clamp(2.75rem, 15.9vw, 4.5rem); }
+}

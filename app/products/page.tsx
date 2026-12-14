@@ -22,9 +22,9 @@ const products = [
         externalHref: "https://obserian.com",
         image: "/images/editorial/product-obserian-v2.png",
         accent: "#604387",
-        statement: "Make enterprise data trustworthy before it becomes a risk.",
-        description: "Obserian brings data observability to enterprise environments through continuous quality validation, lineage tracking and governance reporting.",
-        capabilities: ["Automated validation", "End-to-end lineage", "Audit-ready governance"],
+        statement: "Which reports could a data error affect?",
+        description: "Monitor data quality, compare records across systems and see which reports a change could affect.",
+        capabilities: ["Automated validation", "Data lineage", "Incident management"],
     },
     {
         logo: "/logos/products/pharmeta_logo.png",
@@ -96,7 +96,7 @@ export default function ProductsPage({ locale = "en" }: {
 
                 <div className="flex flex-wrap gap-3">
                   <Link href={product.href} className="site-button">{locale === "tr" ? `${product.name} ürününü inceleyin` : `Explore ${product.name}`} <ArrowRight size={15}/></Link>
-                  <a href={product.externalHref} target="_blank" rel="noopener noreferrer" className="site-button border-[#071a2a]/35 bg-transparent text-[#071a2a] hover:text-white">Product website <ArrowUpRight size={15}/></a>
+                  <a href={product.name === "Obserian" && locale === "tr" ? "https://www.obserian.com/tr/" : product.externalHref} target="_blank" rel="noopener noreferrer" className="site-button border-[#071a2a]/35 bg-transparent text-[#071a2a] hover:text-white">Product website <ArrowUpRight size={15}/></a>
                 </div>
               </div>
             </article>))}

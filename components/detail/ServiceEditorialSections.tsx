@@ -3,9 +3,7 @@ import type { SiteLocale } from "@/lib/website/locales";
 import Image from "next/image";
 type ServiceArea = {
     title: string;
-    summary: string;
     content: string;
-    technologies: string[];
     image: string;
 };
 type ProcessStep = {
@@ -16,7 +14,6 @@ type ServiceAreasEditorialProps = {
     areas: ServiceArea[];
     eyebrow: string;
     title: string;
-    description: string;
     accent: string;
 };
 type DeliveryEditorialProps = {
@@ -24,7 +21,7 @@ type DeliveryEditorialProps = {
     description: string;
     accent: string;
 };
-export function ServiceAreasEditorial({ areas, eyebrow, title, description, accent, locale = "en" }: ServiceAreasEditorialProps & {
+export function ServiceAreasEditorial({ areas, eyebrow, title, accent, locale = "en" }: ServiceAreasEditorialProps & {
     locale?: SiteLocale;
 }) {
     return localizeTree((<section className="overflow-hidden bg-white py-20 sm:py-24">
@@ -37,35 +34,23 @@ export function ServiceAreasEditorial({ areas, eyebrow, title, description, acce
             <h2 className="max-w-3xl text-3xl font-semibold tracking-[-0.035em] text-brand-dark sm:text-4xl lg:text-5xl">
               {title}
             </h2>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-text-muted sm:text-lg">
-              {description}
-            </p>
           </div>
         </header>
-
-        <div className="divide-y divide-[#071a2a]/15">
-          {areas.map((area, index) => {
-            const imageFirst = index % 2 === 0;
-            return (<article key={area.title} className="grid items-center gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:py-20">
-                <div className={`relative aspect-[4/3] overflow-hidden bg-brand-light lg:col-span-5 ${imageFirst ? "lg:order-1" : "lg:order-2 lg:col-start-8"}`}>
-                  <Image src={area.image} alt={`${area.title} service overview`} fill sizes="(max-width: 1024px) 100vw, 42vw" className="object-cover transition-transform duration-700 hover:scale-[1.025]"/>
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#071A2A]/28 via-transparent to-transparent"/>
-                  <div className="absolute bottom-0 left-0 h-1 w-20" style={{ backgroundColor: accent }}/>
+        <div className="grid gap-x-10 md:grid-cols-2">
+          {areas.map((area, index) => (
+            <article key={area.title} className={`border-b border-brand-dark/15 py-7 sm:py-10 ${index === 0 ? "grid items-center gap-6 md:col-span-2 md:grid-cols-2 md:gap-10" : ""}`}>
+              {index === 0 && <div className="relative aspect-[2/1] overflow-hidden">
+                <Image src={area.image} alt="" fill sizes="(max-width: 767px) 100vw, 45vw" className="object-cover" />
+              </div>}
+              <div>
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-sm" style={{color: accent}}>{String(index + 1).padStart(2, "0")}</span>
+                  <h3 className="font-semibold text-brand-dark">{area.title}</h3>
                 </div>
-
-                <div className={`lg:col-span-6 ${imageFirst ? "lg:order-2 lg:col-start-7" : "lg:order-1 lg:col-start-1"}`}>
-                  <h3 className="max-w-2xl text-3xl font-semibold tracking-[-0.035em] text-brand-dark sm:text-4xl">
-                    {area.title}
-                  </h3>
-                  <p className="mt-4 max-w-xl text-lg font-medium leading-7 text-brand-dark/70 sm:text-xl">
-                    {area.summary}
-                  </p>
-                  <p className="mt-5 max-w-2xl text-base leading-7 text-text-body">
-                    {area.content}
-                  </p>
-                </div>
-              </article>);
-        })}
+                <p className="mt-4 max-w-2xl leading-7 text-text-body">{area.content}</p>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>), locale);

@@ -100,12 +100,19 @@ export async function serveSiteChat(req: NextRequest, probe = false) {
       content: m.content,
     })), historyBudget);
 
-    const text = await generateChatResponse(systemPrompt, mappedMessages, apiKey, pageContext + resourceContext, {
+    const answer = await generateChatResponse(systemPrompt, mappedMessages, apiKey, pageContext + resourceContext, {
       model: process.env.SITE_CHAT_MODEL || "openai/gpt-oss-20b",
       temperature: 0.55,
       maxTokens: 700,
       reasoningEffort: "low",
     });
+
+    // Generic action labels are interface copy. Keep article titles, custom
+    // link text and the destinations themselves intact.
+    const text = answer.replace(
+      /\[(?:See more|Learn more|Daha fazla bilgi)\s*→?\](?=\(\/(?!\/))/gi,
+      locale === "tr" ? "[Daha fazla bilgi →]" : "[Learn more →]",
+    );
 
     if (!probe) await logChatExchange({
       ...logContext,

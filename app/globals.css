@@ -340,3 +340,31 @@ body:has(.site-header) main a[class*="bg-gradient-to-r"] {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* The narrow header reserves a slot between language and menu for the launcher.
+   Keep the open conversation at the bottom so its input stays within reach. */
+body:has(.site-header) [data-contact-form] :is(input, textarea, select) {
+  font-size: 1rem;
+  min-height: 3rem;
+  scroll-margin-block: 7rem;
+}
+@media (max-width: 639px) {
+  body:has(.site-header) [data-contact-form] :is(input, textarea, select) { background: white; }
+}
+@media (max-width: 1279px) {
+  .public-chat-widget > button[aria-expanded="false"] {
+    position: fixed;
+    top: 15px;
+    right: calc(1rem + 52px);
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    box-shadow: none;
+  }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .public-chat-widget > button[aria-expanded="false"] { right: calc(2rem + 52px); }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .public-chat-widget > button[aria-expanded="false"] { top: 21px; }
+}

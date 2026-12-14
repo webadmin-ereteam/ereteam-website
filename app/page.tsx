@@ -2,6 +2,7 @@ import { localizeTree } from "@/lib/website/localize";
 import type { SiteLocale } from "@/lib/website/locales";
 import HeroSection from "@/components/sections/HeroSection";
 import StatsBar from "@/components/sections/StatsBar";
+import StoryHighlight from "@/components/website/StoryHighlight";
 import LogoTicker from "@/components/sections/LogoTicker";
 import CTABanner from "@/components/sections/CTABanner";
 import ServicesSection from "@/components/sections/ServicesSection";
@@ -9,6 +10,7 @@ import ProductsSection from "@/components/sections/ProductsSection";
 import WorkSection from "@/components/sections/WorkSection";
 import PartnersSection from "@/components/sections/PartnersSection";
 import { createPageMetadata } from "@/lib/seo";
+export const revalidate = 60;
 export const metadata = createPageMetadata({
     languages: { en: "/", "tr-TR": "/tr", "x-default": "/" },
     title: "Ereteam | Where Data Comes Alive",
@@ -23,8 +25,9 @@ export default function HomePage({ locale = "en" }: {
 } = {}) {
     return localizeTree((<>
       <HeroSection locale={locale}/>
-      <StatsBar locale={locale}/>
+      <StoryHighlight area="home" locale={locale} />
       <ServicesSection locale={locale}/>
+      <StatsBar locale={locale}/>
       <ProductsSection locale={locale}/>
       <WorkSection locale={locale}/>
       <PartnersSection locale={locale}/>

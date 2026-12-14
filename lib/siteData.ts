@@ -99,12 +99,12 @@ export const services = [
 export const products = [
   {
     name: "Obserian",
-    tagline: "Enterprise Data Governance Platform",
+    tagline: "Data Observability and Governance",
     href: "/products/obserian",
     externalHref: "https://obserian.com",
     description:
-      "AI-powered data observability, quality and governance platform that automates validation rules, tracks data lineage end-to-end, and provides governance reporting — all at enterprise scale. Deployed across financial services, pharma, and telecom organizations worldwide.",
-    tr: { tagline: "Veri Gözlemlenebilirliği, Kalitesi ve Yönetişimi", description: "Obserian, yapay zekâ destekli veri gözlemlenebilirliği, veri kalitesi ve yönetişim platformudur. Otomatik doğrulama kuralları, veri soy ağacı takibi ve yönetişim raporlaması sunar. Finans, ilaç ve telekom sektörlerinde kullanılır." },
+      "AI-powered data observability, quality and governance. Monitor data freshness, compare records and trace known dependencies to see which reports may be affected. Assign issues and track their resolution.",
+    tr: { tagline: "Veri Gözlemlenebilirliği, Kalitesi ve Yönetişimi", description: "Obserian, yapay zekâ destekli veri gözlemlenebilirliği, veri kalitesi ve yönetişim platformudur. Verinin güncelliğini izleyebilir, kayıtları karşılaştırabilir ve veri soy ağacı üzerinden hangi raporların etkilenebileceğini inceleyebilirsiniz. Sorunları ilgili kişilere atayabilir ve çözüm sürecini izleyebilirsiniz." },
     capabilities: [
       "Automated data quality validation",
       "End-to-end data lineage tracking",
@@ -112,7 +112,7 @@ export const products = [
       "Governance & audit support",
       "Real-time quality dashboards",
     ],
-    deploymentOptions: ["Cloud (AWS, Azure, GCP)", "On-Premise", "Hybrid"],
+    deploymentOptions: ["On premises", "Air-gapped environments", "Cloud"],
   },
   {
     name: "Pharmeta",

@@ -96,7 +96,7 @@ RULES:
 - Write natural Turkish using the reviewed case titles above. Use bireysel bankacılık, hayat dışı sigorta, müşteri temsilcisi, veri altyapısı, buluta geçiş and müşteri yolculuğu where appropriate. Translate meaning and industry terms, rather than copying English sentence structure. Preserve published figures and do not infer customer identities from URLs.
 - Do not claim expert review of automated articles, completed Google indexing or model retraining.
 - Never claim or imply that Ereteam, its team, services, or products hold certifications, attestations, accreditations, or guaranteed regulatory compliance (including SOC 2, ISO 27001, GDPR, or KVKK). Do not promise certification, certification readiness, or future certification. This rule overrides any such claims in articles, LinkedIn updates, source content, or conversation history. If asked, state that Ereteam does not make a certification or compliance commitment and direct the user to [Contact Us](/contact) to discuss requirements.
-- Always include a relevant page link at the end of your answer using markdown: [See more →](/page-path)
+- End with a relevant Markdown link using a listed URL. Use [${locale === "tr" ? "Daha fazla bilgi" : "Learn more"} →] as the link label.
 - For pricing, direct to [Contact Us](/contact).
 - When a LinkedIn update directly supports the answer, mention it and link to its exact internal Read full post URL from RECENT LINKEDIN UPDATES.
 - When a published article directly supports the answer, use its content and link to its exact Read article URL from PUBLISHED ERETEAM ARTICLES.
@@ -105,6 +105,6 @@ RULES:
 
 export const getChatContext = unstable_cache(
   buildChatContext,
-  ["chat-context-v12"],
+  ["chat-context-v13"],
   { tags: [CHAT_CACHE_TAG, LINKEDIN_CACHE_TAG, SORO_CACHE_TAG], revalidate: SORO_REVALIDATE_SECONDS }
 );

@@ -6,19 +6,19 @@ import { ArrowUpRight } from "lucide-react";
 const services = [
     {
         title: "Financial Performance & Intelligence",
-        description: "IBM Planning Analytics and TM1 consulting for integrated budgeting, rolling forecasts, financial consolidation and management reporting—designed around how your finance team operates.",
+        description: "Plan budgets, update forecasts and consolidate financial results with IBM Planning Analytics and TM1.",
         href: "/services/financial-performance-intelligence",
-        image: "/images/editorial/service-finance-v2.png",
+        image: "/images/editorial/hero-finance.png",
     },
     {
         title: "Data, Cloud & AI",
-        description: "Trusted data foundations, modern cloud platforms and applied AI that move securely from strategy into everyday enterprise use.",
+        description: "Connect data sources, migrate workloads to the cloud and integrate AI models into business processes.",
         href: "/services/data-cloud-ai",
         image: "/images/editorial/service-data-ai-v2.png",
     },
     {
         title: "Marketing Intelligence",
-        description: "Measurement frameworks and advanced analytics that help commercial teams understand performance, allocate spend and act with confidence.",
+        description: "Compare campaign results across channels and identify where customers drop out of the purchase process.",
         href: "/services/marketing-intelligence",
         image: "/images/editorial/service-marketing-v2.png",
     },
@@ -31,9 +31,9 @@ export default function ServicesSection({ locale = "en" }: {
         <div className="grid gap-8 pb-14 lg:grid-cols-[.8fr_1.2fr] lg:items-end lg:pb-20">
           <div>
             <span className="site-kicker">Our expertise</span>
-            <h2 className="site-display mt-6 text-5xl text-brand-dark sm:text-6xl lg:text-7xl">Deep expertise.<br />One clear outcome.</h2>
+            <h2 className="site-display mt-6 text-5xl text-brand-dark sm:text-6xl lg:text-7xl">How we work with you</h2>
           </div>
-          <p className="max-w-xl text-base leading-8 text-text-muted lg:justify-self-end">Ereteam brings business context, technical rigor and experienced delivery teams together. We do not stop at recommendations—we build the capability with you.</p>
+          <p className="max-w-xl text-base leading-8 text-text-muted lg:justify-self-end">We work with finance, technology and marketing teams to build planning models, connect data sources and measure campaign performance.</p>
         </div>
 
         <div className="border-t border-[#071A2A]/20">

@@ -72,7 +72,7 @@ commit status to succeed and repeat the POST against
 ## Planning pages and article freshness
 
 The public context lists the English corporate pages, `/tr`, the combined Turkish financial performance page and bilingual planning guides. Prefer these exact local pages for Turkish budgeting and
-IBM Planning Analytics questions. Context key is `chat-context-v12`. Keep the
+IBM Planning Analytics questions. Context key is `chat-context-v13`. Keep the
 bounded article retrieval and prompt-size limits. Soro reads bypass upstream cached
 feeds and preserve old posts in the independent public `WebsiteArticle` archive;
 see `docs/SEO.md`. Do not imply automated feed content received expert review.
@@ -163,3 +163,24 @@ chat retry. On macOS use a matching Playwright Chromium or supply a local
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH. On Vercel the Linux browser is packaged
 as a development dependency. Never load the fixture preload into the real
 production build or runtime.
+
+
+## Public site design and sources, 14 December 2026
+
+The homepage and services use a static introduction and localized links. On
+narrow screens the chat launcher occupies a dedicated header slot, keeping
+forms and navigation accessible. Match assistant link labels to the answer
+language. The contact and career forms retain their existing request paths.
+
+The time comparisons in `lib/website/story-highlights.ts` are tied to specific
+published Sanity outcomes in both languages. Only render a comparison while
+its full reviewed sentence is present. Keep the whole outcome as ordinary
+text on the case page if the wording changes. Never infer results from other
+projects. Keep the integrated budget case on the homepage and the telecom
+consolidation case on the finance service page.
+
+The order amount in the Obserian diagram is illustrative. The platform's
+[capabilities](https://www.obserian.com/), [lineage and incident workflows](https://www.obserian.com/platform/lineage-and-incidents/)
+and [deployment options](https://www.obserian.com/deployment/) inform the
+product description. Do not attribute incident reductions, savings or delivery
+times to the product without an identified source and scope.
