@@ -33,12 +33,28 @@ link to IBM's official product page; product availability depends on edition,
 deployment and licensing. New editorial material is authored for this release;
 no human expert review is claimed.
 
+## Public page rendering
+
+English product, service overview, About, privacy, Discover and authored guide
+pages are generated at build time. The English homepage uses 15-minute ISR
+and the authenticated revalidation webhook. The Turkish router still reads the
+locale header at request time. Only the public HTML document at `/tr` opts into
+a 15-minute Vercel CDN lifetime. Never extend that rule to the full Turkish
+router, RSC requests, APIs, authenticated tools or live articles.
+
 ## Soro freshness and durable archive
 
 `lib/soro.ts` fetches the source RSS at request time with `cache: no-store`, a
 15-second timeout, and a minute `ereteam_refresh` upstream query key. That query
 key never enters canonical page URLs. Do not wrap this reader in persistent
-Next.js caching. Concurrent requests share the in-flight feed request only.
+Next.js caching. Concurrent requests can share an in-flight read. The detail
+page shares the result between metadata and body within one render.
+
+After a successful fetch, compare a SHA-256 digest of the response bytes,
+excluding only the channel build timestamp. Each worker keeps one parsed and
+sanitized result in memory. A change to any story invalidates it immediately.
+Always reconcile against the current archive for slugs, aliases and dates.
+A failed or empty feed still triggers recovery and cannot pass a source check.
 
 All source articles are preserved in PostgreSQL `WebsiteArticle` through an
 additive migration. Identity derives from RSS GUID (or source URL/title fallback).

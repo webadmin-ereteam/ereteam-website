@@ -52,6 +52,21 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Only the Turkish homepage document. Its shared router must remain
+        // dynamic for article queries, case studies and social media.
+        source: "/tr",
+        has: [{ type: "header", key: "accept", value: ".*text/html.*" }],
+        missing: [
+          { type: "header", key: "rsc" },
+          { type: "header", key: "next-router-state-tree" },
+          { type: "header", key: "next-router-prefetch" },
+          { type: "header", key: "next-action" },
+          { type: "header", key: "authorization" },
+          { type: "query", key: "_rsc" },
+        ],
+        headers: [{ key: "Vercel-CDN-Cache-Control", value: "max-age=900" }],
+      },
+      {
         // Site-wide, and safe everywhere: neither restricts scripts, styles,
         // or fonts, so nothing here risks breaking the marketing site's
         // third-party embeds (HubSpot, CookieYes, etc).

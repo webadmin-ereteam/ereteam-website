@@ -6,6 +6,7 @@ import ComparisonScroller from "@/components/detail/ComparisonScroller";
 import { ExternalLink, Database, CheckCircle, Globe, Shield, Zap, ArrowRight } from "lucide-react";
 import ProductDetailHero from "@/components/detail/ProductDetailHero";
 import { createPageMetadata } from "@/lib/seo";
+export const dynamic = "force-static";
 export const metadata: Metadata = createPageMetadata({
     title: "Pharmeta – AI-Powered Product Data Platform",
     description: "Pharmeta is the AI-powered data platform that enables organizations to clean and manage product and customer data — turning distributor chaos into clean, standardized golden records.",

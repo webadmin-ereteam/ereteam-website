@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -10,11 +11,14 @@ import { resolveSoroArticle } from "@/lib/soro";
 
 export const dynamic = "force-dynamic";
 
+// Metadata and the body must use the same live result within this render.
+const articleForRequest = cache(resolveSoroArticle);
+
 type PageProps = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const { article, unavailable } = await resolveSoroArticle(slug);
+  const { article, unavailable } = await articleForRequest(slug);
   if (!article && unavailable) return { title: "Article temporarily unavailable" };
   if (!article) return { title: "Article Not Found", robots: { index: false, follow: false } };
   const metadata = createPageMetadata({
@@ -34,7 +38,7 @@ function formatDate(value?: string, locale = "en") {
 
 export default async function ArticlePage({ params }: PageProps) {
   const { slug } = await params;
-  const { article, alias, unavailable } = await resolveSoroArticle(slug);
+  const { article, alias, unavailable } = await articleForRequest(slug);
   if (!article) {
     if (alias && alias.slug !== slug) permanentRedirect(`/insights/articles/${alias.slug}`);
     if (unavailable) return (

@@ -6,6 +6,7 @@ import { createPageMetadata } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import { absoluteUrl, breadcrumbSchema, SITE_URL } from "@/lib/seo";
 import EditorialOverviewHero from "@/components/sections/EditorialOverviewHero";
+export const dynamic = "force-static";
 export const metadata = createPageMetadata({
     title: "About Ereteam",
     description: "Learn about Ereteam — 25 years of enterprise data & analytics expertise. Discover our company story and career opportunities.",

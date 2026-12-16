@@ -9,6 +9,7 @@ import { createPageMetadata } from "@/lib/seo";
 import { obserian } from "@/lib/website/obserian";
 import styles from "./obserian.module.css";
 
+export const dynamic = "force-static";
 export const metadata = createPageMetadata({
   title: obserian.en.title,
   description: obserian.en.description,

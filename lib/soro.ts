@@ -1,11 +1,12 @@
 import "server-only";
 import { fromArea, measured } from "@/lib/operations/traffic";
+import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import Parser from "rss-parser";
 import { publicArticles } from "@/lib/website/article-editorial";
 import { articleRedirects } from "@/lib/website/planning";
 import archive from "@/content/soro/archive.json";
-import { mergeArticles, normalizeArticles, type ArticleHeader, type FeedArticle, type WebsiteArticle } from "@/lib/website/article-model";
+import { mergeArticles, prepareArticles, reconcileArticles, type ArticleHeader, type FeedArticle, type WebsiteArticle } from "@/lib/website/article-model";
 import { readArticleChanges, saveArticleChanges } from "@/lib/website/article-backup";
 import { persistArticles, readArticleBodies, readArticleHeaders } from "@/lib/website/article-store";
 
@@ -31,7 +32,7 @@ const archivedBodies = new Map<string, WebsiteArticle>();
 let retryAfter = 0;
 let feedRetryAfter = 0;
 
-// Only the persisted index is reusable. Always check the live feed for today's posts.
+// The archive index has its own lifetime, independent of the live feed.
 async function archiveIndex(sync: boolean) {
   if (!sync && index && Date.now() < index.expires) return index.headers;
   if (!sync && Date.now() < retryAfter) return undefined;
@@ -46,6 +47,19 @@ async function archiveIndex(sync: boolean) {
   }
 }
 
+// A single, process-local transformation, never a substitute for fetching RSS.
+// Soro changes the channel build time even when every story is byte-identical.
+// Hash the original UTF-8 bytes, ignoring only that clock before the first item.
+let prepared: { digest: string; items: ReturnType<typeof prepareArticles> } | undefined;
+
+function feedDigest(bytes: Buffer) {
+  const hash = createHash("sha256");
+  const prefix = bytes.subarray(0, 2048).toString("latin1").split(/<item\b|<!\[CDATA\[/i, 1)[0];
+  const clock = /<lastBuildDate>[A-Za-z]{3}, \d{2} [A-Za-z]{3} \d{4} \d{2}:\d{2}:\d{2} GMT<\/lastBuildDate>/.exec(prefix);
+  if (!clock) return hash.update(bytes).digest("hex");
+  return hash.update(bytes.subarray(0, clock.index)).update(bytes.subarray(clock.index + clock[0].length)).digest("hex");
+}
+
 async function fetchFeed() {
   if (Date.now() < feedRetryAfter) throw new Error("Feed retry pending");
   const url = new URL(process.env.SORO_RSS_URL || "https://app.trysoro.com/api/rss/0cfffdcd-4a36-41c8-a6d7-160ab20e98bf");
@@ -56,8 +70,13 @@ async function fetchFeed() {
     if (Number.isFinite(seconds) && seconds > 0) feedRetryAfter = Date.now() + seconds * 1000;
     throw new Error("Feed unavailable");
   }
-  const feed = await parser.parseString(await response.text());
-  return feed.items;
+  const bytes = Buffer.from(await response.arrayBuffer());
+  const digest = feedDigest(bytes);
+  if (prepared?.digest === digest) return prepared.items;
+  const feed = await parser.parseString(bytes.toString("utf8"));
+  const items = prepareArticles(feed.items);
+  if (items.length) prepared = { digest, items };
+  return items;
 }
 
 async function loadCatalog(sync: boolean) {
@@ -76,7 +95,7 @@ async function loadCatalog(sync: boolean) {
   });
   const newer = recovery.filter(row => known.get(row.id)?.shareVersion !== row.shareVersion);
   const stored = mergeArticles(mergeArticles(seedHeaders, database), newer.map(header));
-  const incoming = mergeArticles([], normalizeArticles(items, stored).filter(a => a.content && a.title));
+  const incoming = mergeArticles([], reconcileArticles(items, stored).filter(a => a.content && a.title));
   if (!incoming.length) console.warn("Soro feed unavailable; serving preserved website articles.");
 
   // A database outage must not abort the scheduled feed read. Preserve the
@@ -96,9 +115,10 @@ async function loadCatalog(sync: boolean) {
   if (sync && !incoming.length) throw new Error("Article feed unavailable");
 
   const current = mergeArticles(newer, incoming);
-  const headers = mergeArticles(stored, current.map(header));
+  const currentHeaders = current.map(header);
+  const headers = mergeArticles(stored, currentHeaders);
   if (persisted && incoming.length) {
-    const changes = current.filter(a => !isDeepStrictEqual(known.get(a.id), header(a)));
+    const changes = current.filter((a, i) => !isDeepStrictEqual(known.get(a.id), currentHeaders[i]));
     if (sync) {
       // Seed only missing IDs on a new database. Never replace an archived edit with a bundled copy.
       const included = new Set([...known.keys(), ...current.map(a => a.id)]);

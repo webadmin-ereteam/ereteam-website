@@ -15,6 +15,12 @@ describe("public content discovery", () => {
     expect(relevantArticles(articles, question, "/products/obserian")[0].slug).toBe("data-observability-benefits-for-enterprise-control");
     expect(articleChatContext(articles, question, "/products/obserian")).toContain("/insights/articles/data-observability-benefits-for-enterprise-control");
   });
+  it("does not exclude any stories when there are no search terms", () => {
+    for (const query of ["", "  ", "the and", "ve ile", "?!"]) {
+      expect(matchesSearch("Planning", query)).toBe(true);
+    }
+    expect(matchesSearch("Planning", "quality")).toBe(false);
+  });
   it("accepts Turkish topic queries for original English articles", () => {
     expect(matchesSearch(articles[0].title, "veri gözlemlenebilirliği")).toBe(true);
     expect(matchesSearch("Budget planning and forecast", "bütçe ve tahmin")).toBe(true);

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { CHAT_CACHE_TAG } from "@/lib/getChatContext";
 import { LINKEDIN_CACHE_TAG } from "@/lib/linkedin";
 import { SORO_CACHE_TAG } from "@/lib/soro";
@@ -11,6 +11,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid secret" }, { status: 401 });
   }
 
+  revalidatePath("/");
   revalidateTag(CHAT_CACHE_TAG, "max");
   revalidateTag(LINKEDIN_CACHE_TAG, "max");
   revalidateTag(SORO_CACHE_TAG, "max");

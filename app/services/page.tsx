@@ -7,6 +7,7 @@ import { createPageMetadata } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbSchema, collectionSchema } from "@/lib/seo";
 import EditorialOverviewHero from "@/components/sections/EditorialOverviewHero";
+export const dynamic = "force-static";
 export const metadata: Metadata = createPageMetadata({
     title: "Services",
     description: "Ereteam's enterprise data and analytics services: Data, Cloud & AI, Financial Performance & Intelligence, and Marketing Intelligence.",

@@ -7,6 +7,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { createPageMetadata } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbSchema, collectionSchema } from "@/lib/seo";
+export const dynamic = "force-static";
 export const metadata: Metadata = createPageMetadata({
     title: "Products",
     description: "Ereteam's purpose-built enterprise analytics products: Obserian, Pharmeta, and Maturytics.",

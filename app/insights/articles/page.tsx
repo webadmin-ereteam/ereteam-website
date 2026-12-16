@@ -83,15 +83,15 @@ export default async function ArticlesPage({ searchParams, locale = "en" }: Prop
             <button type="submit" className="site-button">Search</button>
           </form>
           <nav aria-label="Article topics" className="mb-8 flex flex-wrap gap-x-6 gap-y-4 text-sm font-semibold text-brand-dark">
-            <Link href={articleUrl(1, null)} aria-current={!topic ? "page" : undefined}>All articles ({all.length})</Link>
-            <Link href={articleUrl(1, "planning")} aria-current={topic === "planning" ? "page" : undefined}>Planning and finance</Link>
-            <Link href={articleUrl(1, "observability")} aria-current={topic === "observability" ? "page" : undefined}>Data quality and observability</Link>
+            <Link prefetch={false} href={articleUrl(1, null)} aria-current={!topic ? "page" : undefined}>All articles ({all.length})</Link>
+            <Link prefetch={false} href={articleUrl(1, "planning")} aria-current={topic === "planning" ? "page" : undefined}>Planning and finance</Link>
+            <Link prefetch={false} href={articleUrl(1, "observability")} aria-current={topic === "observability" ? "page" : undefined}>Data quality and observability</Link>
             <Link href="/insights/guides">Planning Guides</Link><a href="/insights/feed.xml">RSS feed</a>
           </nav>
           {(query || topic) && <p className="mb-6 text-sm text-text-muted">{locale === "tr" ? `${filtered.length} makale bulundu` : `${filtered.length} articles found`} · <Link href="/insights/articles" className="underline underline-offset-4">Clear filters</Link></p>}
           {locale === "tr" && <p className="mb-8 border-l-2 border-[#B96F38] pl-4 text-sm leading-7 text-text-muted">Blog yazıları özgün İngilizce içerikleriyle yayımlanır. Türkçe uygulama içerikleri için <Link href="/tr/rehberler" className="underline underline-offset-4">planlama rehberlerine</Link> göz atabilirsiniz.</p>}
           {articles.length ? (<div className="grid border-l border-t border-[#071A2A]/15 md:grid-cols-2 lg:grid-cols-3">
-              {articles.map((article) => (<Link key={article.slug} href={`/insights/articles/${article.slug}`} className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B96F38]" aria-label={`Read ${article.title}`}>
+              {articles.map((article) => (<Link prefetch={false} key={article.slug} href={`/insights/articles/${article.slug}`} className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B96F38]" aria-label={`Read ${article.title}`}>
                   <article lang={article.language || "en"} className="flex min-h-[360px] h-full flex-col overflow-hidden border-b border-r border-[#071A2A]/15 bg-white">
                     {article.image && <img src={article.image} alt="" className="aspect-[16/9] w-full border-b border-[#071A2A]/15 object-cover transition-transform duration-500 group-hover:scale-[1.01]" loading="lazy"/>}
                     <div className="flex flex-1 flex-col p-6 lg:p-8">
@@ -108,9 +108,9 @@ export default async function ArticlesPage({ searchParams, locale = "en" }: Prop
               <p className="mx-auto mt-5 max-w-xl text-text-muted">Try a different search or clear the filters.</p>
             </div>)}
           <nav aria-label="Article pagination" className="mt-10 flex flex-wrap items-center gap-4 text-sm text-brand-dark">
-            {page > 1 && <Link href={pageUrl(page - 1)} rel="prev" className="border border-brand-dark/20 px-5 py-3">Previous</Link>}
+            {page > 1 && <Link prefetch={false} href={pageUrl(page - 1)} rel="prev" className="border border-brand-dark/20 px-5 py-3">Previous</Link>}
             <span>Page {page} of {totalPages}</span>
-            {page < totalPages && <Link href={pageUrl(page + 1)} rel="next" className="border border-brand-dark/20 px-5 py-3">Next</Link>}
+            {page < totalPages && <Link prefetch={false} href={pageUrl(page + 1)} rel="next" className="border border-brand-dark/20 px-5 py-3">Next</Link>}
           </nav>
         </div>
       </section>

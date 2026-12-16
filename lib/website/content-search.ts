@@ -12,7 +12,9 @@ export function searchText(value: string): string {
 }
 
 export function matchesSearch(value: string, query: string): boolean {
+  if (!query) return true;
   const terms = (searchText(query).match(/[a-z0-9]+/g) || []).filter((term) => !["ve", "ile", "icin", "and", "the", "a", "an"].includes(term));
+  if (!terms.length) return true;
   const source = searchText(value);
   return terms.every((term) => source.includes(term));
 }

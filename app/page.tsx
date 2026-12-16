@@ -11,7 +11,9 @@ import ProductsSection from "@/components/sections/ProductsSection";
 import WorkSection from "@/components/sections/WorkSection";
 import PartnersSection from "@/components/sections/PartnersSection";
 import { createPageMetadata } from "@/lib/seo";
-export const revalidate = 60;
+// Only the public English route. The Turkish router supplies its own locale.
+export const dynamic = "force-static";
+export const revalidate = 900;
 export const metadata = createPageMetadata({
     languages: { en: "/", "tr-TR": "/tr", "x-default": "/" },
     title: "Ereteam | Where Data Comes Alive",

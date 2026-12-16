@@ -7,6 +7,7 @@ import { qualityGuide, sampleOrders } from "@/lib/website/data-quality-guide";
 import { localizedPath, QUALITY_GUIDE, type SiteLocale } from "@/lib/website/locales";
 import { obserian } from "@/lib/website/obserian";
 
+export const dynamic = "force-static";
 export const metadata = createPageMetadata({
   title: qualityGuide.en.title,
   description: qualityGuide.en.description,

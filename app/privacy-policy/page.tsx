@@ -6,6 +6,7 @@ import { FileText, Download } from "lucide-react";
 import { createPageMetadata } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import { absoluteUrl, breadcrumbSchema, SITE_URL } from "@/lib/seo";
+export const dynamic = "force-static";
 export const metadata: Metadata = createPageMetadata({
     title: "Privacy Policy – Ereteam",
     description: "Ereteam's privacy policy and personal data protection documents.",

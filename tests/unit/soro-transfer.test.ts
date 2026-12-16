@@ -89,3 +89,41 @@ it("respects RSS backoff and retains the latest bundled posts even when both sou
   expect(remote).toHaveBeenCalledTimes(1);
   expect(store.readArticleHeaders).toHaveBeenCalledTimes(1);
 });
+
+it("checks the live bytes every time but only parses a new or edited feed", async () => {
+  const Parser = (await import("rss-parser")).default;
+  const parse = vi.spyOn(Parser.prototype, "parseString");
+  const { getSoroArticle } = await import("@/lib/soro");
+  const source = (second: number, body: string) => new Response(`<rss version="2.0"><channel>
+    <title>Yayın akışı</title><lastBuildDate>Wed, 16 Dec 2026 10:06:${second} GMT</lastBuildDate>
+    <item><guid>same</guid><title>Same</title><description><![CDATA[${body}]]></description></item>
+    </channel></rss>`);
+  remote.mockImplementationOnce(async () => source(15, "First"))
+    .mockImplementationOnce(async () => source(16, "First"))
+    .mockImplementationOnce(async () => source(16, "Edit<script>ignored()</script>"));
+  expect((await getSoroArticle("same"))?.plainContent).toBe("First");
+  expect((await getSoroArticle("same"))?.plainContent).toBe("First");
+  expect(parse).toHaveBeenCalledTimes(1);
+  expect((await getSoroArticle("same"))?.content).toBe("Edit");
+  expect(parse).toHaveBeenCalledTimes(2);
+  expect(remote).toHaveBeenCalledTimes(3);
+  for (const [url, options] of remote.mock.calls) {
+    expect(url.searchParams.has("ereteam_refresh")).toBe(true);
+    expect(options.cache).toBe("no-store");
+  }
+});
+
+it("honors archive URL and date changes while the prepared RSS stays identical", async () => {
+  const { getSoroArticle, syncArticleArchive } = await import("@/lib/soro");
+  const source = { guid: "Fresh", title: "Fresh", content: "Feed content", description: "Feed content" };
+  const [prior] = normalizeArticles([{ guid: "Fresh", title: "Original name", content: "Before", pubDate: "2026-12-12" }]);
+  const [expected] = normalizeArticles([source], [prior]);
+  expect(expected.publishedAt).toBe(prior.publishedAt);
+  expect(expected.slug).toBe("original-name");
+  expect(expected.shareVersion).toBe(normalizeArticles([{ ...source, pubDate: "2026-12-12" }])[0].shareVersion);
+  store.readArticleHeaders.mockResolvedValueOnce([]);
+  expect((await getSoroArticle("fresh"))?.title).toBe("Fresh");
+  store.readArticleHeaders.mockResolvedValue(headers([expected]));
+  await syncArticleArchive();
+  expect((await getSoroArticle("original-name"))?.publishedAt).toBe(prior.publishedAt);
+});

@@ -116,7 +116,7 @@ export default function Navbar() {
       if (event.target instanceof Element && event.target.closest("a")) setDesktopGroup(null);
     }} className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500 ${overHero ? "border-white/20 bg-transparent" : "border-[#071A2A]/10 bg-[#f9f7f2]"}`}>
       <nav className="site-container flex h-[74px] items-center justify-between lg:h-[86px]" aria-label="Primary navigation" lang={locale}>
-        <Link href="/" className="relative z-50 flex items-center" aria-label="Ereteam home" onClick={() => setMobileOpen(false)}>
+        <Link prefetch={false} href="/" className="relative z-50 flex items-center" aria-label="Ereteam home" onClick={() => setMobileOpen(false)}>
           <Image src="/logos/ereteam-logo.png" alt="Ereteam" width={115} height={66} priority className={`h-[43px] w-auto transition min-[360px]:h-[54px] sm:h-[66px] ${overHero ? "brightness-0 invert" : ""}`}/>
         </Link>
 

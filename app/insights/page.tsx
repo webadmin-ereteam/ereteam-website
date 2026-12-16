@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbSchema, createPageMetadata } from "@/lib/seo";
 import { localizedPath, QUALITY_GUIDE, type SiteLocale } from "@/lib/website/locales";
+export const dynamic = "force-static";
 export const metadata = createPageMetadata({ title: "Discover Ereteam", description: "Explore enterprise data and analytics articles, planning guides, success stories and the latest from Ereteam.", path: "/insights" });
 const resources = [
   { path: "/insights/articles", en: ["Articles", "Perspectives on enterprise data, cloud, AI and financial performance. Articles remain in their original English."], tr: ["Makaleler", "Kurumsal veri, bulut, yapay zekâ ve finansal performans üzerine yazılar. Makaleler özgün İngilizce içerikleriyle yayımlanır."] },

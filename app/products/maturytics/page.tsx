@@ -6,6 +6,7 @@ import ComparisonScroller from "@/components/detail/ComparisonScroller";
 import { ExternalLink, Globe, Target, BarChart2, Map, TrendingUp, ArrowRight } from "lucide-react";
 import ProductDetailHero from "@/components/detail/ProductDetailHero";
 import { createPageMetadata } from "@/lib/seo";
+export const dynamic = "force-static";
 export const metadata: Metadata = createPageMetadata({
     title: "Maturytics – Data Maturity Assessment Platform",
     description: "Maturytics assesses your organization's data and analytics maturity across 5 dimensions and generates actionable roadmaps for data transformation.",
