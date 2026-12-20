@@ -1,6 +1,7 @@
 import { applicationPath } from "@/lib/website/contact-intent";
 import { localizeTree } from "@/lib/website/localize";
 import type { SiteLocale } from "@/lib/website/locales";
+export const dynamic = "force-static";
 export const revalidate = 60;
 import { Metadata } from "next";
 import Image from "next/image";

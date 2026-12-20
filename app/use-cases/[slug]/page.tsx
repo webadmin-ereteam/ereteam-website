@@ -10,7 +10,8 @@ import { getAllSuccessStories } from "@/lib/sanity/queries";
 import { caseStudySlug } from "@/lib/website/case-studies";
 import { caseExpertiseLinks } from "@/lib/website/expertise-links";
 import { createPageMetadata, breadcrumbSchema, absoluteUrl, SITE_URL } from "@/lib/seo";
-export const revalidate = 60;
+export const dynamic = "force-static";
+export const revalidate = 3600;
 type Props = {
     params: Promise<{
         slug: string;

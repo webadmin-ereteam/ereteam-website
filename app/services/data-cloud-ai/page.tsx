@@ -49,7 +49,8 @@ const processSteps = [
     { title: "Build", description: "Deliver pipelines, models, and dashboards in sprints" },
     { title: "Optimize", description: "Monitor, iterate, and scale with ongoing DataOps support" },
 ];
-export const revalidate = 60;
+export const dynamic = "force-static";
+export const revalidate = 3600;
 export default function DataCloudAIPage({ locale = "en" }: {
     locale?: SiteLocale;
 } = {}) {

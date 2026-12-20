@@ -3,6 +3,8 @@ import { fromArea, measured } from "@/lib/operations/traffic";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import Parser from "rss-parser";
+import { unstable_cache } from "next/cache";
+import { gzipSync, gunzipSync } from "node:zlib";
 import { publicArticles } from "@/lib/website/article-editorial";
 import { articleRedirects } from "@/lib/website/planning";
 import archive from "@/content/soro/archive.json";
@@ -60,6 +62,36 @@ function feedDigest(bytes: Buffer) {
   return hash.update(bytes.subarray(0, clock.index)).update(bytes.subarray(clock.index + clock[0].length)).digest("hex");
 }
 
+// Cold workers can reuse only the pure transformation of these exact bytes.
+// Neither the network read nor the archive-dependent catalog is cached here.
+async function prepareFeed(bytes: Buffer, digest: string) {
+  const parse = async () => prepareArticles((await parser.parseString(bytes.toString("utf8"))).items);
+  const deployment = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_URL;
+  if (!deployment) return parse();
+
+  // The uncompressed JSON already exceeds 2 MB. Keep ample room for cache
+  // metadata, and bypass storage if the feed grows beyond the size budget.
+  let local: ReturnType<typeof parse> | undefined;
+  const shared = unstable_cache(async () => {
+    local = parse();
+    const items = await local;
+    if (!items.length) return null;
+    const packed = gzipSync(JSON.stringify(items), { level: 1 }).toString("base64");
+    return packed.length < 1_800_000 ? packed : null;
+  }, ["soro-prepared-v1", deployment, digest], { revalidate: false });
+  try {
+    const packed = await shared();
+    if (local) return local;
+    if (packed) {
+      const json = gunzipSync(Buffer.from(packed, "base64"), { maxOutputLength: 32 * 1024 * 1024 });
+      return JSON.parse(json.toString("utf8")) as ReturnType<typeof prepareArticles>;
+    }
+  } catch {
+    // A cache outage must never turn a working live feed into an archive fallback.
+  }
+  return local ?? parse();
+}
+
 async function fetchFeed() {
   if (Date.now() < feedRetryAfter) throw new Error("Feed retry pending");
   const url = new URL(process.env.SORO_RSS_URL || "https://app.trysoro.com/api/rss/0cfffdcd-4a36-41c8-a6d7-160ab20e98bf");
@@ -73,8 +105,7 @@ async function fetchFeed() {
   const bytes = Buffer.from(await response.arrayBuffer());
   const digest = feedDigest(bytes);
   if (prepared?.digest === digest) return prepared.items;
-  const feed = await parser.parseString(bytes.toString("utf8"));
-  const items = prepareArticles(feed.items);
+  const items = await prepareFeed(bytes, digest);
   if (items.length) prepared = { digest, items };
   return items;
 }
@@ -197,7 +228,10 @@ async function resolveDetail(slug: string) {
 }
 
 export async function getSoroArticle(slug: string) { return (await resolveSoroArticle(slug)).article; }
-export async function getArticleByAlias(path: string) { return findAlias((await catalog()).headers, path); }
+export async function getArticleByAlias(path: string, fallback?: string) {
+  const { headers } = await catalog();
+  return findAlias(headers, path) ?? (fallback && fallback !== path ? findAlias(headers, fallback) : undefined);
+}
 
 export async function syncArticleArchive() {
   const { headers } = await fromArea("sync", () => loadCatalog(true));

@@ -52,7 +52,8 @@ const processSteps = [
     { title: "Build", description: "Implement marketing capabilities, integrate data sources, and configure rules" },
     { title: "Optimize", description: "A/B test, refine NBO models, and scale across channels" },
 ];
-export const revalidate = 60;
+export const dynamic = "force-static";
+export const revalidate = 3600;
 export default function MarketingIntelligencePage({ locale = "en" }: {
     locale?: SiteLocale;
 } = {}) {

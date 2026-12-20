@@ -12,6 +12,11 @@ export async function POST(req: NextRequest) {
   }
 
   revalidatePath("/");
+  for (const path of ["/partners", "/about/company", "/about/careers",
+    "/services/marketing-intelligence", "/services/data-cloud-ai", "/services/financial-performance-intelligence"]) {
+    revalidatePath(path);
+  }
+  revalidatePath("/use-cases/[slug]", "page");
   revalidateTag(CHAT_CACHE_TAG, "max");
   revalidateTag(LINKEDIN_CACHE_TAG, "max");
   revalidateTag(SORO_CACHE_TAG, "max");

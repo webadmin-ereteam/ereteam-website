@@ -1,6 +1,7 @@
 // Run against a copy so test requests cannot seed the deployment's data cache.
 // Restrict child processes to public configuration and isolated fixture values.
-import { cp, mkdir, mkdtemp, rm, symlink } from "node:fs/promises";
+import assert from "node:assert/strict";
+import { cp, mkdir, mkdtemp, readFile, rm, symlink } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { once } from "node:events";
@@ -35,6 +36,27 @@ try {
     if (r?.ok) break;
     if (i === 59) throw new Error("Isolated Next server failed to start");
     await delay(250);
+  }
+  const manifest = JSON.parse(await readFile(join(root, ".next/prerender-manifest.json"), "utf8"));
+  for (const path of ["/opengraph-image", "/services/data-cloud-ai", "/services/financial-performance-intelligence",
+    "/services/marketing-intelligence", "/use-cases/integrated-budget-planning-forecasting-platform"]) {
+    assert.ok(manifest.routes[path], "Expected a prerendered route: " + path);
+  }
+  for (const [path, cached, headers] of [
+    ["/tr", true], ["/tr/products/obserian", true], ["/tr/use-cases/integrated-budget-planning-forecasting-platform", true],
+    ["/use-cases", true], ["/use-cases?solution=finance", false], ["/tr/use-cases?industry=retail", false],
+    ["/tr/products/obserian", false, { rsc: "1" }], ["/tr?_rsc=123", false],
+    ["/tr", false, { authorization: "Bearer test" }], ["/tr/contact", false], ["/tr/insights/articles", false],
+  ]) {
+    const response = await fetch(base + path, { headers: { accept: "text/html", ...headers }, redirect: "manual" });
+    // Next can redirect an RSC request to its canonical _rsc cache key.
+    if (headers?.rsc && response.status === 307) {
+      assert.ok(new URL(response.headers.get("location"), base).searchParams.has("_rsc"), path);
+    } else {
+      assert.equal(response.status, 200, path);
+    }
+    assert.equal(response.headers.get("vercel-cdn-cache-control"), cached ? "max-age=900" : null, path);
+    await response.arrayBuffer();
   }
   const suite = spawn(process.execPath, ["scripts/check-website-browser.mjs", base],
     { env, stdio: "inherit", timeout: 170_000 });

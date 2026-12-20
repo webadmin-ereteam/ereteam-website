@@ -51,10 +51,17 @@ const nextConfig = {
   },
   async headers() {
     return [
-      {
-        // Only the Turkish homepage document. Its shared router must remain
-        // dynamic for article queries, case studies and social media.
-        source: "/tr",
+      // Public HTML only. The Turkish router also serves live articles, search,
+      // social pages and forms, so never cache the entire catch-all.
+      ...[
+        "/tr", "/tr/about", "/tr/about/company", "/tr/partners", "/tr/privacy-policy",
+        "/tr/products", "/tr/products/obserian", "/tr/products/pharmeta", "/tr/products/maturytics",
+        "/tr/services", "/tr/services/data-cloud-ai", "/tr/services/financial-performance-intelligence",
+        "/tr/services/marketing-intelligence", "/tr/insights", "/tr/insights/veri-kalitesi-araclari",
+        "/tr/rehberler", "/tr/rehberler/:slug([a-z0-9-]+)",
+        "/use-cases", "/tr/use-cases", "/tr/use-cases/:slug([a-z0-9-]+)",
+      ].map((source) => ({
+        source,
         has: [{ type: "header", key: "accept", value: ".*text/html.*" }],
         missing: [
           { type: "header", key: "rsc" },
@@ -62,10 +69,18 @@ const nextConfig = {
           { type: "header", key: "next-router-prefetch" },
           { type: "header", key: "next-action" },
           { type: "header", key: "authorization" },
+          { type: "header", key: "next-router-segment-prefetch" },
+          { type: "header", key: "purpose", value: "prefetch" },
           { type: "query", key: "_rsc" },
+          { type: "query", key: "q" },
+          { type: "query", key: "topic" },
+          { type: "query", key: "industry" },
+          { type: "query", key: "solution" },
+          { type: "query", key: "technology" },
+          { type: "header", key: "x-ereteam-locale" },
         ],
         headers: [{ key: "Vercel-CDN-Cache-Control", value: "max-age=900" }],
-      },
+      })),
       {
         // Site-wide, and safe everywhere: neither restricts scripts, styles,
         // or fonts, so nothing here risks breaking the marketing site's

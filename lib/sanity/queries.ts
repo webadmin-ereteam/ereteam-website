@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { SiteLocale } from "@/lib/website/locales";
 import { localizedDocument } from "./localize";
 import { caseStudySlug } from "@/lib/website/case-studies";
@@ -21,14 +22,15 @@ export interface SanitySuccessStory {
   order?: number;
 }
 
-export async function getAllSuccessStories(locale: SiteLocale = "en"): Promise<SanitySuccessStory[]> {
+// Share one CMS read between metadata and page rendering for the same locale.
+export const getAllSuccessStories = cache(async function getAllSuccessStories(locale: SiteLocale = "en"): Promise<SanitySuccessStory[]> {
   const records = await client.fetch<SanitySuccessStory[]>(
     `*[_type == "successStory" && industry != "Government"] | order(order asc, project asc) {
       _id, _createdAt, _updatedAt, industry, project, technologies, summary, results, order, tr, slug
     }`
   );
   return records.map((record) => ({ ...localizedDocument(record, ["project", "summary", "results"], locale), industryLabel: localizedDocument(record, ["industry"], locale).industry, projectKey: record.project, slug: record.slug || caseStudySlug(record.project) }));
-}
+});
 
 // ─── Team Members ─────────────────────────────────────────────────────────────
 

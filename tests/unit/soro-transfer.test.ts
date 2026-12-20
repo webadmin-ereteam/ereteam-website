@@ -127,3 +127,49 @@ it("honors archive URL and date changes while the prepared RSS stays identical",
   await syncArticleArchive();
   expect((await getSoroArticle("original-name"))?.publishedAt).toBe(prior.publishedAt);
 });
+
+it("checks both old blog aliases against one live catalog", async () => {
+  const { getArticleByAlias } = await import("@/lib/soro");
+  expect((await getArticleByAlias("2025/legacy-Beta", "legacy-Beta"))?.slug).toBe("beta");
+  expect(remote).toHaveBeenCalledTimes(1);
+});
+
+it("shares only prepared articles with cold workers and bypasses a failed cache", async () => {
+  const entries = new Map<string, string>();
+  let offline = false;
+  vi.stubEnv("VERCEL_DEPLOYMENT_ID", "test-first");
+  vi.doMock("next/cache", () => ({
+    unstable_cache: (compute: () => Promise<string>, keys: string[]) => async () => {
+      if (offline) throw new Error("Cache unavailable");
+      const key = keys.join(":");
+      if (!entries.has(key)) entries.set(key, await compute());
+      return entries.get(key);
+    },
+  }));
+  try {
+    const Parser = (await import("rss-parser")).default;
+    const parse = vi.spyOn(Parser.prototype, "parseString");
+    const read = async (slug: string) => {
+      vi.resetModules();
+      const { getSoroArticle } = await import("@/lib/soro");
+      return getSoroArticle(slug);
+    };
+    const first = await read("fresh");
+    expect(first?.title).toBe("Fresh");
+    expect(await read("fresh")).toEqual(first);
+    expect(parse).toHaveBeenCalledTimes(1);
+    remote.mockImplementationOnce(async () => rss("Edited"));
+    expect((await read("edited"))?.title).toBe("Edited");
+    vi.stubEnv("VERCEL_DEPLOYMENT_ID", "test-second");
+    expect((await read("fresh"))?.title).toBe("Fresh");
+    expect(entries.size).toBe(3);
+    offline = true;
+    remote.mockImplementationOnce(async () => rss("Latest"));
+    expect((await read("latest"))?.title).toBe("Latest");
+    expect(remote).toHaveBeenCalledTimes(5);
+    expect(parse).toHaveBeenCalledTimes(4);
+  } finally {
+    vi.doUnmock("next/cache");
+    vi.unstubAllEnvs();
+  }
+});

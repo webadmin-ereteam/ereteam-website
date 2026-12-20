@@ -35,12 +35,18 @@ no human expert review is claimed.
 
 ## Public page rendering
 
-English product, service overview, About, privacy, Discover and authored guide
-pages are generated at build time. The English homepage uses 15-minute ISR
-and the authenticated revalidation webhook. The Turkish router still reads the
-locale header at request time. Only the public HTML document at `/tr` opts into
-a 15-minute Vercel CDN lifetime. Never extend that rule to the full Turkish
-router, RSC requests, APIs, authenticated tools or live articles.
+The shared Open Graph image, English product pages, service overview, About,
+privacy, Discover and authored guides are generated at build time. The English
+homepage uses 15-minute ISR. English service details, partner and company
+pages and case details revalidate hourly, careers every minute. The authenticated
+revalidation webhook can invalidate these routes earlier.
+
+The Turkish router reads the locale header at request time. Only the public
+HTML documents listed in `next.config.mjs` use a 15-minute Vercel CDN lifetime.
+This includes unfiltered case lists in both languages. Keep filter queries,
+RSC, prefetch, server actions, authorization, live articles, social media,
+contact forms and private tools out of the rule. The release check verifies
+the prerender manifest and response headers against the isolated server.
 
 ## Soro freshness and durable archive
 
@@ -52,7 +58,11 @@ page shares the result between metadata and body within one render.
 
 After a successful fetch, compare a SHA-256 digest of the response bytes,
 excluding only the channel build timestamp. Each worker keeps one parsed and
-sanitized result in memory. A change to any story invalidates it immediately.
+sanitized result in memory. Cold workers can also reuse that transformation
+from the Next.js Data Cache keyed by deployment and digest. Only compressed
+prepared data is shared. The fetch, catalog, archive lookup and page response
+remain uncached. A changed story uses a different digest immediately. If the
+shared cache is unavailable, parse the live bytes locally.
 Always reconcile against the current archive for slugs, aliases and dates.
 A failed or empty feed still triggers recovery and cannot pass a source check.
 

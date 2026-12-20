@@ -1,6 +1,7 @@
 import { localizeTree } from "@/lib/website/localize";
 import type { SiteLocale } from "@/lib/website/locales";
-export const revalidate = 60;
+export const dynamic = "force-static";
+export const revalidate = 3600;
 import type { Metadata } from "next";
 import { getAllPartners, SanityPartner } from "@/lib/sanity/queries";
 import { urlFor } from "@/lib/sanity/client";

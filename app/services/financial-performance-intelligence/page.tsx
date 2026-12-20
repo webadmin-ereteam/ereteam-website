@@ -50,7 +50,8 @@ const processSteps = [
     { title: "Deploy", description: "Cutover, training, and hypercare for first full planning cycle" },
     { title: "Optimize", description: "Post-cycle review, model enhancements, and ongoing support" },
 ];
-export const revalidate = 60;
+export const dynamic = "force-static";
+export const revalidate = 3600;
 export default function FinancialPerformancePage({ locale = "en" }: {
     locale?: SiteLocale;
 } = {}) {

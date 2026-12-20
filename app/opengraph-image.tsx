@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
+// This image is identical for every visitor. Render it once during the build.
+export const dynamic = "force-static";
 export const alt = "Ereteam | Where Data Comes Alive";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
