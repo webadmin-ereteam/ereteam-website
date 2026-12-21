@@ -30,6 +30,7 @@ function cookieYesFixture() {
     };
     document.body.append(banner);
   }, { once: true });
+  document.documentElement.dataset.testBannerReady = "true";
 }
 
 const chatTurns = 20;
@@ -241,7 +242,10 @@ async function checkPages(page) {
 }
 
 async function checkCookies(page) {
-  const showBanner = () => page.evaluate(() => document.dispatchEvent(new Event("show-test-banner")));
+  const showBanner = async () => {
+    await page.locator('html[data-test-banner-ready="true"]').waitFor({ state: "attached" });
+    await page.evaluate(() => document.dispatchEvent(new Event("show-test-banner")));
+  };
   await visit(page, "/contact");
   await showBanner();
   assert.equal(await page.locator(".cky-title").textContent(), "We value your privacy");
@@ -249,6 +253,13 @@ async function checkCookies(page) {
   await page.locator(".cky-consent-container").evaluate(banner => banner.classList.add("cky-hide"));
   await page.locator(launcher).waitFor();
   await visit(page, "/tr/contact");
+  // A server-rendered link can navigate before the client router takes over.
+  // Verify the mobile header is interactive before testing in-place translation.
+  const menu = page.locator('button[aria-controls="public-mobile-menu"]');
+  await menu.click();
+  await page.locator("#public-mobile-menu").waitFor();
+  await menu.click();
+  await page.locator("#public-mobile-menu").waitFor({ state: "hidden" });
   await showBanner();
   const title = page.locator(".cky-title");
   const buttons = page.locator(".cky-consent-container button");
