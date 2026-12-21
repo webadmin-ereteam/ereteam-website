@@ -1,3 +1,4 @@
+import { PageLanguage } from "@/components/layout/PageLanguage";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 import Script from "next/script";
@@ -66,7 +67,12 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = (await headers()).get("x-ereteam-locale") === "tr" ? "tr" : "en";
+  const request = await headers();
+  const slug = request.get("x-ereteam-article");
+  const article = slug && /^[a-z0-9-]+$/.test(slug)
+    ? (await (await import("@/lib/website/article-request")).articleForRequest(slug)).article
+    : undefined;
+  const locale = article?.language ?? (request.get("x-ereteam-locale") === "tr" ? "tr" : "en");
   return (
     <html lang={locale} data-scroll-behavior="smooth">
       <head>
@@ -115,6 +121,7 @@ export default async function RootLayout({
       </head>
       <body className="font-sans antialiased bg-[#f7f5ef] text-text-body">
         <JsonLd data={[organizationSchema, websiteSchema]} />
+        <PageLanguage initial={article ? { path: "/insights/articles/" + article.slug, language: locale } : undefined}>
         <SkipLink />
         <CookieBannerGate />
         <GoogleAnalytics />
@@ -122,6 +129,7 @@ export default async function RootLayout({
         <main id="main-content">{children}</main>
         <Footer />
         <LazyChatWidget />
+        </PageLanguage>
       </body>
     </html>
   );

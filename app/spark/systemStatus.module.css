@@ -19,3 +19,8 @@
   .panel summary span { order:1; flex-basis:100%; }
   .panel { padding:10px 12px; }
 }
+@media screen and (max-width:700px) {
+  .panel { margin-top:6px; padding:7px 10px; font-size:12px; border-radius:9px; }
+  .panel summary { gap:3px 7px; }
+  .panel:not([open]) summary span { order:0; flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+}

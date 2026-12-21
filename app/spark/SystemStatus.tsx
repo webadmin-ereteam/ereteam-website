@@ -63,6 +63,7 @@ export function SystemStatus() {
     (alert === 100 ? " · kota dolu" : " · %" + alert + " eşiği aşıldı"));
   if (status.monitorUnavailable) warnings.push("Kontroller okunamadı");
   else if (stale) warnings.push(check ? "Günlük kontrol gecikti" : "İlk kontrol bekleniyor");
+  else if (check?.timedOut?.length) warnings.push("Zaman aşımı · " + check.timedOut.join(", "));
   else if (check && (!check.spark || !check.chat || !check.article || !check.feed)) warnings.push("Günlük kontrolde sorun var");
   if (archiveDue || archive?.ok === false) warnings.push("Arşiv eşitlemesi bekliyor");
   if (!quota && !alert) warnings.push("Kota verisi yok");
@@ -86,7 +87,7 @@ export function SystemStatus() {
           {check.latest && <p>Son yayının tarihi · {stamp(check.latest)}</p>}
         </>}
         <p>Son başarılı arşiv eşitlemesi · {stamp(archive?.synced)}</p>
-        {archive?.ok === false && <p>Son deneme başarısız · {stamp(archive.at)}</p>}
+        {archive?.ok === false && <p>{archive.reason === "database" ? "Arşiv veritabanına erişilemedi" : archive.reason === "feed" ? "Soro akışı alınamadı" : "Son deneme başarısız"} · {stamp(archive.at)}</p>}
         <p>Kontrol saatleri İstanbul saatidir.</p>
       </div>
       {rows ? <Breakdown rows={rows} today={status.now.slice(0, 10)} /> :

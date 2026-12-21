@@ -1,0 +1,134 @@
+{
+  "actuarial-financial-planning-platform": {
+    "en": "A life insurer automated the conversion of actuarial projections into financial plans.",
+    "tr": "Bir hayat sigortası şirketi, aktüeryal projeksiyonları finansal planlara aktarma sürecini otomatikleştirdi."
+  },
+  "branch-performance-profitability-analytics": {
+    "en": "A private bank compared revenue, costs and risk across branches to assess profitability.",
+    "tr": "Bir özel banka, şube kârlılığını değerlendirmek için gelir, maliyet ve risk verilerini şube bazında karşılaştırdı."
+  },
+  "claims-analytics-loss-ratio-optimization": {
+    "en": "A non-life insurer gave its actuaries and claims managers a shared view of claims and loss ratios.",
+    "tr": "Bir sigorta şirketi, aktüerlerin ve hasar yöneticilerinin hayat dışı branşlarda hasar ve hasar prim oranlarını birlikte incelemesini sağladı."
+  },
+  "commercial-analytics-market-intelligence-platform": {
+    "en": "A consumer healthcare company combined distributor sales, retail sales and market share data for global commercial reporting.",
+    "tr": "Bir tüketici sağlığı şirketi, küresel ticari raporlamada distribütör ve perakende satışlarını pazar payı verileriyle birleştirdi."
+  },
+  "credit-risk-analytics-ifrs-9-reporting": {
+    "en": "A state-owned bank automated expected credit loss calculations for credit risk analysis and IFRS 9 reporting.",
+    "tr": "Bir kamu bankası, kredi riski analizi ve IFRS 9 raporlaması için beklenen kredi zararı hesaplamalarını otomatikleştirdi."
+  },
+  "customer-analytics-crm-intelligence-platform": {
+    "en": "A state-owned bank equipped relationship managers with CRM analytics to identify cross-selling opportunities.",
+    "tr": "Bir kamu bankasında müşteri yöneticileri, çapraz satış fırsatlarını belirlemek için CRM verilerini kullanmaya başladı."
+  },
+  "customer-lifetime-value-churn-prediction-platform": {
+    "en": "A mobile operator used machine learning to estimate customer lifetime value and predict subscriber churn.",
+    "tr": "Bir mobil operatör, müşterilerin yaşam boyu değerini ve abonelikten ayrılma olasılığını makine öğrenmesiyle tahmin etti."
+  },
+  "energy-analytics-grid-performance-platform": {
+    "en": "An electricity distributor monitored grid performance in real time and analyzed outage patterns.",
+    "tr": "Bir elektrik dağıtım şirketi, şebeke performansını anlık olarak izlemek ve kesinti örüntülerini incelemek için bir analiz platformu kurdu."
+  },
+  "enterprise-data-warehouse-bi-platform": {
+    "en": "Ereteam designed and built an enterprise data warehouse and business intelligence platform for a Turkish state-owned bank.",
+    "tr": "Ereteam, Türkiye’de bir kamu bankası için kurumsal veri ambarı ve iş zekâsı platformu tasarlayıp kurdu."
+  },
+  "enterprise-data-warehouse-management-reporting": {
+    "en": "A private bank brought retail, commercial and treasury data together in a data warehouse for management reporting.",
+    "tr": "Bir özel banka, yönetim raporları için bireysel bankacılık, ticari bankacılık ve hazine verilerini bir veri ambarında topladı."
+  },
+  "enterprise-financial-planning-consolidation": {
+    "en": "A telecom group brought budgeting, quarterly forecasting and statutory consolidation into one planning process.",
+    "tr": "Bir telekom grubu bütçeleme, çeyreklik tahmin ve yasal konsolidasyon çalışmalarını aynı finansal planlama sürecinde birleştirdi."
+  },
+  "enterprise-risk-performance-analytics-platform": {
+    "en": "A Turkish private bank integrated credit and market risk data into its performance analytics platform.",
+    "tr": "Türkiye’de bir özel banka, kredi ve piyasa riski verilerini kurumsal performans analizlerine dahil etti."
+  },
+  "financial-consolidation-regulatory-reporting": {
+    "en": "A bank used IBM Cognos Controller to consolidate its subsidiaries’ financial statements and automate intercompany eliminations.",
+    "tr": "Bir banka, iştiraklerinin mali tablolarını IBM Cognos Controller ile konsolide etti ve grup içi işlem eliminasyonlarını otomatikleştirdi."
+  },
+  "global-demand-forecasting-supply-chain-analytics": {
+    "en": "A biopharma company combined statistical forecasts with market insights to plan global demand and supply.",
+    "tr": "Bir biyofarma şirketi, küresel talep ve tedarik planlamasında istatistiksel tahminleri pazar bilgileriyle birleştirdi."
+  },
+  "group-financial-consolidation-performance-reporting": {
+    "en": "A cement group combined statutory consolidation, management reporting and performance dashboards.",
+    "tr": "Bir çimento grubu yasal konsolidasyonu, yönetim raporlarını ve performans göstergelerini tek platformda topladı."
+  },
+  "hr-analytics-workforce-planning": {
+    "en": "A bank’s HR team modeled staffing scenarios and tracked personnel costs for workforce planning.",
+    "tr": "Bir bankanın insan kaynakları ekibi, iş gücü planlaması için farklı kadro senaryoları oluşturup personel maliyetlerini izledi."
+  },
+  "integrated-budget-planning-forecasting-platform": {
+    "en": "A Turkish retail bank combined more than 30 budget templates in one budgeting and forecasting platform.",
+    "tr": "Türkiye’de bir banka, bireysel bankacılık bütçeleri ve tahminleri için 30’dan fazla bütçe şablonunu tek platformda birleştirdi."
+  },
+  "integrated-commercial-reporting-platform": {
+    "en": "A pharmaceutical affiliate combined field sales activity and market access data for commercial reporting.",
+    "tr": "Bir ilaç şirketinin yerel ekibi, saha satış faaliyetleri ile pazara erişim verilerini ticari raporlarda birleştirdi."
+  },
+  "logistics-network-analytics-last-mile-optimization": {
+    "en": "A cargo company analyzed route efficiency across its logistics network to plan last-mile deliveries.",
+    "tr": "Bir kargo şirketi, son kilometre teslimatlarını planlamak için lojistik ağındaki rotaların verimliliğini analiz etti."
+  },
+  "manufacturing-performance-oee-analytics": {
+    "en": "An industrial group linked production data to financial indicators to track manufacturing performance and overall equipment effectiveness.",
+    "tr": "Bir sanayi grubu, üretim performansını ve toplam ekipman etkinliğini izlemek için üretim sahası verilerini finansal göstergelerle eşleştirdi."
+  },
+  "patient-journey-analytics": {
+    "en": "A biopharma company mapped treatment pathways, time to treatment and therapy changes across patient journeys.",
+    "tr": "Bir biyofarma şirketi, hasta yolculuğu boyunca tedavi süreçlerini, tedaviye başlama süresini ve tedavi değişikliklerini inceledi."
+  },
+  "payment-analytics-merchant-intelligence-dashboard": {
+    "en": "A Turkish fintech used a real-time dashboard to monitor payment volumes and merchant activity.",
+    "tr": "Türkiye’de bir finansal teknoloji şirketi, ödeme hacmini ve üye iş yeri hareketlerini anlık olarak takip eden bir panel kurdu."
+  },
+  "population-health-management-risk-stratification-platform": {
+    "en": "A US managed care organization used population health analytics to help care managers identify members at higher risk.",
+    "tr": "ABD’de bir sağlık kuruluşu, bakım ekiplerinin yüksek riskli üyeleri belirlemesine yardımcı olmak için nüfus sağlığı verilerini analiz etti."
+  },
+  "rare-disease-patient-identification-market-access-analytics": {
+    "en": "A biopharma company used claims and physician data for patient identification and market access analysis in rare diseases.",
+    "tr": "Bir biyofarma şirketi, nadir hastalıklarda hasta belirleme ve pazara erişim analizleri için geri ödeme ve hekim verilerini kullandı."
+  },
+  "real-world-evidence-analytics-platform": {
+    "en": "A medical device company combined clinical trial data, electronic health records and claims to analyze real-world evidence.",
+    "tr": "Bir tıbbi cihaz şirketi, gerçek yaşam verilerini incelemek için klinik araştırma, elektronik sağlık kaydı ve geri ödeme verilerini birleştirdi."
+  },
+  "reinsurance-analytics-treaty-management": {
+    "en": "A property and casualty insurer used a reinsurance dashboard to track cession rates and manage treaties.",
+    "tr": "Bir sigorta şirketi, reasürans anlaşmalarını yönetmek ve devredilen risk oranlarını izlemek için bir gösterge paneli kurdu."
+  },
+  "retail-analytics-store-performance-platform": {
+    "en": "A home improvement retailer combined point-of-sale, inventory and CRM data to assess store performance.",
+    "tr": "Bir yapı market zinciri, mağaza performansını değerlendirmek için kasa, stok ve CRM verilerini bir araya getirdi."
+  },
+  "route-to-market-analytics-sales-force-effectiveness": {
+    "en": "A beverage brand’s local team analyzed distribution routes and sales force performance by territory.",
+    "tr": "Bir içecek markasının yerel ekibi, dağıtım rotalarını ve satış ekibinin performansını bölge bazında inceledi."
+  },
+  "subscriber-analytics-content-performance-platform": {
+    "en": "A Turkish pay-TV provider analyzed subscriber viewing behavior to assess content performance.",
+    "tr": "Türkiye’de bir ücretli TV platformu, içerik performansını ölçmek için abonelerin izleme alışkanlıklarını analiz etti."
+  },
+  "subscriber-analytics-network-performance-dashboard": {
+    "en": "A US cable operator combined billing, network and customer service data to track subscriber and network performance.",
+    "tr": "ABD’de bir kablo operatörü, abone ve ağ performansını izlemek için faturalama, ağ ve müşteri hizmetleri verilerini birleştirdi."
+  },
+  "subscriber-lifetime-value-retention-analytics": {
+    "en": "A US satellite radio company built subscriber lifetime value models to support retention analysis.",
+    "tr": "ABD’de bir uydu radyosu şirketi, aboneleri elde tutma analizlerinde kullanmak üzere yaşam boyu değer modelleri geliştirdi."
+  },
+  "supply-chain-distribution-analytics": {
+    "en": "A Turkish honey brand used supply chain analytics to manage inventory and track distributor performance.",
+    "tr": "Türkiye’de bir bal markası, stok seviyelerini yönetmek ve distribütör performansını izlemek için tedarik zinciri verilerini analiz etti."
+  },
+  "trade-promotion-analytics-roi-measurement": {
+    "en": "A snack brand’s local team measured the incremental impact and return on investment of trade promotions.",
+    "tr": "Bir atıştırmalık markasının yerel ekibi, satış promosyonlarının ek etkisini ve yatırım getirisini ölçtü."
+  }
+}

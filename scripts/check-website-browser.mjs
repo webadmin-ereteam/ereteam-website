@@ -311,6 +311,11 @@ async function checkNavigation(page) {
   await follow(page, language(page, "tr"), "/tr/rehberler/excelden-butce-planlamaya-gecis");
   await checkLayout(page);
   await visit(page, "/tr/insights/articles");
+  const filters = page.locator("main nav").first();
+  assert.equal(await filters.locator("a").count(), 3);
+  assert.equal(await page.locator('main nav a[href*="feed.xml"],main nav a[href$="rehberler"]').count(), 0);
+  await follow(page, page.locator('main nav a[href$="?lang=en"]'), "/tr/insights/articles?lang=en");
+  await checkLayout(page);
   const article = page.locator('main a[href^="/insights/articles/"]').first();
   const original = await article.getAttribute("href");
   await follow(page, article, original);
@@ -319,6 +324,12 @@ async function checkNavigation(page) {
 }
 
 async function checkContact(page) {
+  for (const [slug, code, interest] of [["financial-performance-intelligence", "finance", "Financial Performance & Intelligence"], ["data-cloud-ai", "data", "Data, Cloud & AI"], ["marketing-intelligence", "marketing", "Marketing Intelligence"]]) {
+    await visit(page, "/tr/services/" + slug);
+    const path = "/tr/contact?service=" + code;
+    await follow(page, page.locator('main a[href="' + path + '"]').first(), path);
+    assert.equal(await page.locator("#areaOfInterest").inputValue(), interest);
+  }
   await visit(page, "/tr/products/obserian");
   await follow(page, page.locator('main a[href="/tr/contact?product=obserian"]').first(), "/tr/contact?product=obserian");
   assert.match(await page.locator("#areaOfInterest").inputValue(), /Obserian/);
@@ -354,6 +365,7 @@ async function checkContact(page) {
     return rect.top >= document.querySelector(".site-header").offsetHeight && rect.bottom <= innerHeight;
   }), "Contact submission confirmation must fit below the header");
   assert.equal(requests.contact.length, 2);
+  assert.ok(requests.contact[0].submission_id);
   assert.deepEqual(requests.contact[0], requests.contact[1]);
   assert.equal(requests.contact[1].name, "Sample Person");
   assert.equal(requests.contact[1].message, "Örnek bütçe planlama sorusu");
@@ -412,6 +424,7 @@ async function checkAssistant(page) {
       await send.click();
       await widget.locator('[role="status"]').waitFor();
       assert.equal(requests.lead.length, 2);
+      assert.ok(requests.lead[0].submissionId);
       assert.deepEqual(requests.lead[0], requests.lead[1]);
     }
   }

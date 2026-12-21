@@ -37,7 +37,7 @@ export function localizedPath(href: string, locale: SiteLocale): string {
   const en = englishPath(consolidated);
   const guidePair = localizedPairs.find(([path]) => path === en);
   if (guidePair) return guidePair[locale === "tr" ? 1 : 0] + match[2];
-  // Published articles retain their original English URLs and language.
+  // Published articles retain their original URLs and language.
   if (en.startsWith("/insights/articles/")) return en + match[2];
   const supported = corporatePaths.some((path) => path === en) || en.startsWith("/use-cases/");
   if (!supported) return consolidated + match[2];

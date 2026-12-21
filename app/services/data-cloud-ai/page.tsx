@@ -97,7 +97,7 @@ export default function DataCloudAIPage({ locale = "en" }: {
           <p className="text-lg text-gray-400 mb-8">
             Talk to our Data, Cloud &amp; AI experts. No obligation, just clarity.
           </p>
-          <Link href="/contact" className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-[#1A6FA8] to-[#38bdf8] text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(56,189,248,0.4)] hover:-translate-y-1 transition-all">
+          <Link href="/contact?service=data" className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-[#1A6FA8] to-[#38bdf8] text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(56,189,248,0.4)] hover:-translate-y-1 transition-all">
             Get in Touch
           </Link>
         </div>

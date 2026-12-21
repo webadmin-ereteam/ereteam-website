@@ -43,7 +43,7 @@ export const corporatePages: Record<string, Page> = {
   "/insights": { component: Discover, title: "Ereteam’i Keşfedin", description: "Veri ve analitik yazıları, planlama rehberleri, başarı hikâyeleri ve Ereteam’den güncel paylaşımlar." },
   [QUALITY_GUIDE]: { component: QualityGuide, title: qualityGuide.tr.title, description: qualityGuide.tr.description },
   "/insights/guides": { component: Guides, title: "Finansal Planlama Rehberleri", description: "Kurumsal bütçe, rolling forecast, senaryo, personel ve nakit akışı planlaması için uygulama rehberleri." },
-  "/insights/articles": { title: "Makaleler", description: "Kurumsal veri, bulut, yapay zekâ ve finansal planlama üzerine özgün İngilizce makalelerimiz; ayrıca Türkçe planlama rehberleri." },
+  "/insights/articles": { title: "Makaleler", description: "Kurumsal veri, bulut, yapay zekâ ve finansal planlama üzerine Türkçe ve İngilizce makaleleri konu ve dile göre keşfedin." },
   "/social-media": { title: "Ereteam'den Güncel Paylaşımlar", description: "Ereteam'in veri, yapay zekâ, finansal planlama ve şirket yaşamı üzerine LinkedIn paylaşımlarını takip edin." },
   "/contact": { component: Contact, title: "İletişim", description: "Kurumsal veri, analitik veya finansal planlama projenizi Ereteam ile görüşün. ABD ve Türkiye ofislerimize ulaşın." },
   "/privacy-policy": { component: Privacy, title: "Gizlilik ve Kişisel Veriler", description: "Ereteam'in gizlilik bilgilerine, kişisel veri aydınlatma metinlerine ve başvuru belgelerine ulaşın." },

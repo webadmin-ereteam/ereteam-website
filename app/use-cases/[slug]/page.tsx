@@ -9,7 +9,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import { getAllSuccessStories } from "@/lib/sanity/queries";
 import { caseStudySlug } from "@/lib/website/case-studies";
 import { caseExpertiseLinks } from "@/lib/website/expertise-links";
-import { createPageMetadata, breadcrumbSchema, absoluteUrl, SITE_URL } from "@/lib/seo";
+import { caseDescription, createPageMetadata, breadcrumbSchema, absoluteUrl, SITE_URL } from "@/lib/seo";
 export const dynamic = "force-static";
 export const revalidate = 3600;
 type Props = {
@@ -20,7 +20,7 @@ type Props = {
 async function getStory(slug: string, locale: SiteLocale = "en") { return (await getAllSuccessStories(locale)).find((s) => (s.slug || caseStudySlug(s.project)) === slug); }
 export async function generateStaticParams() { return (await getAllSuccessStories()).map((s) => ({ slug: s.slug || caseStudySlug(s.project) })); }
 export async function generateMetadata({ params }: Props): Promise<Metadata> { const { slug } = await params; const s = await getStory(slug); if (!s)
-    return {}; return createPageMetadata({ title: s.project, description: s.summary || `${s.industryLabel || s.industry} enterprise implementation by Ereteam.`, path: `/use-cases/${slug}` }); }
+    return {}; return createPageMetadata({ title: s.project, description: caseDescription(slug, "en", s.summary || `${s.industryLabel || s.industry} enterprise implementation by Ereteam.`), path: `/use-cases/${slug}` }); }
 export default async function CaseStudy({ params, locale = "en" }: Props & {
     locale?: SiteLocale;
 }) {

@@ -26,6 +26,7 @@ const chatRequestSchema = z.object({
     }))
     .min(1)
     .max(HISTORY_LIMIT),
+  language: z.enum(["tr", "en"]).optional(),
   currentPage: z.string().max(200).optional(),
   sessionId: z.string().trim().min(1).max(100),
 });
@@ -79,7 +80,7 @@ export async function serveSiteChat(req: NextRequest, probe = false) {
       question: latestQuestion,
     };
 
-    const locale = localeFromPath(currentPage || "/");
+    const locale = payload.data.language ?? localeFromPath(currentPage || "/");
     const systemPrompt = await getChatContext(locale);
 
     const pageLabel = PAGE_LABELS[englishPath(currentPage || "/")];
@@ -107,12 +108,11 @@ export async function serveSiteChat(req: NextRequest, probe = false) {
       reasoningEffort: "low",
     });
 
-    // Generic action labels are interface copy. Keep article titles, custom
-    // link text and the destinations themselves intact.
+    // Only change local corporate URLs. Original publications and external links keep their addresses.
     const text = answer.replace(
       /\[(?:See more|Learn more|Daha fazla bilgi)\s*→?\](?=\(\/(?!\/))/gi,
       locale === "tr" ? "[Daha fazla bilgi →]" : "[Learn more →]",
-    );
+    ).replace(/\]\((\/(?!\/)[^\s)]+)\)/g, (_, href: string) => "](" + localizedPath(href, locale) + ")");
 
     if (!probe) await logChatExchange({
       ...logContext,

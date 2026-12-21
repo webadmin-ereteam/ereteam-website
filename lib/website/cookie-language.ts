@@ -18,7 +18,7 @@ const labels: Record<string, string> = {
 // Match only known English phrases in CookieYes containers. Leave new
 // categories, vendor branding and unsupported languages under provider control.
 const paragraphs: [string, string][] = [
-  ["We use cookies to enhance", "Gezinme deneyiminizi iyileştirmek, kişiselleştirilmiş reklam veya içerik sunmak ve site trafiğini analiz etmek için çerezler kullanıyoruz. “Tümünü kabul et” seçeneğiyle bu kullanıma izin verirsiniz."],
+  ["We use cookies to enhance", "Deneyiminizi iyileştirmek, reklam ve içeriği kişiselleştirmek ve trafiği ölçmek için çerez kullanıyoruz. “Tümünü kabul et” ile bu kullanıma izin verirsiniz."],
   ["We use cookies to help you navigate", "Sitede gezinmenizi kolaylaştırmak ve bazı işlevleri sunmak için çerezler kullanıyoruz. Her kategorinin ayrıntılarını aşağıda bulabilirsiniz."],
   ["The cookies that are categorised", "Zorunlu çerezler, sitenin temel işlevleri için gerekli olduğundan tarayıcınızda saklanır."],
   ["We also use third-party cookies", "Site kullanımını analiz etmek, tercihlerinizi hatırlamak ve size uygun içerik ve reklamlar sunmak için üçüncü taraf çerezleri de kullanıyoruz. Bu çerezler yalnızca önceden izin verdiğinizde tarayıcınızda saklanır."],

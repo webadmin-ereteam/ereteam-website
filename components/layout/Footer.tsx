@@ -1,7 +1,9 @@
 "use client";
 import { localizeTree } from "@/lib/website/localize";
-import { QUALITY_GUIDE, type SiteLocale } from "@/lib/website/locales";
+import { QUALITY_GUIDE } from "@/lib/website/locales";
 
+import { useEffect, useState } from "react";
+import { usePageLanguage } from "./PageLanguage";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -14,7 +16,16 @@ const columns = [
 ] as const;
 export default function Footer() {
     const pathname = usePathname();
-    const locale = pathname.startsWith("/tr") ? "tr" as SiteLocale : "en" as SiteLocale;
+    const locale = usePageLanguage(pathname);
+    const [revisit, setRevisit] = useState<HTMLButtonElement | null>(null);
+    useEffect(() => {
+      if (pathname.startsWith("/presales") || pathname.startsWith("/spark")) return;
+      const sync = () => setRevisit(document.querySelector<HTMLButtonElement>(".cky-btn-revisit"));
+      sync();
+      const observer = new MutationObserver(sync);
+      observer.observe(document.body, { childList: true, subtree: true });
+      return () => observer.disconnect();
+    }, [pathname]);
     if (pathname.startsWith("/presales") || pathname.startsWith("/spark"))
         return null;
     return localizeTree((<footer lang={locale} className="border-t border-white/15 bg-[#071A2A] text-white">
@@ -44,6 +55,9 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-col gap-4 border-t border-white/15 pt-7 text-[11px] text-white/60 sm:flex-row sm:items-center sm:justify-between">
+          {revisit && <button type="button" data-cookie-settings className="min-h-11 self-start text-sm text-white underline underline-offset-4" onClick={() => revisit.click()}>
+            {locale === "tr" ? "Çerez tercihleri" : "Cookie preferences"}
+          </button>}
           <p>© 2026 Ereteam. All rights reserved.</p>
           <a href="https://www.linkedin.com/company/ereteam" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-white/60 hover:text-white">LinkedIn <ArrowUpRight size={12}/></a>
         </div>

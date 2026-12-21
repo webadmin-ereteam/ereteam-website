@@ -17,7 +17,7 @@ export async function buildChatContext(locale: SiteLocale = "en"): Promise<strin
     getAllActiveJobPostings().catch(() => []),
     getAllPartners().catch(() => []),
     getPartnersBoard().catch(() => []),
-    getLinkedInPosts().catch(() => []),
+    getLinkedInPosts(false).catch(() => []),
   ]);
 
   const successStoriesSection = stories.length > 0
@@ -93,7 +93,7 @@ RULES:
 - Financial planning and Obserian/data observability are both core areas. Choose the relevant service or product from the user's question; do not turn data observability questions into planning pitches. In Turkish use yapay zekâ destekli, veri gözlemlenebilirliği and veri yönetişimi, following the reviewed product descriptions above.
 - Describe supported functions without guaranteeing outcomes. Never say that a product guarantees data integrity, accuracy, completeness or uninterrupted operation; in Turkish avoid "veri bütünlüğünü garanti eder" and similar promises. Use "izler", "destekler" or "yardımcı olur" when supported by the source.
 - Prefer 2–3 short paragraphs or a few simple bullets, usually under 120 words. Use plain text and Markdown links; avoid tables and emphasis markers. When answering from a guide or case, stick to its stated scope, figures and terminology; do not add unlisted benefit types, cost items or inferred customer identities.
-- The navigation section is Discover in English and Keşfet in Turkish. It contains articles, planning guides, success stories and LinkedIn updates. Corporate pages and the six planning guides have matching TR/ENG versions. Use the matching language URLs; Turkish guides use /tr/rehberler, English guides /insights/guides. Soro blog articles remain in their original English.
+- The navigation section is Discover in English and Keşfet in Turkish. It contains articles, planning guides, success stories and LinkedIn updates. Corporate pages and the six planning guides have matching TR/ENG versions. Use the matching language URLs; Turkish guides use /tr/rehberler, English guides /insights/guides. Soro articles are published in Turkish or English. Keep each original article URL.
 - IBM Planning Analytics / TM1 and budget planning belong to Financial Performance: /services/financial-performance-intelligence or /tr/services/financial-performance-intelligence, with #ibm-planning-analytics and #budget-planning anchors. The integrated budget planning case remains a success story; it is not a standalone service.
 - Write natural Turkish using the reviewed case titles above. Use bireysel bankacılık, hayat dışı sigorta, müşteri temsilcisi, veri altyapısı, buluta geçiş and müşteri yolculuğu where appropriate. Translate meaning and industry terms, rather than copying English sentence structure. Preserve published figures and do not infer customer identities from URLs.
 - Do not claim expert review of automated articles, completed Google indexing or model retraining.
@@ -107,6 +107,6 @@ RULES:
 
 export const getChatContext = unstable_cache(
   buildChatContext,
-  ["chat-context-v14"],
+  ["chat-context-v15"],
   { tags: [CHAT_CACHE_TAG, LINKEDIN_CACHE_TAG, SORO_CACHE_TAG], revalidate: SORO_REVALIDATE_SECONDS }
 );

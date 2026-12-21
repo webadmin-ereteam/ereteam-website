@@ -1,4 +1,5 @@
 import { languageAlternates } from "@/lib/website/locales";
+import caseDescriptions from "@/content/website/case-descriptions.json";
 import type { Metadata } from "next";
 
 export const SITE_URL = "https://www.ereteam.com";
@@ -22,6 +23,12 @@ export function absoluteUrl(path = "/") {
   return new URL(path, SITE_URL).toString();
 }
 
+export function caseDescription(slug: string, language: "tr" | "en", fallback: string) {
+  return Object.hasOwn(caseDescriptions, slug)
+    ? caseDescriptions[slug as keyof typeof caseDescriptions][language]
+    : fallback;
+}
+
 export function createPageMetadata({
   title,
   description,
@@ -32,7 +39,8 @@ export function createPageMetadata({
   locale = "en_US",
   languages,
 }: PageMetadataOptions): Metadata {
-  const standalone = absoluteTitle || title === SITE_NAME || title.endsWith(` ${SITE_NAME}`);
+  // Keep a long original headline intact without appending a second brand label.
+  const standalone = absoluteTitle || title.length + SITE_NAME.length + 3 > 65 || title === SITE_NAME || title.endsWith(` ${SITE_NAME}`);
   const socialTitle = standalone ? title : `${title} | ${SITE_NAME}`;
 
   return {

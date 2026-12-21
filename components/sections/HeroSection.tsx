@@ -36,7 +36,7 @@ export default function HeroSection({ locale, planningHighlight, obserianHighlig
       href: finance,
       action: tr ? "Planlama çözümlerimiz" : "Planning solutions",
       secondary: tr ? "Ekibimizle görüşün" : "Talk to our team",
-      secondaryHref: "/contact",
+      secondaryHref: "/contact?service=finance",
     },
     {
       id: "obserian",

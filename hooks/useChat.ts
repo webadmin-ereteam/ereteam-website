@@ -28,7 +28,7 @@ function restoredMessages() {
   }
 }
 
-export function useChat(pathname: string) {
+export function useChat(pathname: string, language?: "tr" | "en") {
   const [messages, setMessages] = useState<SiteMessage[]>(restoredMessages);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState<false | "busy" | "error">(false);
@@ -63,10 +63,10 @@ export function useChat(pathname: string) {
     setFailed(false);
     try {
       const res = await fetch("/api/chat", {
-        method: "POST", signal: request.signal,
+        method: "POST", signal: AbortSignal.any([request.signal, AbortSignal.timeout(55_000)]),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: requestMessages(history.slice(1)), currentPage: pathname, sessionId: getSessionId(),
+          messages: requestMessages(history.slice(1)), currentPage: pathname, language, sessionId: getSessionId(),
         }),
       });
       if (res.status === 429) {

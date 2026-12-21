@@ -10,9 +10,9 @@ export type Check = {
   at: string;
   spark?: { generated: string; backup: boolean };
   chat: boolean; feed: boolean; article: boolean; latest?: string;
-  providerBytes?: number;
+  providerBytes?: number; timedOut?: string[];
 };
-export type Archive = { at: string; ok: boolean; synced?: string };
+export type Archive = { at: string; ok: boolean; reason?: "database" | "feed" | "unknown"; synced?: string };
 export type State = { check?: Check; archive?: Archive };
 export type SystemInfo = State & {
   now: string; stale: boolean; archiveDue: boolean;

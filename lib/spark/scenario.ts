@@ -5,10 +5,11 @@ export type ScenarioSelection = { id: string; allocations: ScenarioAllocation[] 
 export type ScenarioDealPeriod = "all" | "undated" | number;
 export type ScenarioDealSort = "date-asc" | "date-desc";
 
+const closeYear = new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Europe/Istanbul" });
 export function scenarioDealCloseYear(value?: string): number | null {
   const date = new Date(value ?? "");
   return Number.isFinite(date.getTime())
-    ? Number(new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Europe/Istanbul" }).format(date))
+    ? Number(closeYear.format(date))
     : null;
 }
 

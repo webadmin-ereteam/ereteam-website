@@ -79,7 +79,7 @@ see `docs/SEO.md`. Do not imply automated feed content received expert review.
 
 ## Corporate languages
 
-The English corporate site has a matching Turkish version at `/tr` with the same route structure. TR / ENG switches the current page. Financial Performance contains IBM Planning Analytics / TM1 and budget planning; use `/services/financial-performance-intelligence` or `/tr/services/financial-performance-intelligence` rather than the redirected standalone URLs. Soro articles remain in their original English; do not describe them as translated. The six planning guides are paired at `/insights/guides/*` and `/tr/rehberler/*`. Discover / Keşfet is the shared resource navigation at `/insights` and `/tr/insights`.
+The English corporate site has a matching Turkish version at `/tr` with the same route structure. TR / ENG switches the current page. Financial Performance contains IBM Planning Analytics / TM1 and budget planning; use `/services/financial-performance-intelligence` or `/tr/services/financial-performance-intelligence` rather than the redirected standalone URLs. Soro articles keep one canonical URL in their original language, English or Turkish. The page, navigation, assistant and local action links follow that language. The six planning guides are paired at `/insights/guides/*` and `/tr/rehberler/*`. Discover / Keşfet is the shared resource navigation at `/insights` and `/tr/insights`.
 
 The public chat interface, starter questions and welcome message follow the selected corporate language. Existing conversation messages remain in their original language. Lead-form acknowledgement links follow the current language.
 
@@ -98,7 +98,7 @@ Both financial planning and Obserian/data observability remain core topics. Prod
 `lib/website/content-search.ts` ranks the full published article archive for each question. The current article takes priority; Turkish topic queries can find original English publications. At most three 900-character excerpts enter the model context. Article discovery uses fresh RSS, bundled articles and version-matched archived text. The database returns only the additional bodies required. An unavailable archive or missing match must not become a claim that no such article exists. Guides and cases retain their separate bounded retrieval.
 
 The lead form shows a visible failure message and email alternative, preserves entered details for retry and only reports success after the delivery API confirms it. Consent-gated product clicks and successful form submissions use an allowlisted
-product code, public path, language and, for submissions, the form name. Keep query
+product code, public path, language and, for submissions, the form name and a random reference. An unchanged retry keeps that reference. Resend uses it for idempotency. Formspree includes it for reconciliation. A transport timeout is unconfirmed. Careers emit `career_application` separately from `generate_lead`. Keep query
 strings, names, addresses and free text out of these event fields. The regular
 one-business-day contact text does not apply to careers. Maturytics now requests an assessment through the contact form; it does not claim that clicking starts a free assessment immediately.
 
@@ -131,7 +131,7 @@ The independent counters share UTC window boundaries. A switch of store during
 a window cannot carry over counters from the unavailable store.
 
 CookieYes text and accessible labels follow TR/EN on navigation. Leave consent
-values, categories and scripts under CookieYes control. Original English Soro
+values, categories and scripts under CookieYes control. On phones, the footer provides access to cookie preferences whenever the floating button is hidden. Original English Soro
 articles link back to the Turkish index. Language changes preserve available
 sections, case filters and product or career context. Article synchronization
 reports persistence and a completion timestamp only on success. During an outage
@@ -152,7 +152,12 @@ feed and article body are verified against the newest readable Soro article.
 Archive synchronization records its own success or failure and preserves the
 last successful timestamp even in an outage. Checks are stored in private
 Blob operations/v1/checks.json. No customer data or response text is retained.
-Status and alerts are visible only in Spark.
+Status and alerts are visible only in Spark. Each dependency has its own deadline.
+The longest check chain has a 62 second budget before saving. Failed checks and
+timed-out stages are recorded alongside completed results. A failed core check,
+overdue or failed archive, or timeout yields HTTP 503. The archive marker
+distinguishes database, upstream feed and unclassified failures. The assistant
+and sitemap read LinkedIn text and dates without resolving preview images.
 
 The Vercel build command runs npm run build followed by npm run check:release.
 The latter uses a temporary copy of the production output, without the data

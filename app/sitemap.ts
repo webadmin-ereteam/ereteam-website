@@ -5,12 +5,14 @@ import { caseStudySlug } from "@/lib/website/case-studies";
 import { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { websiteRevision, latestContentDate } from "@/lib/website/content-dates";
+import { getLinkedInPosts } from "@/lib/linkedin";
 import { getSoroArticles } from "@/lib/soro";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [articles, stories] = await Promise.all([getSoroArticles(), getAllSuccessStories()]);
+  const [articles, stories, posts] = await Promise.all([getSoroArticles(), getAllSuccessStories(), getLinkedInPosts(false).catch(() => [])]);
+  const socialDate = latestContentDate(websiteRevision("/social-media"), ...posts.map(post => post.publishedAt));
   const routes: MetadataRoute.Sitemap = [
     { url: SITE_URL, lastModified: websiteRevision("/"), changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/about`, lastModified: websiteRevision("/"), changeFrequency: "monthly", priority: 0.8 },
@@ -41,10 +43,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...routes.map((route) => {
       const path = route.url.replace(SITE_URL, "") || "/";
-      const date = path === "/insights/articles" ? articleCollectionDate : path === "/use-cases" ? storyCollectionDate : websiteRevision(path);
+      const date = path === "/insights/articles" ? articleCollectionDate : path === "/use-cases" ? storyCollectionDate : path === "/social-media" ? socialDate : websiteRevision(path);
       return { ...route, lastModified: date, alternates: { languages: { en: route.url, "tr-TR": SITE_URL + localizedPath(path, "tr") } } };
     }),
-    ...corporatePaths.map((path) => ({ url: SITE_URL + localizedPath(path, "tr"), lastModified: path === "/insights/articles" ? articleCollectionDate : path === "/use-cases" ? storyCollectionDate : websiteRevision(path), alternates: { languages: { en: SITE_URL + path, "tr-TR": SITE_URL + localizedPath(path, "tr") } } })),
+    ...corporatePaths.map((path) => ({ url: SITE_URL + localizedPath(path, "tr"), lastModified: path === "/insights/articles" ? articleCollectionDate : path === "/use-cases" ? storyCollectionDate : path === "/social-media" ? socialDate : websiteRevision(path), alternates: { languages: { en: SITE_URL + path, "tr-TR": SITE_URL + localizedPath(path, "tr") } } })),
     ...planningPages.filter((page) => page.kind === "article").map((page) => ({ url: `${SITE_URL}${page.path}`, lastModified: new Date(page.updated), alternates: { languages: { en: SITE_URL + localizedPath(page.path, "en"), "tr-TR": SITE_URL + localizedPath(page.path, "tr") } } })),
     ...stories.flatMap((story) => ["en", "tr"].map((locale) => ({ url: `${SITE_URL}${locale === "tr" ? "/tr" : ""}/use-cases/${(story.slug || caseStudySlug(story.project))}`, ...(story._updatedAt ? { lastModified: new Date(story._updatedAt) } : {}), alternates: { languages: { en: `${SITE_URL}/use-cases/${story.slug || caseStudySlug(story.project)}`, "tr-TR": `${SITE_URL}/tr/use-cases/${story.slug || caseStudySlug(story.project)}` } } }))),
     ...articles.map((article) => ({

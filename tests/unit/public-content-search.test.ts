@@ -1,3 +1,6 @@
+import descriptions from "@/content/website/case-descriptions.json";
+import mapping from "@/content/website/case-solution-areas.json";
+import { caseDescription } from "@/lib/seo";
 import { describe, expect, it } from "vitest";
 import { articleChatContext, articleMatchesTopic, articleSearchScore, matchesSearch, relevantArticles } from "@/lib/website/content-search";
 import { normalizeArticles } from "@/lib/website/article-model";
@@ -10,6 +13,13 @@ const articles = normalizeArticles([
 ]);
 
 describe("public content discovery", () => {
+  it("keeps bilingual case snippets unique and falls back to the CMS for new stories", () => {
+    expect(Object.keys(descriptions).sort()).toEqual(Object.keys(mapping).sort());
+    const snippets = Object.values(descriptions).flatMap(({ en, tr }) => [en, tr]);
+    expect(new Set(snippets).size).toBe(snippets.length);
+    expect(snippets.every(value => value.length > 40 && value.length <= 165)).toBe(true);
+    expect(caseDescription("new-case", "tr", "Yeni proje")).toBe("Yeni proje");
+  });
   it("finds an older article outside the four newest publications", () => {
     const question = "Do you have an article explaining data observability benefits for enterprise control?";
     expect(relevantArticles(articles, question, "/products/obserian")[0].slug).toBe("data-observability-benefits-for-enterprise-control");
@@ -46,4 +56,14 @@ describe("public content discovery", () => {
     expect(latestContentDate("2026-12-01", undefined, "invalid", "2026-12-09")?.toISOString()).toBe("2026-12-09T00:00:00.000Z");
     expect(latestContentDate(undefined)).toBeUndefined();
   });
+});
+
+it("separates precise bilingual matches from optional full text", async () => {
+  const { articleResults } = await import("@/lib/website/content-search");
+  const rows = ["Veri Kalitesi Testi", "Finance", "Data Quality Tools", "Marketing"].map((title,i) => ({
+    ...articles[0], title, excerpt: "", plainContent: i === 1 ? "See data quality here" : "Data and finance need reporting quality",
+  }));
+  expect(articleMatchesTopic(rows[0], "observability")).toBe(true);
+  expect(articleResults(rows, "veri kalitesi", false)).toEqual([rows[0], rows[2]]);
+  expect(articleResults(rows, "veri kalitesi", true)).toEqual([rows[0], rows[2], rows[1]]);
 });

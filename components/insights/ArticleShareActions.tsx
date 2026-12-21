@@ -5,10 +5,10 @@ import { Check, Copy, Mail, MessageCircle, Share2 } from "lucide-react";
 
 export default function ArticleShareActions({
   title,
-  shareVersion,
+  shareVersion, tr = false,
 }: {
   title: string;
-  shareVersion: string;
+  shareVersion: string; tr?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const buttonClass =
@@ -33,14 +33,14 @@ export default function ArticleShareActions({
   };
 
   return (
-    <aside className="my-10 border-y border-[#071A2A]/15 py-5" aria-label="Share this article">
+    <aside className="my-10 border-y border-[#071A2A]/15 py-5" aria-label={tr ? "Yazıyı paylaş" : "Share this article"}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs font-bold uppercase tracking-[.16em] text-[#8A4D25]">Share this article</p>
+        <p className="text-xs font-bold uppercase tracking-[.16em] text-[#8A4D25]">{tr ? "Yazıyı paylaş" : "Share this article"}</p>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             className={buttonClass}
-            aria-label="Share on LinkedIn"
+            aria-label={tr ? "LinkedIn’de paylaş" : "Share on LinkedIn"}
             onClick={() => openShareWindow(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareData().url)}`)}
           >
             <span aria-hidden="true" className="text-sm font-extrabold leading-none">in</span>
@@ -49,7 +49,7 @@ export default function ArticleShareActions({
           <button
             type="button"
             className={buttonClass}
-            aria-label="Share on WhatsApp"
+            aria-label={tr ? "WhatsApp’ta paylaş" : "Share on WhatsApp"}
             onClick={() => {
               const data = shareData();
               openShareWindow(`https://wa.me/?text=${encodeURIComponent(`${data.title} ${data.url}`)}`);
@@ -60,7 +60,7 @@ export default function ArticleShareActions({
           <button
             type="button"
             className={buttonClass}
-            aria-label="Share on X"
+            aria-label={tr ? "X’te paylaş" : "Share on X"}
             onClick={() => {
               const data = shareData();
               openShareWindow(`https://twitter.com/intent/tweet?text=${encodeURIComponent(data.title)}&url=${encodeURIComponent(data.url)}`);
@@ -70,7 +70,7 @@ export default function ArticleShareActions({
           </button>
           <a
             className={buttonClass}
-            aria-label="Share by email"
+            aria-label={tr ? "E-posta ile paylaş" : "Share by email"}
             href={`mailto:?subject=${encodeURIComponent(title)}`}
             onClick={(event) => {
               event.currentTarget.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(shareData().url)}`;
@@ -78,11 +78,11 @@ export default function ArticleShareActions({
           >
             <Mail size={16} />
           </a>
-          <button type="button" onClick={copyLink} className={buttonClass} aria-label="Copy article link">
+          <button type="button" onClick={copyLink} className={buttonClass} aria-label={tr ? "Yazı bağlantısını kopyala" : "Copy article link"}>
             {copied ? <Check size={16} /> : <Copy size={16} />}
-            <span className="hidden sm:inline">{copied ? "Copied" : "Copy link"}</span>
+            <span className="hidden sm:inline">{copied ? (tr ? "Kopyalandı" : "Copied") : (tr ? "Bağlantıyı kopyala" : "Copy link")}</span>
           </button>
-          <button type="button" onClick={nativeShare} className={`${buttonClass} sm:hidden`} aria-label="Open share menu">
+          <button type="button" onClick={nativeShare} className={`${buttonClass} sm:hidden`} aria-label={tr ? "Paylaşım menüsünü aç" : "Open share menu"}>
             <Share2 size={16} />
           </button>
         </div>

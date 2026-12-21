@@ -2,13 +2,15 @@ import type { WebsiteArticle } from "./article-model";
 
 export type ArticleTopic = "planning" | "observability";
 
-/** Search original English publications with either Turkish or English terms. */
+/** Search original publications with either Turkish or English terms. */
 export function searchText(value: string): string {
   return value.toLocaleLowerCase("tr-TR").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i")
     .replace(/\bveri\b/g, "data").replace(/\bgozlemlenebilir\w*/g, "observability")
     .replace(/\bkalite\w*/g, "quality").replace(/\byonetisim\w*/g, "governance")
     .replace(/\bbutce\w*/g, "budget").replace(/\bplanlama\w*/g, "planning")
-    .replace(/\btahmin\w*/g, "forecast").replace(/\bpersonel\b/g, "workforce");
+    .replace(/\btahmin\w*/g, "forecast").replace(/\bpersonel\b/g, "workforce")
+    .replace(/\bmutabakat\w*/g, "reconciliation")
+    .replace(/\bbudget(?:ing|s)\b/g, "budget").replace(/\bforecast(?:ing|s)\b/g, "forecast");
 }
 
 export function matchesSearch(value: string, query: string): boolean {
@@ -20,20 +22,38 @@ export function matchesSearch(value: string, query: string): boolean {
 }
 
 export function articleMatchesTopic(article: Pick<WebsiteArticle, "title" | "excerpt">, topic?: string): boolean {
-  const text = `${article.title} ${article.excerpt}`;
-  if (topic === "planning") return /budget|planning|forecast|fp&a|tm1|actuarial|butce|planlama/i.test(searchText(text));
-  if (topic === "observability") return /observability|data quality|data governance|data profiling|data cleansing|data lineage|master data|\bmdm\b|obserian/i.test(text);
+  const text = searchText(`${article.title} ${article.excerpt}`);
+  if (topic === "planning") return /budget|planning|forecast|fp&a|tm1|actuarial|butce|planlama/i.test(text);
+  if (topic === "observability") return /observability|data quality|data governance|data profiling|data cleansing|data lineage|data reconciliation|master data|ana data|\bmdm\b|obserian/i.test(text);
   return true;
 }
 
+const termsFor = (value: string) => (searchText(value).match(/[a-z0-9]+/g) || [])
+  .filter(term => !["ve", "ile", "icin", "and", "the", "a", "an"].includes(term));
+
 export function articleSearchScore(article: Pick<WebsiteArticle, "title" | "excerpt">, query: string): number {
-  const normalized = searchText(query).trim();
-  const terms = normalized.match(/[a-z0-9]+/g) || [];
-  const title = searchText(article.title);
-  const excerpt = searchText(article.excerpt);
-  return (normalized && title.includes(normalized) ? 30 : 0)
-    + terms.filter((term) => title.includes(term)).length * 10
-    + terms.filter((term) => excerpt.includes(term)).length * 3;
+  const terms = termsFor(query);
+  if (!terms.length) return 1;
+  const title = termsFor(article.title);
+  const summary = termsFor(article.excerpt);
+  const phrase = " " + terms.join(" ") + " ";
+  if ((" " + title.join(" ") + " ").includes(phrase)) return 100;
+  if (terms.every(term => title.includes(term))) return 80;
+  if ((" " + summary.join(" ") + " ").includes(phrase)) return 60;
+  if (terms.every(term => title.includes(term) || summary.includes(term))) return 40;
+  return 0;
+}
+
+// Body matches are opt-in and must contain the complete phrase.
+export function articleResults(articles: WebsiteArticle[], query: string, includeBody: boolean) {
+  const phrase = termsFor(query).join(" ");
+  if (!phrase) return articles;
+  return articles.map(article => {
+    const score = articleSearchScore(article, query);
+    if (score || !includeBody) return { article, score };
+    const body = " " + termsFor(article.plainContent).join(" ") + " ";
+    return { article, score: body.includes(" " + phrase + " ") ? 10 : 0 };
+  }).filter(row => row.score > 0).sort((a, b) => b.score - a.score).map(row => row.article);
 }
 
 const questionStopWords = new Set(["what", "which", "does", "about", "your", "with", "have", "that", "this", "where", "there", "article", "articles", "explaining", "please", "specific", "link", "nasil", "hangi", "icin", "olan", "bir", "var", "bana", "bilgi", "verir", "misiniz", "yazi", "yazisi", "makale", "makaleniz", "ereteam"]);

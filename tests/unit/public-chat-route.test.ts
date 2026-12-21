@@ -116,3 +116,11 @@ it("strips an old receipt at the server boundary before model submission", async
   expect(response.status).toEqual(200);
   expect(JSON.stringify(mocks.generate.mock.lastCall)).not.toContain("old@example.test");
 });
+
+it("localizes internal links without rewriting original article or vendor URLs", async () => {
+  mocks.rateLimit.mockResolvedValue({ allowed: true });
+  mocks.articles.mockResolvedValue([]);
+  mocks.generate.mockResolvedValueOnce("[İletişim](/contact) [Makale](/insights/articles/original) [IBM](https://www.ibm.com/)");
+  const response = await POST(request({ messages: [{ role: "user", content: "İletişim" }], currentPage: "/tr", sessionId: "tr" }));
+  expect(await response.json()).toEqual({ content: "[İletişim](/tr/contact) [Makale](/insights/articles/original) [IBM](https://www.ibm.com/)" });
+});

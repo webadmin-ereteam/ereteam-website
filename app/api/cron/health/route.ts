@@ -14,7 +14,8 @@ export async function GET(req: Request) {
   }
   try {
     const check = await dailyCheck();
-    return Response.json({ ok: !!check.spark && check.chat && check.feed && check.article && check.archived, check }, { headers });
+    const ok = !!check.spark && check.chat && check.feed && check.article && check.archived && !check.timedOut?.length;
+    return Response.json({ ok, check }, { headers, status: ok ? 200 : 503 });
   } catch {
     console.warn("Daily health report unavailable");
     return Response.json({ ok: false }, { status: 503, headers });

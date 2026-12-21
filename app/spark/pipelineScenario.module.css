@@ -135,3 +135,30 @@
 @media (max-width: 760px) {
   [data-chat-enabled="true"] .primary { margin-inline-end: 50px; }
 }
+.switcher { display:flex; gap:10px 18px; align-items:center; flex-wrap:wrap; margin:10px 0 16px; }
+.switcher div { display:flex; gap:3px; border:1px solid var(--line); padding:3px; border-radius:10px; }
+.switcher div button { border:0; border-radius:7px; background:transparent; padding:10px 14px; font-size:12px; font-weight:700; color:var(--ink); }
+.switcher div button[aria-pressed=true] { background:#634197; color:white; }
+.switcher > button:last-child { margin-left:auto; }
+.comparison { margin-bottom:20px; }
+.comparison > div { overflow:auto; border:1px solid var(--line); border-radius:12px; }
+.comparison caption { text-align:left; padding:12px; color:var(--ink); font-weight:700; font-size:13px; }
+.scenario .comparison table { min-width:540px; width:100%; font-variant-numeric:tabular-nums; }
+.scenario .comparison :is(td, th) { padding:10px; text-align:right; font-size:12px; text-transform:none; letter-spacing:0; color:var(--ink); white-space:nowrap; }
+.scenario .comparison th:first-child { position:sticky; left:0; background:var(--paper); text-align:left; }
+.scenario .comparison tbody tr:first-child td { font-weight:800; }
+.scenario .comparison tbody td:last-child { font-weight:700; background:rgba(148,105,210,.10); }
+@media (max-width:600px) {
+  .switcher { gap:6px 12px; }
+  .switcher > button:last-child { margin-left:0; }
+  .scenario .comparison :is(table,caption,tbody) { display:block; min-width:0; }
+  .scenario .comparison thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .scenario .comparison tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-top:1px solid var(--line); }
+  .scenario .comparison :is(th,td) { padding:6px 9px; font-size:12px; text-align:left; border:none; white-space:normal; overflow-wrap:anywhere; }
+  .scenario .comparison th:first-child { position:static; grid-column:1 / -1; padding-bottom:0; }
+  .scenario .comparison td::before { display:block; font-weight:500; color:var(--muted); font-size:11px; }
+  .scenario .comparison td:nth-child(2)::before { content:"Senaryo A"; }
+  .scenario .comparison td:nth-child(3)::before { content:"Senaryo B"; }
+  .scenario .comparison td:last-child { grid-column:1 / -1; display:flex; justify-content:space-between; gap:5px; }
+  .scenario .comparison td:last-child::before { content:"Fark (B − A)"; }
+}

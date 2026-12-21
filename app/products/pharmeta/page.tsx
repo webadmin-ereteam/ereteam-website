@@ -9,7 +9,7 @@ import { createPageMetadata } from "@/lib/seo";
 export const dynamic = "force-static";
 export const metadata: Metadata = createPageMetadata({
     title: "Pharmeta – AI-Powered Product Data Platform",
-    description: "Pharmeta is the AI-powered data platform that enables organizations to clean and manage product and customer data — turning distributor chaos into clean, standardized golden records.",
+    description: "Pharmeta uses AI to clean, standardize and match product and customer records from distributors and other sources.",
     path: "/products/pharmeta",
     image: "/images/editorial/product-pharmeta-v3.png",
     keywords: ["AI product data matching", "golden record management", "SKU matching platform", "Pharmeta"],

@@ -57,13 +57,42 @@ async function checkPublicArticle(slug: string) {
     /<div class="soro-article-body">\s*(?!<\/div>)[^\s]/.test(article) && !article.includes("This article is temporarily unavailable");
 }
 
+// Reserve time for private storage even if a provider never settles.
 export async function dailyCheck() {
-  const [spark, chat, source, provider] = await Promise.all([
-    checkSpark().catch(() => undefined), checkChat().catch(() => false),
-    checkArticleSource().catch(() => null), neonUsage().catch(() => null), readUsage(new Date(), true).catch(() => null),
+  const timedOut: string[] = [];
+  async function probe<T>(name: string, ms: number, task: () => Promise<T>) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const started = Date.now();
+    try {
+      return await Promise.race([
+        task(),
+        new Promise<undefined>(resolve => {
+          timer = setTimeout(() => { timedOut.push(name); resolve(undefined); }, ms);
+        }),
+      ]);
+    } catch (error) {
+      if (error instanceof Error && error.name === "TimeoutError") timedOut.push(name);
+      return undefined;
+    } finally {
+      clearTimeout(timer);
+      console.info("Daily probe", { name, ms: Date.now() - started, timeout: timedOut.includes(name) });
+    }
+  }
+
+  const publication = async () => {
+    const source = await probe("Soro", 30_000, checkArticleSource);
+    const article = source && await probe("RSS / Makale", 32_000, () => checkPublicArticle(source.slug));
+    return { feed: !!source, latest: source?.publishedAt, article: !!article };
+  };
+  const [spark, chat, articles, provider] = await Promise.all([
+    probe("Spark", 32_000, checkSpark),
+    probe("Site asistanı", 60_000, checkChat),
+    publication(),
+    probe("Neon", 7_000, neonUsage),
+    probe("Ölçümler", 18_000, () => readUsage(new Date(), true)),
   ]);
-  const article = !!source && await checkPublicArticle(source.slug).catch(() => false);
-  const check = { at: new Date().toISOString(), spark, chat, article, feed: !!source, latest: source?.publishedAt, providerBytes: provider?.bytes };
+  const check: Check = { at: new Date().toISOString(), spark, chat: !!chat, ...articles,
+    timedOut, providerBytes: provider?.bytes };
   const { archive } = await writeStatus({ check });
   return { ...check, archived: !!archive?.ok && !overdue(archive.synced, 3, new Date()) };
 }

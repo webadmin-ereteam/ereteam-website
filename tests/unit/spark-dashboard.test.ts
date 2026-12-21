@@ -188,3 +188,27 @@ it("preserves the planning year on an expired manual refresh", async () => {
   expect(router.push).toHaveBeenCalledWith("/spark/login?next=%2Fspark%3Fyear%3D2027");
   window.history.replaceState({}, "", "/");
 });
+
+it("compares separate A/B drafts with the same baseline and hides both in privacy mode", () => {
+  render();
+  click("Senaryo oluştur");
+  act(() => container.querySelector<HTMLInputElement>('#pipeline-scenario input[type="checkbox"]')!.click());
+  click("Tamamı 2026");
+  click("B’ye kopyala");
+  click("İki yıla eşit böl");
+  const comparison = () => container.querySelector('[aria-label="Senaryo karşılaştırması"]');
+  expect(comparison()?.querySelector("tbody tr")?.textContent).toContain("$6,800.00$4,300.00-$2,500.00");
+  expect(comparison()?.textContent).toContain("2027 ek gelir$0.00$2,500.00+$2,500.00");
+  type(container.querySelector<HTMLInputElement>('input[aria-label="İş 2026 ek fatura tutarı USD"]')!, "6000");
+  expect(container.querySelector('#pipeline-scenario')?.textContent).toContain("Senaryo B · 1 geçersiz");
+  expect(comparison()?.querySelector("tbody tr")?.textContent).toContain("$6,800.00$1,800.00");
+  click("İki yıla eşit böl");
+  click("Senaryo A");
+  expect(container.querySelector<HTMLInputElement>('input[aria-label="İş 2026 ek fatura tutarı USD"]')!.value).toBe("5000");
+  click("Değerleri gizle");
+  expect(comparison()).toBeNull();
+  click("Değerleri göster");
+  render(report, false);
+  expect(comparison()?.textContent).not.toContain("Hedefe kalan");
+  expect(comparison()?.textContent).toContain("$4,300.00");
+});

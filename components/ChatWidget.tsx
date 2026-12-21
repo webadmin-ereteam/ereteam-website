@@ -6,7 +6,7 @@ import { X, Send, RotateCcw, UserRound, MessageSquareText } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { localizeTree, translateText } from "@/lib/website/localize";
-import { localeFromPath } from "@/lib/website/locales";
+import { usePageLanguage } from "@/components/layout/PageLanguage";
 import { useChat, WELCOME_MESSAGE } from "../hooks/useChat";
 import { MAX_MESSAGE_LENGTH } from "@/lib/website/chat-history";
 import { useLeadForm } from "../hooks/useLeadForm";
@@ -71,7 +71,7 @@ function BotAvatar() {
 
 export default function ChatWidget() {
   const pathname = usePathname();
-  const locale = localeFromPath(pathname);
+  const locale = usePageLanguage(pathname);
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   
@@ -86,19 +86,19 @@ export default function ChatWidget() {
     sendMessage,
     clearChat,
     failed, retry,
-  } = useChat(pathname);
+  } = useChat(pathname, locale);
 
   const {
     showLead,
     setShowLead,
     leadForm,
     setLeadForm,
-    leadSent,
+    leadSent, reference,
     leadError,
     leadLoading,
     submitLead,
     resetLeadForm
-  } = useLeadForm(pathname);
+  } = useLeadForm(pathname, locale);
 
   useEffect(() => {
     if (!open) return;
@@ -205,6 +205,7 @@ export default function ChatWidget() {
 
               {leadSent && <p role="status" className="text-sm text-[#213846]">
                 {locale === "tr" ? "Teşekkürler, talebinizi aldık." : "Thank you. We received your request."}
+                <span className="block break-all text-xs">{locale === "tr" ? "Başvuru numarası" : "Reference"} · {reference}</span>
               </p>}
 
               {/* Suggested questions */}
@@ -264,7 +265,7 @@ export default function ChatWidget() {
                       className="w-full resize-none border border-[#071A2A]/16 bg-[#F3F0E8] px-3 py-2 text-[12px] text-[#071A2A] outline-hidden placeholder:text-[#5d6870] focus:border-[#8A4D25]"
                       style={{ fontSize: 16 }}
                     />
-                    {leadError && <p role="alert" className="text-xs leading-5 text-red-800">{leadError} <a href="mailto:info@ereteam.com" className="font-semibold underline">info@ereteam.com</a></p>}
+                    {leadError && <p role="alert" className="text-xs leading-5 text-red-800">{leadError} <span className="block break-all">{reference}</span> <a href="mailto:info@ereteam.com" className="font-semibold underline">info@ereteam.com</a></p>}
                     <div className="flex gap-2">
                       <button type="button" onClick={() => setShowLead(false)}
                         className="flex-1 border border-[#071A2A]/18 py-2 text-[12px] text-[#65727b] transition-colors hover:border-[#071A2A] hover:text-[#071A2A]">

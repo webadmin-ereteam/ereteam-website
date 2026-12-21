@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Globe2 } from "lucide-react";
-import { localeFromPath, localizedPath } from "@/lib/website/locales";
+import { usePageLanguage } from "./PageLanguage";
+import { localizedPath } from "@/lib/website/locales";
 
 function subscribeToSection(update: () => void) {
   window.addEventListener("hashchange", update);
@@ -19,8 +20,9 @@ function activeSection() {
 }
 
 export default function LanguageSwitch({ light = false, onSelect }: { light?: boolean; onSelect?: () => void }) {
-  const path = usePathname();
-  const current = localeFromPath(path);
+  const rawPath = usePathname();
+  const path = rawPath === "/index" ? "/" : rawPath;
+  const current = usePageLanguage(path);
   const query = useSearchParams().toString();
   const hash = useSyncExternalStore(subscribeToSection, activeSection, () => "");
   // Let the browser resolve section jumps without reusing a cached route fragment.
@@ -29,7 +31,7 @@ export default function LanguageSwitch({ light = false, onSelect }: { light?: bo
 
   if (path.startsWith("/insights/articles/")) {
     return <div data-no-localize="true" lang="tr" className={`flex flex-col whitespace-nowrap text-center text-[11px] leading-4 ${light ? "text-white" : "text-brand-dark"}`}>
-      <span>İngilizce makale</span>
+      <span>{current === "tr" ? "Türkçe makale" : "İngilizce makale"}</span>
       <Link prefetch={false} href="/tr/insights/articles" hrefLang="tr" onClick={onSelect} aria-label="Türkçe makale dizinine dön" className="font-semibold underline underline-offset-2">
         Türkçe <span className="hidden sm:inline">makale </span>dizinine dön
       </Link>

@@ -5,7 +5,8 @@ import type { SiteLocale } from "@/lib/website/locales";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { contactSchema, type ContactFormData } from "@/lib/website/contact-form";
-import { productInterest, careerTopic, productFromInterest } from "@/lib/website/contact-intent";
+import { useSubmission, trackSubmission } from "@/hooks/useSubmission";
+import { serviceInterest, productInterest, careerTopic, productFromInterest } from "@/lib/website/contact-intent";
 import Link from "next/link";
 import { Mail, Phone, CheckCircle, Loader2 } from "lucide-react";
 type FormErrors = Partial<Record<keyof ContactFormData, string>>;
@@ -49,7 +50,9 @@ export default function ContactPage({ locale = "en" }: {
     const params = useSearchParams();
     const topic = params.get("topic");
     const position = topic === "careers" ? (params.get("position") || "").trim().slice(0, 160) : "";
-    const area = topic === "careers" ? careerTopic : productInterest(params.get("product")) ?? "";
+    const area = topic === "careers" ? careerTopic : productInterest(params.get("product")) ?? serviceInterest(params.get("service")) ?? "";
+    const submission = useSubmission();
+    const [receipt, setReceipt] = useState("");
     const [form, setForm] = useState<ContactFormData>({ ...initialForm, areaOfInterest: area, position });
     const [errors, setErrors] = useState<FormErrors>({});
     const [submitted, setSubmitted] = useState(false);
@@ -99,11 +102,17 @@ export default function ContactPage({ locale = "en" }: {
         const product = productFromInterest(clean.areaOfInterest);
         setErrors({});
         setIsSubmitting(true);
+        const reference = submission.reference(clean);
+        setReceipt(reference);
+        const record = (status: "accepted" | "failed" | "unconfirmed") =>
+          trackSubmission(career ? "careers" : "website_contact", status, reference,
+            locale === "tr" ? "/tr/contact" : "/contact", locale, product);
         try {
             const res = await fetch("https://formspree.io/f/mykbnejw", {
-                method: "POST",
+                method: "POST", signal: AbortSignal.timeout(20_000),
                 headers: { "Content-Type": "application/json", Accept: "application/json" },
                 body: JSON.stringify({
+                    submission_id: reference,
                     name: clean.fullName,
                     company: clean.company,
                     email: clean.email,
@@ -116,15 +125,17 @@ export default function ContactPage({ locale = "en" }: {
             });
             if (res.ok) {
                 setSubmitted(true);
-                if (window.__cookieYesAnalyticsAllowed && window.__ereteamGaInitialized)
-                    window.gtag("event", "generate_lead", { form_name: "website_contact", page_path: locale === "tr" ? "/tr/contact" : "/contact", content_language: locale, ...(product ? { product } : {}) });
+                record("accepted");
+                submission.clear();
             }
             else {
+                record("failed");
                 setServiceError("Something went wrong. Please try again or email us directly.");
             }
         }
         catch {
-            setServiceError("Network error. Please try again.");
+            record("unconfirmed");
+            setServiceError(locale === "tr" ? "Gönderim doğrulanamadı. Başvuru numaranızla bize ulaşabilirsiniz." : "Delivery could not be confirmed. Contact us with your reference number.");
         }
         finally {
             setIsSubmitting(false);
@@ -162,6 +173,7 @@ export default function ContactPage({ locale = "en" }: {
                     <h2 aria-live="polite" tabIndex={-1} ref={success} className="text-2xl font-extrabold text-brand-dark mb-3 scroll-mt-32">
                       {career ? "Application Received!" : "Message Received!"}
                     </h2>
+                    <p className="mb-3 text-sm break-all">{locale === "tr" ? "Başvuru numarası" : "Reference"} · {receipt}</p>
                     <p className="text-text-muted max-w-sm">
                       {career ? "Thank you for your application." : "Thank you for reaching out. One of our experts will be in touch within one business day."}
                     </p>
@@ -257,7 +269,7 @@ export default function ContactPage({ locale = "en" }: {
                         {errors.message && (<p id="message-error" role="alert" className="mt-1 text-xs text-red-600">{errors.message}</p>)}
                       </div>
 
-                      {serviceError && <p role="alert" className="text-sm text-red-800">{serviceError}</p>}
+                      {serviceError && <p role="alert" className="text-sm text-red-800">{serviceError}<span className="block break-all">{receipt}</span></p>}
                       <button type="submit" disabled={isSubmitting} className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-brand-primary text-white font-semibold rounded-lg hover:bg-brand-primary/90 disabled:opacity-70 disabled:cursor-not-allowed transition-all">
                         {isSubmitting ? (<>
                             <Loader2 size={18} className="animate-spin"/>

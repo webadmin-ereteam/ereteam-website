@@ -107,3 +107,24 @@ it("never exposes health checks or provider usage without the appropriate author
   expect((await cron(new Request("https://example.test/api/cron/health"))).status).toBe(401);
   expect(mock.fetch).not.toHaveBeenCalled();
 });
+
+it("returns a degraded response for a failed archive even when all live checks pass", async () => {
+  mock.write.mockResolvedValue({archive:{ ok:false, synced:fresh, reason:"database" }});
+  const response = await cron(new Request("https://example.test/api/cron/health", { headers: { authorization: "Bearer fixture" } }));
+  expect(response.status).toBe(503);
+  expect(await response.json()).toMatchObject({ ok:false, check:{ archived:false, chat:true, feed:true, article:true } });
+});
+
+it("saves all other results when the assistant never returns", async () => {
+  vi.useRealTimers();
+  vi.useFakeTimers();
+  vi.setSystemTime(now);
+  mock.chat.mockReturnValue(new Promise(() => {}));
+  const response = cron(new Request("https://example.test/api/cron/health", { headers: { authorization: "Bearer fixture" } }));
+  await vi.advanceTimersByTimeAsync(61_000);
+  const result = await response;
+  expect(result.status).toBe(503);
+  expect(mock.write).toHaveBeenCalledWith({check: expect.objectContaining({
+    timedOut: ["Site asistanı"], spark: { backup:true, generated:fresh }, chat:false, article:true, feed:true,
+  })});
+});

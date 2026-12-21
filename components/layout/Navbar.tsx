@@ -1,8 +1,9 @@
 "use client";
 import { localizeTree } from "@/lib/website/localize";
-import { QUALITY_GUIDE, type SiteLocale } from "@/lib/website/locales";
+import { QUALITY_GUIDE } from "@/lib/website/locales";
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { usePageLanguage } from "./PageLanguage";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -67,7 +68,7 @@ const groups: readonly NavGroup[] = [
 ];
 export default function Navbar() {
     const pathname = usePathname();
-    const locale = pathname.startsWith("/tr") ? "tr" as SiteLocale : "en" as SiteLocale;
+    const locale = usePageLanguage(pathname);
     const [scrolled, setScrolled] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const [openGroup, setOpenGroup] = useState<string | null>(null);

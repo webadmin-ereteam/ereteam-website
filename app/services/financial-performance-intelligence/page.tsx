@@ -130,7 +130,7 @@ export default function FinancialPerformancePage({ locale = "en" }: {
           <p className="text-lg text-gray-400 mb-8">
             Talk to our Financial Performance experts. No obligation, just clarity.
           </p>
-          <Link href="/contact" className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-[#10b981] to-[#047857] text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:-translate-y-1 transition-all">
+          <Link href="/contact?service=finance" className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-[#10b981] to-[#047857] text-white font-bold rounded-lg hover:shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:-translate-y-1 transition-all">
             Get in Touch
           </Link>
         </div>

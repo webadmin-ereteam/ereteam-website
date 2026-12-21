@@ -626,7 +626,7 @@ The technical order-date property name is never rendered in the UI.
 
 ## Pipeline win scenarios
 
-The mutable current/planning report includes a collapsible `Bu işler kazanılırsa?`
+The current/planning report includes a collapsible `Bu işler kazanılırsa?`
 workspace immediately after the executive overview and before the monthly operating
 view. The collapsed entry remains visible without navigating to the funnel.
 It is a presentation-only, page-session scenario;
@@ -635,6 +635,11 @@ report metrics occurs. Reloading or changing report year clears the draft. Closi
 and reopening the workspace preserves it within that page. Quick allocations and
 reset support one-step undo. The split button identifies the two affected years. Archives omit it, and
 privacy mode hides all scenario values, records, inputs, and data-derived geometry.
+The user can switch between independent A and B drafts and copy one into
+an empty draft. Both recalculate against the same data. Comparison uses B minus
+A for revenue, annual contributions, target metrics (when available) and
+unallocated amounts. Invalid allocations do not contribute. Switching drafts
+clears the undo buffer. Privacy mode hides comparison as well as both drafts.
 The workspace always uses the complete company scope and the selected report year,
 independently of executive-overview filters; its scope is explicitly labeled.
 
@@ -743,6 +748,10 @@ compact values always show two decimal places. Responsive behavior is verified a
 320px, 375px, 390px, and 768px widths for the dashboard, CRM detail editor, and chat;
 the page must not introduce root-level horizontal overflow, while wide data tables
 remain horizontally scrollable inside their own containers.
+On phones, executive filters start collapsed with the active scope visible.
+The first two cards show guaranteed revenue and forecast, including the weighted
+amount and the remaining company target when available and unfiltered. Source,
+freshness and warning indicators stay above the cards.
 The report supports light and dark themes on desktop and mobile across the dashboard,
 detail dialogs, and data assistant. The explicit browser choice is persisted locally;
 without a saved choice, Spark follows the operating-system color preference. The

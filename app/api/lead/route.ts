@@ -5,6 +5,7 @@ import { escapeHtml, stripNewlines } from "@/lib/presales/escapeHtml";
 import { websiteLimit } from "@/lib/website/request-limit";
 
 const leadSchema = z.object({
+  submissionId: z.string().uuid().optional(),
   name: z.string().trim().min(1).max(120),
   email: z.string().trim().email().max(254),
   company: z.string().trim().max(160).optional().default(""),
@@ -25,7 +26,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { name, email, company, message, page } = payload.data;
+    const { name, email, company, message, page, submissionId } = payload.data;
 
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
@@ -46,6 +47,7 @@ export async function POST(req: NextRequest) {
         html: `
           <div style="font-family:sans-serif;max-width:480px;margin:0 auto;">
             <h2 style="color:#1A6FA8;margin-bottom:16px;">New lead from website chat</h2>
+            ${submissionId ? "<p>Reference · " + submissionId + "</p>" : ""}
             <table style="width:100%;border-collapse:collapse;">
               <tr><td style="padding:8px 0;color:#666;width:100px;">Name</td><td style="padding:8px 0;font-weight:600;">${safeName}</td></tr>
               <tr><td style="padding:8px 0;color:#666;">Email</td><td style="padding:8px 0;font-weight:600;"><a href="mailto:${safeEmail}">${safeEmail}</a></td></tr>
@@ -56,16 +58,16 @@ export async function POST(req: NextRequest) {
             </table>
           </div>
         `,
-    });
+    }, submissionId ? { idempotencyKey: "site-chat/" + submissionId } : undefined);
 
     if (result.error) {
-      console.error("Lead delivery failed:", result.error.name);
+      console.error("Lead delivery failed:", submissionId, result.error.name);
       return NextResponse.json({ error: "Failed to deliver lead" }, { status: 502 });
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, submissionId });
   } catch (err) {
-    console.error("Lead API error:", err);
+    console.error("Lead API error:", err instanceof Error ? err.name : "unknown");
     return NextResponse.json({ error: "Failed to submit" }, { status: 500 });
   }
 }

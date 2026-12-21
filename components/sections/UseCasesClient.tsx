@@ -142,9 +142,9 @@ export default function UseCasesClient({ stories, locale = "en" }: {
 
           <h2 className="sr-only">{locale === "tr" ? "Başarı hikâyeleri" : "Success stories"}</h2>
           <motion.div key={activeFilter} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filtered.map((uc, index) => (<motion.div key={uc._id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: index * 0.04 }} className="bg-white rounded-2xl border border-gray-200 hover:border-brand-primary hover:shadow-lg transition-all flex flex-col overflow-hidden group">
-                <div className="relative h-48 w-full overflow-hidden">
-                  <Image src={projectImages[uc.projectKey || uc.project] || industryImages[uc.industry as Industry] || industryImages["Other"]} alt={uc.project} fill className="object-cover group-hover:scale-105 transition-transform duration-500"/>
+            {filtered.map((uc, index) => (<motion.div key={uc._id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: Math.min(index, 5) * 0.04 }} className="bg-white rounded-2xl border border-gray-200 hover:border-brand-primary hover:shadow-lg transition-all flex flex-col overflow-hidden group">
+                <div className="relative h-32 w-full overflow-hidden">
+                  <Image src={projectImages[uc.projectKey || uc.project] || industryImages[uc.industry as Industry] || industryImages["Other"]} alt="" sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 410px" fill className="object-cover group-hover:scale-105 transition-transform duration-500"/>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                   <div className="absolute bottom-4 left-4">
                     <span className={`inline-block text-xs font-semibold px-3 py-1 rounded-full ${industryColors[uc.industry as Industry] || "bg-gray-100 text-gray-800"}`}>
@@ -155,19 +155,11 @@ export default function UseCasesClient({ stories, locale = "en" }: {
                 
                 <div className="p-6 flex flex-col flex-1">
                   <h3 className="font-bold text-brand-dark text-base mb-3"><Link href={`/use-cases/${(uc.slug || caseStudySlug(uc.projectKey || uc.project))}`} className="underline-offset-4 hover:underline">{uc.project}</Link></h3>
-                  <p className="text-sm text-text-body leading-relaxed mb-4 flex-1">{uc.summary}</p>
-                {uc.results && (<div className="bg-brand-light rounded-xl p-4 mb-4 border border-gray-100">
-                    <p className="text-xs font-semibold text-text-muted uppercase tracking-wider mb-1">
-                      Key Results
-                    </p>
-                    <p className="text-sm text-brand-dark font-medium">{uc.results}</p>
-                  </div>)}
-                <Link href={`/use-cases/${(uc.slug || caseStudySlug(uc.projectKey || uc.project))}`} className="mb-5 text-sm font-semibold text-brand-dark underline underline-offset-4">Read implementation summary →</Link>
-                <div className="flex flex-wrap gap-2">
-                  {(uc.technologies || []).map((tech) => (<span key={tech} className="text-xs px-2 py-1 bg-gray-50 border border-gray-200 rounded-md text-text-muted">
-                      {tech}
-                    </span>))}
-                </div>
+                  {uc.results ? <div className="mb-4 border-l-2 border-[#B96F38] pl-3">
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-[#43535c]">Key Results</p>
+                    <p className="text-sm text-brand-dark">{uc.results}</p>
+                  </div> : <p className="mb-4 text-sm text-text-body">{uc.summary}</p>}
+                  <Link href={`/use-cases/${uc.slug || caseStudySlug(uc.projectKey || uc.project)}`} className="mt-auto text-sm font-semibold text-brand-dark underline underline-offset-4">Read implementation summary →</Link>
                 </div>
               </motion.div>))}
           </motion.div>

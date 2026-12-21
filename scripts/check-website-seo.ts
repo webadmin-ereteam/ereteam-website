@@ -3,7 +3,7 @@ import Parser from "rss-parser";
 import { guideRoutePairs } from "../lib/website/locales";
 const base = process.argv[2] || "http://127.0.0.1:3210";
 const checks: Array<{ path: string; status: number }> = [
-  ...["/", "/tr", "/tr/services/financial-performance-intelligence", "/tr/services/data-cloud-ai", "/tr/products", "/tr/about/company", "/tr/contact", "/tr/insights/articles", "/tr/rehberler", "/services/financial-performance-intelligence", "/tr/rehberler/rolling-forecast", "/tr/basari-hikayeleri/bankacilik-butce-planlama", "/use-cases/integrated-budget-planning-forecasting-platform", "/insights/articles", "/insights/articles?page=2", "/insights/articles?topic=planning", "/insights/articles/insurance-financial-planning-and-actuarial-modeling", "/sitemap.xml", "/robots.txt", "/llms.txt"].map((path) => ({ path, status: 200 })),
+  ...["/", "/tr", "/tr/services/financial-performance-intelligence", "/tr/services/data-cloud-ai", "/tr/products", "/tr/about/company", "/tr/contact", "/tr/contact?topic=careers", "/tr/products/obserian?topic=demo", "/tr/services/financial-performance-intelligence?q=tm1", "/tr/insights/articles?lang=tr", "/insights/articles?scope=full&q=budget", "/tr/insights/articles", "/tr/rehberler", "/services/financial-performance-intelligence", "/tr/rehberler/rolling-forecast", "/tr/basari-hikayeleri/bankacilik-butce-planlama", "/use-cases/integrated-budget-planning-forecasting-platform", "/insights/articles", "/insights/articles?page=2", "/insights/articles?topic=planning", "/insights/articles/insurance-financial-planning-and-actuarial-modeling", "/sitemap.xml", "/robots.txt", "/llms.txt"].map((path) => ({ path, status: 200 })),
   { path: "/api/cron/articles", status: 401 }, { path: "/seo-verification-unknown-address", status: 404 },
   ...["/insights", "/tr/insights", "/insights/guides", ...guideRoutePairs.filter(([path]) => path !== "/insights/guides").flatMap(([en, tr]) => [en, tr]), "/tr/use-cases/integrated-budget-planning-forecasting-platform"].map((path) => ({ path, status: 200 })),
 ];
@@ -30,6 +30,10 @@ async function main() {
       assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, `${path}: one H1`);
       assert.match(html, /rel="canonical"/, `${path}: canonical`);
     }
+    if (path.includes("?") && !path.includes("?page=")) {
+      const robots = html.match(/name="robots" content="([^"]+)"/)?.[1];
+      assert.equal(robots, path.includes("/insights/articles?") ? "noindex, follow" : "index, follow", path);
+    }
     if (path.startsWith("/tr")) assert.match(html, /<html[^>]*lang="tr"/, `${path}: Turkish content language`);
     if (path === "/tr/services/financial-performance-intelligence") { assert.match(html, /hrefLang="en"|hreflang="en"/); assert.match(html, /https:\/\/www.ereteam.com\/services\/financial-performance-intelligence/); }
     if (path === "/insights/articles") assert.match(html, /Insurance Financial Planning and Actuarial Modeling/);
@@ -44,6 +48,7 @@ async function main() {
     }
   }
   const redirects = [
+    ["/index", "/"],
     ["/solutions/planning-forecasting", "/services/financial-performance-intelligence"], ["/services/ibm-planning-analytics", "/services/financial-performance-intelligence"], ["/services/budget-planning", "/services/financial-performance-intelligence"], ["/tr/cozumler/butce-planlama", "/tr/services/financial-performance-intelligence"], ["/tr/cozumler/ibm-planning-analytics", "/tr/services/financial-performance-intelligence"], ["/contact-us", "/contact"],
     ["/data-quality-turnaround", "/insights/articles/how-to-deliver-a-data-quality-turnaround"],
     ["/insights/articles/ibm-planning-analytics-versus-anaplan-compared", "/insights/articles/ibm-planning-analytics-vs-anaplan-compared"],

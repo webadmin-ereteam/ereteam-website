@@ -1,3 +1,13 @@
+const services: Record<string, string> = {
+  finance: "Financial Performance & Intelligence",
+  data: "Data, Cloud & AI",
+  marketing: "Marketing Intelligence",
+};
+
+export function serviceInterest(value: string | null) {
+  return value && Object.hasOwn(services, value) ? services[value] : undefined;
+}
+
 const productInterests: Record<string, string> = {
   obserian: "Obserian (Data Governance)",
   pharmeta: "Pharmeta (Product Data Management)",

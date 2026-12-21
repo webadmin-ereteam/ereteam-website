@@ -844,6 +844,7 @@ export default function Dashboard({
   const [overviewCountry, setOverviewCountry] = useState<OverviewCountry>("all");
   const [overviewDomain, setOverviewDomain] = useState<OverviewDomain>("all");
   const [overviewRevenue, setOverviewRevenue] = useState<OverviewRevenue>("all");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [showPastMonths, setShowPastMonths] = useState(false);
   const [showCleanHygiene, setShowCleanHygiene] = useState(false);
   const [activeSection, setActiveSection] = useState<SectionId>("overview");
@@ -1091,7 +1092,7 @@ export default function Dashboard({
           <label className={styles.yearSelector}>
             <span>Rapor yılı</span>
             <select
-              value={year}
+              aria-label="Rapor yılı" value={year}
               onChange={(event) => {
                 const nextYear = Number(event.target.value);
                 setDetail(null);
@@ -1127,7 +1128,7 @@ export default function Dashboard({
       {backup ? (
         <div className={styles.archiveBanner} role="status">
           <Info size={16} />
-          <div><b>HubSpot · Yedek rapor</b><span>Raporlar otomatik güncelleniyor. Veritabanına bağlantı dönene kadar sohbet ve CRM düzenleme kapalı.</span></div>
+          <div><b>HubSpot · Yedek rapor</b><span>Sohbet ve CRM düzenleme bağlantı dönene kadar kapalı.</span></div>
         </div>
       ) : null}
 
@@ -1194,7 +1195,11 @@ export default function Dashboard({
             {overviewScopeLabel ? <span className={styles.overviewScopeBadge}>{overviewScopeLabel} görünümü</span> : null}
           </div>
         </div>
-        <div className={styles.overviewFilters} aria-label="Yönetici özeti filtreleri">
+        <button className={`${styles.sectionAction} ${styles.filterToggle}`} type="button" aria-expanded={filtersOpen}
+          aria-controls="spark-overview-filters" onClick={() => setFiltersOpen(value => !value)}>
+          {filtersOpen ? "Filtreleri kapat" : "Filtreler"} · {overviewScopeLabel || "Tüm şirket"} {filtersOpen ? "−" : "+"}
+        </button>
+        <div id="spark-overview-filters" className={styles.overviewFilters} data-open={filtersOpen} aria-label="Yönetici özeti filtreleri">
           <div className={styles.overviewFilterGroup}>
             <span>Ülke</span>
             <div className={styles.countryFilter} role="group" aria-label="Ülke filtresi">
@@ -1240,6 +1245,7 @@ export default function Dashboard({
             <p className={styles.metricDetail}>
               <b>{hasTarget ? privatePercent(pct(guaranteedCoverage, data.target), privacyMode) : targetUnavailable}</b>
               <span>{hasTarget ? `Şirket hedefi ${privateMoney(data.target, privacyMode)}` : "Şirket hedefi"}</span>
+              {hasTarget && overviewUnfiltered && <span className={styles.mobileAmount}>Kalan hedef {privateMoney(remaining, privacyMode)}</span>}
             </p>
             {hasTarget && privacyMode === "normal" ? <div className={styles.progress}><i style={{ width: `${Math.min(pct(guaranteedCoverage, data.target), 100)}%` }} /></div> : null}
             <span className={styles.cardDrilldown}><List size={12} /> Kayıtları gör</span>
@@ -1250,6 +1256,7 @@ export default function Dashboard({
             <p className={styles.metricDetail}>
               <b>{hasTarget ? privatePercent(pct(forecastCoverage, data.target), privacyMode) : targetUnavailable}</b>
               <span>Garanti + ağırlıklı pipeline</span>
+              <span className={styles.mobileAmount}>Ağırlıklı fırsat {privateMoney(overviewWeightedPipeline, privacyMode)}</span>
             </p>
             <span className={styles.cardDrilldown}><List size={12} /> Kayıtları gör</span>
           </button>

@@ -66,6 +66,7 @@ async function refreshLinkedInAccessToken() {
       client_secret: clientSecret,
     }),
     cache: "no-store",
+    signal: AbortSignal.timeout(6_000),
   });
 
   if (!response.ok) {
@@ -92,6 +93,7 @@ async function linkedinGet<T>(path: string, finder = false, retryAfterRefresh = 
       ...(finder ? { "X-RestLi-Method": "FINDER" } : {}),
     },
     cache: "no-store",
+    signal: AbortSignal.timeout(6_000),
   });
 
   if (response.status === 401 && retryAfterRefresh) {
@@ -161,6 +163,7 @@ async function resolvePublicPostImage(postId: string) {
     {
       headers: { "User-Agent": "Mozilla/5.0 (compatible; EreteamWebsite/1.0)" },
       cache: "no-store",
+      signal: AbortSignal.timeout(6_000),
     }
   );
 
@@ -184,7 +187,7 @@ async function resolveImageUrl(imageId: string) {
   return image.downloadUrl;
 }
 
-async function fetchLinkedInPosts(): Promise<LinkedInFeedPost[]> {
+async function fetchPublicPosts(): Promise<LinkedInApiPost[]> {
   if (!process.env.LINKEDIN_ACCESS_TOKEN && !process.env.LINKEDIN_REFRESH_TOKEN) return [];
 
   const organizationId = await resolveOrganizationId();
@@ -208,10 +211,26 @@ async function fetchLinkedInPosts(): Promise<LinkedInFeedPost[]> {
     if (page.length < LINKEDIN_PAGE_SIZE) break;
   }
 
-  const posts = fetchedPosts
-    .filter((post) => post.lifecycleState === "PUBLISHED" && post.visibility === "PUBLIC")
+  return fetchedPosts
+    .filter((post) => post.lifecycleState === "PUBLISHED" && post.visibility === "PUBLIC" && (post.publishedAt || post.createdAt))
     .slice(0, LINKEDIN_POST_COUNT);
+}
 
+const cachedPublicPosts = unstable_cache(fetchPublicPosts, ["ereteam-linkedin-public-v1"],
+  { tags: [LINKEDIN_CACHE_TAG], revalidate: LINKEDIN_REVALIDATE_SECONDS });
+
+function postSummary(post: LinkedInApiPost): LinkedInFeedPost {
+  const article = post.content?.article;
+  return {
+    id: post.id,
+    text: cleanCommentary(post.commentary) || article?.description || article?.title || "View this Ereteam update on LinkedIn.",
+    publishedAt: new Date(post.publishedAt || post.createdAt || 0).toISOString(),
+    url: `https://www.linkedin.com/feed/update/${post.id}`,
+    articleTitle: article?.title,
+  };
+}
+
+async function fetchLinkedInPosts(posts: LinkedInApiPost[]): Promise<LinkedInFeedPost[]> {
   return Promise.all(posts.map(async (post) => {
     const image = firstImage(post);
     let imageUrl: string | undefined;
@@ -232,31 +251,20 @@ async function fetchLinkedInPosts(): Promise<LinkedInFeedPost[]> {
       }
     }
 
-    const timestamp = post.publishedAt || post.createdAt || Date.now();
-    const article = post.content?.article;
-    const text = cleanCommentary(post.commentary) || article?.description || article?.title || "View this Ereteam update on LinkedIn.";
-
-    return {
-      id: post.id,
-      text,
-      publishedAt: new Date(timestamp).toISOString(),
-      url: `https://www.linkedin.com/feed/update/${post.id}`,
-      imageUrl,
-      imageAlt: image?.alt,
-      articleTitle: article?.title,
-    };
+    return { ...postSummary(post), imageUrl, imageAlt: image?.alt };
   }));
 }
 
 const getCachedLinkedInPosts = unstable_cache(
   fetchLinkedInPosts,
-  ["ereteam-linkedin-feed-v7"],
+  ["ereteam-linkedin-feed-v8"],
   { tags: [LINKEDIN_CACHE_TAG], revalidate: LINKEDIN_REVALIDATE_SECONDS }
 );
 
-export async function getLinkedInPosts() {
+export async function getLinkedInPosts(withImages = true) {
   try {
-    return await getCachedLinkedInPosts();
+    const posts = await cachedPublicPosts();
+    return withImages ? await getCachedLinkedInPosts(posts) : posts.map(postSummary);
   } catch (error) {
     console.error("LinkedIn feed could not be loaded:", error instanceof Error ? error.message : error);
     return [];

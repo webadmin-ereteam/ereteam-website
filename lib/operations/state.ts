@@ -7,9 +7,9 @@ import type { State } from "./types";
 const path = "operations/v1/checks.json";
 const stamp = z.string().datetime();
 const schema = z.object({
-  archive: z.object({ at: stamp, ok: z.boolean(), synced: stamp.optional() }).optional(),
+  archive: z.object({ at: stamp, ok: z.boolean(), reason: z.enum(["database", "feed", "unknown"]).optional(), synced: stamp.optional() }).optional(),
   check: z.object({ at: stamp, spark: z.object({ generated: stamp, backup: z.boolean() }).optional(),
-    providerBytes: z.number().int().nonnegative().optional(), chat: z.boolean(), feed: z.boolean(), article: z.boolean(), latest: stamp.optional() }).optional(),
+    timedOut: z.array(z.string().max(32)).max(8).optional(), providerBytes: z.number().int().nonnegative().optional(), chat: z.boolean(), feed: z.boolean(), article: z.boolean(), latest: stamp.optional() }).optional(),
 });
 
 async function current() {
