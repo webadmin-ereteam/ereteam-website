@@ -760,6 +760,10 @@ that resolves the persisted choice or the system preference onto the root elemen
 `data-spark-theme` attribute; dark CSS overrides key off that root attribute, and the
 theme toggle and system-theme sync keep it current, so a reload or a report-year
 navigation never flashes the light theme before the dark theme.
+On phones the report header, footer, viewport theme color and overscroll
+background use the same navy. Keep controls, dialogs and the assistant clear
+of the safe area in both orientations. The document background is scoped to
+the mounted report so it cannot affect the public site.
 
 ## Commands
 

@@ -113,8 +113,8 @@
   .heading p { font-size: 11px; }
   .workspace { padding: 0 16px 16px; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .summary { position: static; scroll-margin-top: 140px; }
-  .mobileResult { position: sticky; top: 58px; z-index: 4; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; margin: 0 -4px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: 0 6px 12px color-mix(in srgb, var(--ink) 6%, transparent); }
+  .summary { position: static; scroll-margin-top: calc(140px + var(--safe-top, 0px)); }
+  .mobileResult { position: sticky; top: calc(58px + var(--safe-top, 0px)); z-index: 4; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; margin: 0 -4px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: 0 6px 12px color-mix(in srgb, var(--ink) 6%, transparent); }
   .mobileResult > span { display: grid; gap: 2px; min-width: 0; }
   .mobileResult small { font-size: 10px; color: var(--muted); }
   .mobileResult b { font-size: 17px; overflow-wrap: anywhere; }

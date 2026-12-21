@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { normalizeArticles, mergeArticles, sourceAlias, detectArticleLanguage } from "@/lib/website/article-model";
+import { articleTopic } from "@/lib/website/expertise-links";
 import { publicArticles } from "@/lib/website/article-editorial";
 const item = { guid: "first", title: "Planning model", link: "https://ereteam.com/planning-model", pubDate: "Thu, 10 Dec 2026 01:20:39 GMT", content: '<img src="https://example.com/image.png" alt="finance team working on data"><p>A planning model connects assumptions with business decisions and gives finance a common view of the forecast across departments.</p>' };
 describe("public website article durability and URLs", () => {
@@ -48,6 +49,19 @@ describe("public website article durability and URLs", () => {
     expect(article.content).not.toContain("script"); expect(article.content).toContain("<h2>");
     expect(sourceAlias("https://evil.example/planning-model")).toBeUndefined();
     expect(sourceAlias("https://ereteam.com.evil.example/planning-model")).toBeUndefined();
+  });
+  it("keeps the budgeting supplement exactly once when Soro revises the title or body", () => {
+    const title = "How to Reduce Budgeting Cycle Time in Complex Enterprises";
+    expect(articleTopic(title)).toBe("finance");
+    const initial = normalizeArticles([{ ...item, title }]);
+    const revised = normalizeArticles([{ ...item, title: "A shorter cycle", content: "<p>Updated upstream text</p>" }], initial);
+    for (const rows of [initial, revised]) {
+      const [visible] = publicArticles(rows);
+      expect(visible.content).toContain(rows[0].content);
+      expect(visible.content.match(/Measure the work behind the calendar/g)).toHaveLength(1);
+      expect(visible.content).toContain("#budget-planning");
+      expect(rows[0].content).not.toContain("Measure the work behind the calendar");
+    }
   });
   it("consolidates overlapping public URLs while retaining stored originals", () => {
     const all = normalizeArticles([{ ...item, title: "IBM Planning Analytics versus Anaplan Compared" }, { ...item, guid: "other", title: "IBM Planning Analytics vs Anaplan Compared", link: "https://ereteam.com/other" }]);

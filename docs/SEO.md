@@ -107,7 +107,9 @@ cannot become redirects. `/blog/[slug]` uses the same resolver.
 Two overlapping English article pairs are consolidated with permanent redirects
 in `lib/website/planning.ts`. Their originals stay archived. The primary pages
 retain the published content and add implementation considerations, service
-links and vendor sources. The 100 bundled records produce 98 canonical articles.
+links and vendor sources. The two English supplements are applied by canonical
+slug after each feed read, independently of changes to the headline. They
+stay outside the stored source body. The 100 bundled records produce 98 canonical articles.
 
 The article index has 12 server-rendered cards per page. Pagination has its own
 canonical; topic filters are noindex/follow. All canonical article URLs remain in

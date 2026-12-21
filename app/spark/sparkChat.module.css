@@ -90,6 +90,13 @@
 :global([data-spark-theme="dark"]) .composer input { border-color:#3a5360; background:#102129; color:#e0edf2; }
 @keyframes pulse { 0%,100% { opacity:.25; transform:translateY(0) } 50% { opacity:1; transform:translateY(-2px) } }
 @media (max-width:600px) { .shell { right: 12px; bottom: 12px; }.panel { width: calc(100vw - 24px); height: calc(100svh - 86px); border-radius: 20px; }.launcher { min-height: 46px; padding: 0 15px; }.breakdownGrid { grid-template-columns:1fr; }.resultHeader,.breakdownResult header { flex-wrap:wrap; } }
+@media (max-width:700px), (pointer:coarse) and (max-height:540px) {
+  .shell { right: calc(12px + var(--safe-right)); bottom: calc(12px + var(--safe-bottom)); }
+  .panel {
+    max-width: calc(100vw - 24px - var(--safe-left) - var(--safe-right));
+    max-height: calc(100dvh - 86px - var(--safe-top) - var(--safe-bottom));
+  }
+}
 @media (prefers-reduced-motion:reduce) { .loading i { animation:none; }.suggestions button { transition:none; } }
 
 @media (max-width: 760px) {

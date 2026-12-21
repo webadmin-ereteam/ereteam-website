@@ -4,6 +4,7 @@ import Dashboard from "./Dashboard";
 import SparkRecovery from "./SparkRecovery";
 
 export const dynamic = "force-dynamic";
+export const viewport = { viewportFit: "cover", themeColor: "#102b37" };
 export const metadata = { title: "Spark", robots: { index: false, follow: false } };
 
 const themeInitScript = `(function(){try{var t=localStorage.getItem("spark-theme");if(t!=="dark"&&t!=="light")t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-spark-theme",t)}catch(e){}})();`;

@@ -3,7 +3,6 @@
   --muted: #66727e;
   --line: #dfe5e8;
   --paper: #ffffff;
-  --canvas: #f3f5f4;
   --navy: #102b37;
   --teal: #087f71;
   --lime: #b8d638;
@@ -25,7 +24,6 @@ html[data-spark-theme="dark"] .page {
   --muted: #bdcbd0;
   --line: #486068;
   --paper: #1b2d34;
-  --canvas: #101c21;
   --navy: #0b2029;
   --teal: #35b6a5;
   --lime: #bddb48;
@@ -36,12 +34,26 @@ html[data-spark-theme="dark"] .page {
   color-scheme: dark;
 }
 
-.page::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: var(--canvas);
+/* Paint the document itself so mobile browser resizing and overscroll never
+   expose the marketing site's background behind the report. */
+@media screen {
+  html:has(.page) {
+    --spark-canvas: #f3f5f4;
+    color-scheme: light;
+    background: var(--spark-canvas);
+  }
+  html[data-spark-theme="dark"]:has(.page) {
+    --spark-canvas: #101c21;
+    color-scheme: dark;
+  }
+  body:has(.page), .page { background: var(--spark-canvas, #f3f5f4); }
+  .page {
+    min-height: 100dvh;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
 }
 
 .page * { box-sizing: border-box; }
@@ -562,17 +574,47 @@ html[data-spark-theme="dark"] .page .carryover td { background: #332b1e !importa
 }
 
 @media print {
-  .page { color-scheme: light; --ink: #16202a; --muted: #66727e; --line: #dfe5e8; --paper: #fff; --canvas: #fff; }
-  .page::before { display: none; }
+  .page { color-scheme: light; --ink: #16202a; --muted: #66727e; --line: #dfe5e8; --paper: #fff; }
   .hero, .metricCard, .targetCard, .weeklyCard, .dataCard, .nbPanel, .hygieneCard { box-shadow: none; }
   .sectionNav, .privacyControls, .refreshArea > button, .privacyBanner, .staleBanner, .archiveBanner, .dialogBackdrop { display: none; }
 }
 
 .filterToggle, .metricDetail .mobileAmount { display:none; }
 .metricCard > span:first-child { font-size:11px; }
+@media screen and (max-width:700px), screen and (pointer:coarse) and (max-height:540px) {
+  html:has(.page), body:has(.page) { background: #102b37; }
+  .page {
+    --left: calc(9px + var(--safe-left));
+    --right: calc(9px + var(--safe-right));
+    padding: 0 var(--right) 0 var(--left);
+  }
+  .hero, .page footer {
+    margin-left: calc(-1 * var(--left));
+    margin-right: calc(-1 * var(--right));
+    padding-left: calc(12px + var(--left));
+    padding-right: calc(12px + var(--right));
+    background: #102b37;
+    border-radius: 0;
+  }
+  .hero { padding-top: calc(16px + var(--safe-top)); padding-bottom: 14px; }
+  .page footer {
+    margin-top: 24px;
+    padding-block: 18px calc(18px + var(--safe-bottom));
+    color: #d5e3e7;
+    font-size: 11px;
+    text-wrap: balance;
+  }
+  .page[data-chat-enabled="true"] footer { padding-right: calc(68px + var(--right)); text-align: left; }
+  .page .sectionNav { top: calc(8px + var(--safe-top)); background: var(--paper); }
+  html[data-spark-theme="dark"] .page .sectionNav { background: var(--paper); }
+  .page > section { scroll-margin-top: calc(62px + var(--safe-top)); }
+  .dialogBackdrop {
+    padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
+  }
+  .dialog { max-height: min(780px, calc(100dvh - 16px - var(--safe-top) - var(--safe-bottom))); }
+}
 @media screen and (max-width:700px) {
-  .page { padding:8px 9px 28px; }
-  .hero { gap:10px; padding:12px; border-radius:14px; }
+  .hero { gap:10px; }
   .brandLockup { gap:10px; align-items:center; }
   .logoBox { width:48px; height:40px; padding:5px; border-radius:8px; flex:none; }
   .brandLockup h1 { font-size:clamp(16px,5.2vw,23px); margin:3px 0 0; }

@@ -2,6 +2,7 @@ import { sparkReturnPath } from "@/lib/spark/sessionPath";
 import Image from "next/image";
 import { loginSpark } from "@/lib/spark/sessionActions";
 
+export const viewport = { themeColor: "#081523" };
 export const metadata = { title: "Spark Giriş", robots: { index: false, follow: false } };
 
 export default async function SparkLogin({ searchParams: searchParamsPromise }: { searchParams: Promise<{ error?: string; retry?: string; next?: string }> }) {
@@ -12,7 +13,7 @@ export default async function SparkLogin({ searchParams: searchParamsPromise }: 
     : searchParams.error === "unavailable" ? "Giriş şu anda doğrulanamıyor. Lütfen kısa bir süre sonra tekrar deneyin."
     : searchParams.error === "1" ? "Şifre hatalı." : null;
   return (
-    <div lang="tr" className="min-h-screen bg-[#081523] px-5 flex items-center justify-center relative overflow-hidden">
+    <div lang="tr" className="min-h-dvh bg-[#081523] px-5 flex items-center justify-center relative overflow-hidden">
       <div className="absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_20%_10%,#188ac744,transparent_35%),radial-gradient(circle_at_90%_80%,#d22e8b33,transparent_35%)]" />
       <form action={loginSpark} className="relative w-full max-w-sm rounded-[28px] border border-white/15 bg-white/[.97] p-8 shadow-2xl">
         <input type="hidden" name="next" value={safeNext} />
