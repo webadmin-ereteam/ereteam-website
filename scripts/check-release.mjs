@@ -14,6 +14,11 @@ const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
   /^(PATH|HOME|TMPDIR|LANG|LD_LIBRARY_PATH|PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH|NEXT_PUBLIC_SANITY_\w+)$/.test(key)));
 Object.assign(env, { NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1", VERCEL_BROWSER_TEST: "1" });
 if (process.env.VERCEL) env.VERCEL = "1";
+// Next uses the deployment ID for client navigation when skew protection is
+// enabled. Start the isolated server with the same public ID as its assets.
+const { config } = JSON.parse(await readFile(".next/required-server-files.json", "utf8"));
+const deploymentId = config.deploymentId || process.env.NEXT_DEPLOYMENT_ID;
+if (deploymentId) env.NEXT_DEPLOYMENT_ID = deploymentId;
 const server = createServer();
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
