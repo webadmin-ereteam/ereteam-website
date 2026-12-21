@@ -1,3 +1,5 @@
+import { CRON_GRACE_MS } from "@/lib/operations/schedule";
+
 const ISTANBUL_OFFSET_MS = 3 * 60 * 60 * 1000;
 
 export function istanbulParts(date: Date) {
@@ -37,10 +39,9 @@ export function isReportingMonth(value: string | undefined, year: number, month:
   return parts.year === year && parts.month === month;
 }
 
-// Match vercel.json in UTC. Give each invocation its full Hobby hour plus
-// 15 minutes to finish. This value changes only once per scheduled run.
+// Match vercel.json in UTC. This value changes only once per scheduled run.
 export function latestDueRefresh(now = Date.now()) {
-  const cutoff = now - 75 * 60_000;
+  const cutoff = now - CRON_GRACE_MS;
   const date = new Date(cutoff);
   const midnight = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
   const hour = 60 * 60_000;

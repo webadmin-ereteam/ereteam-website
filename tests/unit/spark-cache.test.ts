@@ -69,9 +69,11 @@ it("checks freshness only when the Istanbul refresh window changes", async () =>
   const { latestDueRefresh } = await import("@/lib/spark/time");
   const due = (date: string) => new Date(latestDueRefresh(Date.parse(date))).toISOString();
   expect(due("2026-12-31T21:10:00Z")).toBe("2026-12-31T11:00:00.000Z");
-  expect(due("2026-12-31T22:15:00Z")).toBe("2026-12-31T21:00:00.000Z");
+  expect(due("2026-12-31T21:15:00Z")).toBe("2026-12-31T21:00:00.000Z");
   expect(due("2027-01-01T00:10:00Z")).toBe("2026-12-31T21:00:00.000Z");
-  expect(due("2027-01-01T01:15:00Z")).toBe("2027-01-01T00:00:00.000Z");
-  expect(due("2027-01-02T07:14:59Z")).toBe("2027-01-01T11:00:00.000Z");
-  expect(due("2027-01-02T07:15:00Z")).toBe("2027-01-02T06:00:00.000Z");
+  expect(due("2027-01-01T00:15:00Z")).toBe("2027-01-01T00:00:00.000Z");
+  expect(due("2027-01-02T06:14:59Z")).toBe("2027-01-01T11:00:00.000Z");
+  expect(due("2027-01-02T06:15:00Z")).toBe("2027-01-02T06:00:00.000Z");
+  expect(due("2027-01-02T11:14:59Z")).toBe("2027-01-02T06:00:00.000Z");
+  expect(due("2027-01-02T11:15:00Z")).toBe("2027-01-02T11:00:00.000Z");
 });

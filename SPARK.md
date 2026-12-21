@@ -21,12 +21,13 @@ this file; do not use `PRESALES.md` as Spark documentation.
 Vercel Cron calls the production endpoint every day at `06:00 UTC` and `11:00 UTC`,
 which are `09:00` and `14:00 Europe/Istanbul`. Each report covers the current Istanbul calendar day
 and the seven preceding calendar days through `generatedAt`. Annual dashboard populations use
-the complete reporting-year date range; weekly movement uses the generation timestamp as its cutoff. On Vercel Hobby, the invocation can
-occur at any time within each scheduled hour. Environment-variable changes only
+the complete reporting-year date range; weekly movement uses the generation timestamp as its cutoff. Vercel Pro schedules invocations at minute precision.
+If moving to an hourly scheduler, restore the 75-minute grace period in
+`lib/operations/schedule.ts` and adjust the matching time boundary tests. Environment-variable changes only
 reach a new deployment, so redeploy after changing a secret.
 Two additional runs use the same protected endpoint. The 31 December 21:00 UTC
-job runs during the first Istanbul hour of 1 January. The first-of-month 00:00 UTC
-job runs at 03:00–03:59 Istanbul, allowing another sync after the monthly quota
+job is scheduled for midnight in Istanbul on 1 January. The first-of-month 00:00 UTC
+job is scheduled for 03:00 Istanbul, allowing another sync after the monthly quota
 reset. There is no exact-minute guarantee or final cut-off. Every run picks up
 later HubSpot corrections for prior years. No separate year-end export is needed.
 
@@ -111,7 +112,7 @@ serverless instances; the lease is released when collection finishes and its ten
 expiry recovers abandoned runs. A concurrent attempt returns an explicit
 "already running" error instead of duplicating HubSpot reads. A refresh superseded by
 a newer concurrent run reports the newer stored snapshot, never its own older result.
-The normal dashboard checks data age locally once a minute. After a 75-minute
+The normal dashboard checks data age locally once a minute. After a 15-minute
 delivery grace period, a stale warning appears if the latest successful snapshot
 predates the most recently expected daily refresh. A manual refresh only displays
 success when the selected report advances to the expected timestamp or a later one.

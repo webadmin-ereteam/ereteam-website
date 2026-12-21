@@ -73,8 +73,8 @@ it("retains the last successful persistence marker on an outage and detects a mi
   const failed = mergeState(prev, { archive: { at: "2026-12-24T03:09:00.000Z", ok:false } });
   expect(failed.archive).toMatchObject({ synced:at, ok:false });
   expect(mergeState(failed, prev)).toEqual(failed);
-  expect(overdue(at,3,new Date("2026-12-24T04:14:59Z"))).toBe(false);
-  expect(overdue(at,3,new Date("2026-12-24T04:15:00Z"))).toBe(true);
+  expect(overdue(at,3,new Date("2026-12-24T03:14:59Z"))).toBe(false);
+  expect(overdue(at,3,new Date("2026-12-24T03:15:00Z"))).toBe(true);
 });
 
 it("rejects missing, stale or future reports even with an HTTP 200 page", () => {

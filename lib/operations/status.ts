@@ -1,4 +1,5 @@
 import "server-only";
+import { CRON_GRACE_MS } from "./schedule";
 import { readStatus } from "./state";
 import { readUsage } from "./traffic";
 import type { State, SystemInfo, UsageRow } from "./types";
@@ -15,7 +16,7 @@ export function threshold(bytes: number, max = limit): SystemInfo["alert"] {
 export function overdue(at: string | undefined, utcHour: number, now: Date) {
   if (!at) return true;
   const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), utcHour);
-  const due = now.getTime() >= start + 75 * 60_000 ? start : start - 24 * hour;
+  const due = now.getTime() >= start + CRON_GRACE_MS ? start : start - 24 * hour;
   const seen = Date.parse(at);
   return !Number.isFinite(seen) || seen < due || seen > now.getTime() + 60_000;
 }
