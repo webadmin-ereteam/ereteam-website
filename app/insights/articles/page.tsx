@@ -53,7 +53,12 @@ export default async function ArticlesPage({ searchParams, locale = "en" }: Prop
     const page = Math.min(totalPages, Math.max(1, Number.parseInt(rawPage || "1", 10) || 1));
     if (rawPage && (rawPage !== String(page) || page === 1))
         permanentRedirect(`${locale === "tr" ? "/tr" : ""}${articleUrl(page)}`);
-    const articles = filtered.slice((page - 1) * 12, page * 12);
+    // Keep this card visible even when the feed omits or rotates its remote cover.
+    const articles = filtered.slice((page - 1) * 12, page * 12).map(article =>
+      article.slug === "master-data-management-neden-projelerde-zorlasir"
+        ? { ...article, image: "/images/editorial/ana-veri-yonetimi.webp" }
+        : article
+    );
     const pageUrl = (value: number) => articleUrl(value);
     return localizeTree((<>
       <JsonLd locale={locale} data={[{
