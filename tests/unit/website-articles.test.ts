@@ -36,6 +36,24 @@ describe("public website article durability and URLs", () => {
     expect(normalizeArticles([{ guid: "tr", title: "Nakit akışı planlama", content: text }])[0].slug).toBe("nakit-akisi-planlama");
     expect(detectArticleLanguage("IBM Planning Analytics supports financial planning in Türkiye.")).toBe("en");
   });
+  it("localizes reviewed Turkish headings without changing paragraphs, URLs or source records", () => {
+    const title = "AI Data Quality Validation Nasıl Uygulanır?";
+    const heading = "AI Data Quality Validation Hangi Sorunu Çözer?";
+    const content = `<h2>${heading}</h2><p>${heading} Bu bir örnek ve bir test için bir açıklamadır.</p>`;
+    const [source] = normalizeArticles([{ ...item, title, content }]);
+    const [visible] = publicArticles([source]);
+    expect(visible.title).toBe("Yapay Zekâ ile Veri Kalitesi Nasıl Doğrulanır?");
+    expect(articleTopic(visible.title)).toBe("observability");
+    expect(visible.content).toContain("<h2>Yapay Zekâ Destekli Veri Kalitesi Doğrulaması Hangi Sorunu Çözer?</h2>");
+    expect(visible.content).toContain(`<p>${heading}`);
+    expect(visible).toMatchObject({ slug: source.slug, publishedAt: source.publishedAt, aliases: source.aliases });
+    expect(visible.shareVersion).not.toBe(source.shareVersion);
+    expect(source).toMatchObject({ title, content });
+    const revised = { ...source, title: "Veri kalitesi", modifiedAt: "2026-12-24T00:00:00.000Z" };
+    expect(publicArticles([revised])[0]).toMatchObject({ title: revised.title, modifiedAt: revised.modifiedAt });
+    const english = { ...source, language: "en" as const };
+    expect(publicArticles([english])[0]).toEqual(english);
+  });
   it("uses stable unique suffixes for colliding titles", () => {
     const all = normalizeArticles([item, { ...item, guid: "second", link: "https://ereteam.com/second" }]);
     expect(new Set(all.map((a) => a.slug)).size).toBe(2);

@@ -26,7 +26,7 @@ export function sourceAlias(value?: string) {
     return decodeURIComponent(url.pathname).replace(/^\/+|\/+$/g, "");
   } catch { return undefined; }
 }
-function articleVersion(title: string, excerpt: string, content: string, image?: string, publishedAt?: string) {
+export function articleVersion(title: string, excerpt: string, content: string, image?: string, publishedAt?: string) {
   return articleHash(JSON.stringify([title, excerpt, content, image, publishedAt])).slice(0, 12);
 }
 

@@ -1,7 +1,45 @@
-import { detectArticleLanguage, type WebsiteArticle } from "./article-model";
+import { articleText, articleVersion, detectArticleLanguage, type WebsiteArticle } from "./article-model";
 import { articleRedirects, financeArticle } from "./planning";
+
+// Match only reviewed headings so future source edits and the archived originals stay intact.
+const turkishTitles = new Map([
+  ["AI Governance Trends ve Kurumsal Kontrol", "Yapay Zekâ Yönetişiminde Eğilimler ve Kurumsal Kontrol"],
+  ["Ürün Verilerini Standardize Etme Kılavuzu", "Ürün Verilerini Standartlaştırma Kılavuzu"],
+  ["Financial Planning Neden Güvenilir Veriye Bağlıdır?", "Finansal Planlama Neden Güvenilir Veriye Bağlıdır?"],
+  ["Master Data Management Neden Projelerde Zorlaşır?", "Projelerde Ana Veri Yönetimi Neden Zorlaşır?"],
+  ["How to Consolidate Financial Statements Rehberi", "Finansal Tabloları Konsolide Etme Rehberi"],
+  ["Finance Data Integration Guide ile Doğru Başlangıç", "Finansal Veri Entegrasyonuna Başlangıç Rehberi"],
+  ["AI Data Quality Validation Nasıl Uygulanır?", "Yapay Zekâ ile Veri Kalitesi Nasıl Doğrulanır?"],
+]);
+const turkishSubheadings = new Map([
+  ["AI governance trends kurumsal öncelikleri nasıl değiştiriyor?", "Yapay zekâ yönetişimindeki eğilimler kurumsal öncelikleri nasıl değiştiriyor?"],
+  ["Financial planning neden veri problemi haline gelir?", "Finansal planlama neden bir veri sorununa dönüşür?"],
+  ["Master Data Management Neyi Çözmelidir?", "Ana Veri Yönetimi Hangi Sorunları Çözmelidir?"],
+  ["How to consolidate financial statements: Temel iş akışı", "Finansal tabloların konsolidasyonunda temel adımlar"],
+  ["1. Kaynak veriyi alın ve standardize edin", "1. Kaynak veriyi alın ve standartlaştırın"],
+  ["Finance data integration guide: kapsamı karar sorusuyla belirleyin", "Finansal veri entegrasyonunun kapsamını alınacak karara göre belirleyin"],
+  ["AI Data Quality Validation Hangi Sorunu Çözer?", "Yapay Zekâ Destekli Veri Kalitesi Doğrulaması Hangi Sorunu Çözer?"],
+]);
+
+function localizeHeadings(article: WebsiteArticle): WebsiteArticle {
+  if (article.language !== "tr") return article;
+  const title = turkishTitles.get(article.title) ?? article.title;
+  const content = article.content.replace(/<(h[23])>([^<]+)<\/\1>/g, (original, tag, text) => {
+    const replacement = turkishSubheadings.get(text);
+    return replacement ? `<${tag}>${replacement}</${tag}>` : original;
+  });
+  if (title === article.title && content === article.content) return article;
+  const editedAt = "2026-12-22T13:19:00.000Z";
+  return {
+    ...article, title, content,
+    plainContent: content === article.content ? article.plainContent : articleText(content),
+    modifiedAt: article.modifiedAt && article.modifiedAt > editedAt ? article.modifiedAt : editedAt,
+    shareVersion: articleVersion(title, article.excerpt, content, article.image, article.publishedAt),
+  };
+}
+
 export function publicArticles(articles: WebsiteArticle[]) {
-  return articles.map((a) => ({ ...a, language: a.language || detectArticleLanguage(a.plainContent) })).filter((a) => !articleRedirects[a.slug]).map((a) => {
+  return articles.map((a) => ({ ...a, language: a.language || detectArticleLanguage(a.plainContent) })).filter((a) => !articleRedirects[a.slug]).map(localizeHeadings).map((a) => {
     const tr = a.language === "tr";
     const ibmComparison = a.slug === "ibm-planning-analytics-vs-anaplan-compared";
     const href = ibmComparison || /ibm|tm1|anaplan/i.test(a.title) ? "/services/financial-performance-intelligence#ibm-planning-analytics" : "/services/financial-performance-intelligence#budget-planning";
