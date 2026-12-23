@@ -23,13 +23,17 @@ const turkishSubheadings = new Map([
 
 function localizeHeadings(article: WebsiteArticle): WebsiteArticle {
   if (article.language !== "tr") return article;
-  const title = turkishTitles.get(article.title) ?? article.title;
+  const operationalPlanning = article.slug === "operational-driver-based-planning-nasil-kurulur"
+    && article.title === "Operational Driver Based Planning Nasıl Kurulur?";
+  const title = operationalPlanning
+    ? "Operasyonel Etkenlere Dayalı Planlama Nasıl Kurulur?"
+    : turkishTitles.get(article.title) ?? article.title;
   const content = article.content.replace(/<(h[23])>([^<]+)<\/\1>/g, (original, tag, text) => {
     const replacement = turkishSubheadings.get(text);
     return replacement ? `<${tag}>${replacement}</${tag}>` : original;
   });
   if (title === article.title && content === article.content) return article;
-  const editedAt = "2026-12-22T13:19:00.000Z";
+  const editedAt = operationalPlanning ? "2026-12-23T19:04:00.000Z" : "2026-12-22T13:19:00.000Z";
   return {
     ...article, title, content,
     plainContent: content === article.content ? article.plainContent : articleText(content),
