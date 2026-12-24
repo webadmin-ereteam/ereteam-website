@@ -126,6 +126,9 @@ tokens carry a `spark` audience claim and Spark routes reject tokens without it,
 Presales session cookie replayed as `spark_session` never grants Spark access. The
 Spark login preserves the full `?year=` return target across session expiry.
 
+The shared Spark password stays in place. `lib/spark/session.ts` uses the
+cookie and signature helpers in `lib/server` to enforce the Spark audience.
+Keep `Referrer-Policy: same-origin` for login before JavaScript loads.
 The dashboard checks its own session before accessing a report or backup.
 Every private API uses the same Spark session guard. Browser writes from
 other origins are rejected before processing. The CRM rules for interpreting
@@ -774,15 +777,15 @@ the mounted report so it cannot affect the public site.
 ## Commands
 
 ```bash
-npm run test:spark-chat
-npm run test:spark-amplemarket
+npm run check
 npm run build
+npm run check:release
 ```
 
-After deployment, check the cron response storage flags and verify `/spark/login`, `/spark` and one
-authorized call to `/api/cron/spark` before considering the installation live.
-Run `npm run build` and `git diff --check`; preserve unrelated worktree changes,
-especially user-owned changes in `PRESALES.md`.
+Follow the full release checklist in `README.md`. After release, verify
+`/spark/login`, `/spark`, `/api/spark/status` and one authorized
+`/api/cron/spark` refresh. Inspect the database and private backup flags
+separately. Confirm the report timestamp and source before reporting success.
 
 ## Calculation details and bulk correction results
 

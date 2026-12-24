@@ -2,7 +2,9 @@
 
 **24 Aralık 2026 · Web sitesi, Spark ve Presales**
 
-Üç bölüm aynı uygulamada kaldı. Ortak altyapıyı ayırdım, erişim kontrollerini güçlendirdim ve kayıtların yarım kalabildiği işlemleri düzelttim. Sayfa tasarımına, içeriklere, fiyat ve gelir hesaplarına, anket akışına ve mevcut bağlantılara dokunmadım. Yeni bir veritabanı değişikliği gerekmiyor. Çalışmayı yerelde doğruladım. Canlı sürüm değişmedi.
+Üç bölüm aynı uygulamada kaldı. Ortak altyapıyı ayırdım, erişim kontrollerini güçlendirdim ve kayıtların yarım kalabildiği işlemleri düzelttim. Sayfa tasarımına, içeriklere, fiyat ve gelir hesaplarına, anket akışına ve mevcut bağlantılara dokunmadım. Yeni bir veritabanı değişikliği gerekmiyor. Değişiklikler [canlı sitede](https://www.ereteam.com/).
+
+**Öncelikli konu Neon kotası.** Veritabanı sağlayıcısının veri aktarım kotası dolmuş. Web sitesi çalışıyor ve Spark son raporu özel yedekten açabiliyor. Presales girişi ve makale arşivinin güncellenmesi veritabanı erişimi gerektiriyor. Hemen erişim gerekiyorsa [Neon panelinden](https://console.neon.tech/) uygun plan seçilebilir. Aksi halde [kota yenilenmesi](https://neon.com/docs/introduction/plans) beklenebilir. Ücretli işlem yapmadım.
 
 ## En önemli sonuçlar
 
@@ -29,9 +31,9 @@ Tek uygulama içinde işlevleri ayrı modüllerde topladım. Aynı veritabanı v
 - **Web sitesi** — Ortak sunucu kontrollerini kullanıyor. Türkçe ve İngilizce sayfalar, Soro içerikleri ve asistanın cevap kuralları korundu.
 - **Bakım** — [Kurulum belgesi](../README.md), ürün notları ve örnek ayarlar güncellendi. Kod kuralları, tür denetimi ve testler tek komutla çalışıyor. Yayın öncesi teste korumalı sayfalar ve API’ler eklendi.
 
-## Doğrulama
+## Yerel doğrulama
 
-Node.js 24.24.0 ile temiz kurulum yaptım. Testlerde geçici PostgreSQL 15 ve deneme hesapları kullandım.
+Node.js 24.24.0 ile temiz kurulum yaptım. Testlerde geçici PostgreSQL 15 ve deneme hesapları kullandım. Toplam 499 otomatik test geçti. Derleme ve tarayıcı kontrolleri bu sayıya ek.
 
 | Kontrol | Sonuç |
 | --- | --- |
@@ -42,15 +44,29 @@ Node.js 24.24.0 ile temiz kurulum yaptım. Testlerde geçici PostgreSQL 15 ve de
 | Yerel Chrome | 1440×900, 320×568, 568×320 ve 390×600 boyutlarında menü, dil, çerez, form ve sohbet kontrolleri geçti. |
 | Özel ekranlar | Presales hesap sayfası ve şifre değişikliği sonrası oturum iptali geçti. Spark girişinde 2027 seçimi korundu. Rapor verisi boştu. |
 
-**Doğrulama sınırı** — Form gönderimleri ve sohbetler test verileriyle çalıştı. Fiziksel telefon, gerçek müşteri dosyaları, canlı HubSpot yazımı, e-posta teslimi, Groq yanıtları, özel Blob yedekleri ve üretim zamanlayıcıları bu çalışmada sınanmadı. Dış servislere müşteri verisi gönderilmedi. Canlı izinler veya parolalar değiştirilmedi.
+## Yayın ve canlı kontroller
 
-## Kalan işler ve öncelikler
+GitHub üzerinden Vercel’e çıkan `719b749` sürümünün ardından tarayıcıda bir giriş hatası yakaladım. Sayfa henüz yüklenirken form gönderilirse sunucu isteğin kaynağını doğrulayamıyordu. `0af9f84` ile bunu düzelttim. Tarayıcı artık aynı siteye yapılan form gönderiminde kaynağı iletiyor. Dış sitelere özel sayfa adresleri gönderilmiyor. Her iki giriş için yayın öncesi otomatik kontrol ekledim. Presales hesap sayfası geçici veritabanında JavaScript açıkken ve kapalıyken açıldı.
 
-1. **Önce müşteri dosyaları.** Mevcut Drive paylaşım düzeninde doğrudan dosya bağlantısını bilen kişi, portal bağlantısı kapansa bile dosyayı açabilir. Önce erişimi kontrol eden bir indirme yolu hazırlayıp mevcut bağlantıları taşıyın. Ardından Drive paylaşımını daraltın. Bu sırayı korumak eski müşteri bağlantılarının kesilmesini önler.
-2. **Yayın öncesi.** Test ortamında özel Blob yedekleme ve geri yükleme, Sanity yönetim ekranı, Drive yükleme, e-posta, asistan ve CRM bağlantısını doğrulayın. Özellikle Blob paketi ana sürüm değiştirdi. Sanity ve Amplemarket için eski anahtar içeren URL’ler uyumluluk amacıyla çalışıyor. Bağlantılar güncellendiğinde anahtarları istek başlığına taşıyıp eskilerini yenileyin.
-3. **Ekip erişimi.** Ortak şifreleri kişisel hesaplar ve çok adımlı girişle değiştirin. Böylece ekipten ayrılan birinin erişimi ayrı kaldırılabilir ve CRM değişikliklerini kimin yaptığı izlenebilir.
-4. **Sonraki bakım.** Sohbet kayıtlarının saklama süresini ve erişim izinlerini gözden geçirin. Spark ekranını ve sorgu planlama kodunu ayrı sorumluluklara göre küçültün. Eski dist klasörünün kullanımını doğruladıktan sonra üretilen dosyaları sürüm takibinden çıkarın. Bağımlılık uyarılarını düzenli tarayın.
+| Alan | Canlıda gördüğüm sonuç |
+| --- | --- |
+| Site | Türkçe ve İngilizce ana sayfa, makale listesi ve iletişim sayfası açıldı. Masaüstü ve mobil boyutlarda kontrol edilen sayfalarda yatay taşma görmedim. |
+| Asistan | Türkçe ve İngilizce gerçek yanıt aldım. İngilizce isteklerden biri sağlayıcı limitine takıldı. Bekleyip tekrarladığımda yanıt geldi. |
+| Erişim | Oturumsuz özel sayfalar girişe yönlendi. Yetkisiz özel API ve zamanlanmış görev çağrıları reddedildi. İki giriş formu da erken gönderimde sunucu hatası vermeden yönlendi. |
+| Spark | Raporu yeniledim. Giriş, özel yedekten 16.58’de oluşturulan raporun görüntülenmesi ve yetkili durum sorgusu başarılı oldu. Veritabanına kaydı doğrulayamadım. |
+| Presales | Neon sorgusu veri aktarım kotası hatası verdi. Giriş güvenli biçimde durdu. Canlı müşteri ekranını ve Excel indirmeyi bu nedenle doğrulayamadım. |
+| Sağlık kontrolü | 17.04’te elle çalıştırdığım kontrolde Spark, sohbet, makale ve içerik akışı geçti. Arşiv güncel olmadığı için genel sonuç HTTP 503 oldu. Saatler Türkiye saati. |
+
+Gerçek müşterilere e-posta göndermedim, Drive dosyalarına veya HubSpot kayıtlarına yazmadım. Fiziksel telefon, Sanity yönetim ekranı ve bir sonraki zamanlanmış çalışmanın sonucu bu kontrolün dışında. Üretim veritabanındaki şema geçmişi kota nedeniyle okunamadı.
+
+## Sonraki adımlar
+
+1. **Veritabanı açıldığında** Presales girişini, müşteri ekranını, Excel indirmeyi ve şema durumunu doğrulamak gerekiyor. Makale arşivini ve Spark kaydını yenileyip sağlık kontrolünü tekrarlamak gerekiyor.
+2. **2027 planı için** Spark’ın yıllık lisans ve servis hedefleri henüz tanımlı değil. Onaylanan iki tutar USD olarak ayrı girilmeli. Önceki yılın hedeflerini taşımadım.
+3. **Erişim ve anahtarlar** aynı kaldı. Ortak şifreler kişisel işlem takibini sınırlar. Kişisel hesaplara geçiş ve anahtar yenileme ertelendi.
+4. **Düşük öncelikli işler** Drive paylaşımı ve sohbet kayıtları. Portal bağlantısı kapatılsa bile doğrudan dosya bağlantısı çalışabilir. Paylaşım daraltılmadan önce eski bağlantılar yetki kontrollü bir indirme yoluna taşınmalı. Sohbet kayıtlarının saklama süresi ve erişim izinleri ayrıca değerlendirilebilir.
+5. **Bakım** sırasında bağımlılık taramasını tekrarlamak, Spark ekranını ve sorgu kodunu daha küçük parçalara ayırmak, eski `dist` klasörünün hangi süreçlerde kullanıldığını kontrol etmek yararlı olur.
 
 ## Teknik dayanak
 
-Next.js güncellemesinde üreticinin [Aralık 2026 güvenlik duyurusunu](https://nextjs.org/blog/december-2026-security-release) ve [sunucu tarafı veri güvenliği rehberini](https://nextjs.org/docs/app/guides/data-security) esas aldım. Projeye özel bulgular kod incelemesine ve yukarıdaki yerel testlere dayanıyor.
+Next.js güncellemesinde üreticinin [Aralık 2026 güvenlik duyurusunu](https://nextjs.org/blog/december-2026-security-release) ve [sunucu tarafı veri güvenliği rehberini](https://nextjs.org/docs/app/guides/data-security) esas aldım. Projeye özel bulgular kod incelemesine ve yerel testlere ve canlı kontrollere dayanıyor.

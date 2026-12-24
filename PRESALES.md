@@ -8,17 +8,11 @@
 > The migration `20261015120000_backend_hardening` must be deployed before this
 > code version.
 
-Internal tool, built **additively** on top of the Ereteam marketing site — it
-adds new files under the paths listed in "File map" below, plus a handful of
-one-line touches to shared marketing files (hiding the marketing nav/footer/chat
-widget on `/presales/**`, a robots.txt disallow, and one CookieYes-banner fix —
-all called out explicitly in the file map). If this gets abandoned, delete
-those paths and touches (and the env vars listed below) and the rest of the
-site is unaffected.
-
-Built on branch `feature/presales-portal`, merged to `main` and **live in
-production** (`ereteam.com`, deployed on Vercel). See "Deployment notes" below
-for the two production-only gotchas that came up going live.
+Presales is a module of the Ereteam application. Its routes, actions and
+business rules belong to Presales. The database, migrations, cookies,
+session signatures, request guards and deployment are shared infrastructure.
+See `README.md` for setup and release checks. The December 2026 restructuring
+introduced no additional migration.
 
 ## Why this exists (business goal)
 
@@ -49,8 +43,8 @@ admin UI without a deploy.
 
 | Choice | Why |
 |---|---|
-| **Postgres on Neon** (hosted, not local) | Prospects need a real link that works from any machine — this can't be stuck on one laptop. Same SQL dialect as the eventual AWS target. |
-| **Prisma ORM 7** (driver adapters, `prisma-client` generator) | Typed queries/migrations; the schema reshapes often (stages, questions) so migrations matter. |
+| **Postgres on Neon** (hosted, not local) | Prospects need a real link that works from any machine — this can't be stuck on one laptop. |
+| **Prisma ORM 6.12** (driver adapters, `prisma-client` generator) | Typed queries/migrations; the schema reshapes often (stages, questions) so migrations matter. |
 | **Google Drive** for file storage | Reuses existing Workspace infra so staff can browse uploads directly. **Configured** — credentials live in `.env.local` (`GOOGLE_SERVICE_ACCOUNT_KEY`, base64-encoded service account JSON; `GOOGLE_DRIVE_ROOT_FOLDER_ID`, a Shared Drive id). The first upload for a journey auto-creates its folder under that root, named identically to `Journey.name` ("Firma - Ürün - Tarih"); every later upload for that journey reuses the same folder. Inside it, documents are further sorted into type-named subfolders — see "Document types & Drive folder structure" below. |
 | **Signed session cookie** via `proxy.ts` | One shared username/password for the small internal team, entered on a real login page (`/presales/login`) instead of the browser's native Basic-Auth prompt — see "Admin login" below. Upgradeable to per-staff auth later without a schema change. |
 | **Groq (`openai/gpt-oss-20b`)** | Shared through `lib/services/llmService.ts` with the marketing site's chat widget. |
@@ -216,10 +210,10 @@ client-side (`FileSizeInput.tsx` for admin uploads, inline in
 an error immediately, before any upload is attempted) and server-side in both
 `uploadDocument` and `submitSurveyResponses` (defense in depth, since the
 client-side check can be bypassed). The customer-facing check validates every
-file_upload answer *before* uploading any of them, so a submission either
-uploads everything or nothing — never leaves an orphaned partial upload in Drive.
+file_upload answer *before* uploading any of them, which avoids partial uploads on
+validation errors. Drive uploads are outside the database transaction.
 
-## File map (everything added; nothing outside this list was touched)
+## File map
 
 ```
 prisma/schema.prisma, prisma/migrations/**, prisma/seed.ts, prisma.config.ts
@@ -237,7 +231,10 @@ lib/presales/drive.ts            Google Drive upload wrapper (creates/reuses the
                                   handle linking an already-existing Drive file instead of uploading one (see below)
 lib/presales/documentTypes.ts    Document type list/labels + their Drive subfolder names
 lib/presales/notify.ts           Gmail SMTP email to sales rep on customer actions
-lib/presales/actions/     all admin Server Actions (create/update/reorder/assign/...)
+lib/presales/adminSession.ts     checks Presales access and the current session epoch
+lib/server/loginLimit.ts         atomic PostgreSQL login attempt reservations
+lib/presales/actions/            account, directory, documents, journeys, journeyStages,
+                                 prospects, stageTemplates and surveys
 lib/presales/adminChatContext.ts builds a text dump of the DB for the admin chatbot
 lib/presales/stageProgress.ts    derives the single "current" stage from ordered stage list
 lib/presales/journeyLink.ts      derives whether the customer link is effectively active
@@ -844,7 +841,9 @@ notification failure must never block their submission).
 
 - The login action reserves one of six attempts in the current ten-minute
   PostgreSQL window before checking credentials. The Presales counter is
-  independent. A failed counter or credential read pauses new logins.
+  independent. A failed counter or credential read pauses new logins
+  (`error=unavailable`). Restore database access before retrying. Keep
+  `Referrer-Policy: same-origin` for native submissions before JavaScript loads.
 - The database credential uses scrypt. Environment credentials apply only when
   the query succeeds and finds no row. A successful login signs the exact
   credential version read for password verification and resets the counter.
@@ -865,7 +864,8 @@ notification failure must never block their submission).
 A full pass turned up a handful of gaps beyond login (covered above). Fixed:
 
 - **HTTP security headers** (`next.config.mjs`): `X-Content-Type-Options: nosniff`
-  and `Referrer-Policy: strict-origin-when-cross-origin` site-wide (neither
+  and `Referrer-Policy: strict-origin-when-cross-origin` by default, overridden
+  on protected pages as described above (neither
   restricts scripts/styles/fonts, so nothing here risks breaking the
   marketing site's third-party embeds like HubSpot or CookieYes).
   `X-Frame-Options: DENY` + `Content-Security-Policy: frame-ancestors 'none'`
@@ -882,12 +882,10 @@ A full pass turned up a handful of gaps beyond login (covered above). Fixed:
   accepted. Now checked client-side (`accept` attribute + `handleFileChange`
   in `SurveyAnswerForm.tsx`) and server-side (`uploadNewFileAnswers` in
   `app/presales/j/[token]/actions.ts`) against an allowlist of ordinary
-  business-document types (PDF/Office/images/txt/csv/zip). This is a soft
-  check — `file.type` comes from the browser, and a deliberate attacker
-  crafting a raw multipart request could still set it to anything — the
-  real backstop stays Drive's own scanning plus admins not blindly opening
-  unexpected files; this just closes the ordinary/accidental case.
-- **HTML-escaped fields in outbound email** (`lib/presales/escapeHtml.ts`,
+  business-document types (PDF/Office/images/txt/csv/zip).
+  The server also checks file signatures in `lib/presales/fileSignature.ts`.
+  A valid signature alone cannot guarantee safe contents.
+- **HTML-escaped fields in outbound email** (`lib/server/escapeHtml.ts`,
   used in `lib/presales/notify.ts` and where `actionSummary` is built in
   `app/presales/j/[token]/actions.ts`): company/contact/rep names and survey
   titles — all admin-authored, never customer-controlled — were interpolated
@@ -901,23 +899,11 @@ A full pass turned up a handful of gaps beyond login (covered above). Fixed:
   (`deleteJourney` is the actual mechanism, see "Deleting a journey" above).
   This is placeholder-quality legal copy, not reviewed by counsel — treat it
   as a starting point, not a finished KVKK aydınlatma metni.
-- **`npm audit fix`** (non-breaking only — `package.json` itself didn't
-  change, only lockfile-level transitive-dependency patch bumps): took
-  the project from 43 known advisories down to 26, all remaining ones
-  either requiring a breaking major-version bump (Sanity Studio tooling,
-  not part of the presales runtime path) or affecting `next` itself, which
-  has no non-breaking fix available within the installed 14.x line — a
-  deliberate, separate major-version upgrade is the real fix there and
-  wasn't attempted in this pass given the blast radius (the whole site, not
-  just presales).
-
-**Deliberately not done in this pass** (each needs its own dedicated,
-lower-risk piece of work): the Next.js major-version upgrade above;
-narrowing what Shared Drives the Google service account actually belongs to
-(the OAuth scope itself has to stay broad — `drive`, not `drive.file` — for
-the "link an existing Drive file" feature to keep working); and turning the
-KVKK note into a properly reviewed aydınlatma metni with an actual, decided
-retention period (a business/legal decision, not a coding one).
+- The December 2026 release updated Next.js to 16.5.3. The release audit
+  reported zero known dependency advisories. Repeat `npm audit` on upgrades.
+- Drive sharing changes and chat retention review remain low priority.
+  Review service account access and existing file links together before
+  tightening file permissions.
 
 ## Security hardening, round 2 (full re-audit, 2026-07)
 
@@ -970,19 +956,9 @@ four Low findings. All fixed:
   change in `updateAdminCredentials`, or explicitly via the new
   `revokeAllSessions` action / "Tüm Cihazlardan Çıkış Yap" button on the
   account page); every token now embeds the epoch active when it was
-  issued. `proxy.ts` is untouched and still does its fast, DB-free
-  signature+expiry check in the Edge Runtime (`verifySessionToken` — this
-  is also *why* the epoch can't be checked there: Prisma's `pg` adapter
-  needs a raw TCP socket, unavailable in Edge). The epoch check instead
-  runs once per request in `app/presales/admin/layout.tsx` (Node runtime,
-  already the entry point for every admin page), via the new
-  `getSessionPayload()` in session.ts — a stale token gets redirected to
-  `/presales/login` (the stale cookie itself can't be cleared from a
-  Server Component render, only a Server Action/Route Handler can call
-  `cookies().delete()` — it's just left inert, harmless, overwritten by
-  the next real login). Verified end-to-end: login → normal access works →
-  "Tüm Cihazlardan Çıkış Yap" → the *same* still-unexpired cookie now
-  bounces to login → a fresh login works again.
+  issued. `proxy.ts` checks the signature, audience and expiration without
+  a database call. Each admin page, private API and admin action checks the
+  current version at data access. A stale cookie grants no access.
 - **No CSP `script-src`, Low** (`next.config.mjs`, `/presales/:path*`):
   added as `Content-Security-Policy-Report-Only`, not enforcing —
   `/presales/*` inherits the root layout's CookieYes + HubSpot embeds
@@ -1105,14 +1081,3 @@ GOOGLE_DRIVE_ROOT_FOLDER_ID  # a Shared Drive id (not a regular "My Drive" folde
 - Per-staff login (currently one shared login for the whole team).
 - HubSpot / Fireflies / Google Forms integrations.
 - Any automated AI analysis beyond the admin chatbot's read-only Q&A.
-
-## If this gets abandoned
-
-Delete `PRESALES.md`, the paths under "File map" above, and the env vars listed
-above. Also revert the one-line marketing-file touches listed at the bottom of
-"File map" (the `pathname.startsWith("/presales")` early-returns in
-Navbar/Footer/ChatWidget, the `<CookieBannerGate />` line and its import in
-`app/layout.tsx`, and the robots.txt disallow rules) — otherwise those files
-keep a dangling reference to deleted code. Everything else in the marketing
-site (`app/`, `lib/sanity/**`, `lib/siteData.ts`, `lib/getChatContext.ts`,
-etc.) has zero dependency on any of this.

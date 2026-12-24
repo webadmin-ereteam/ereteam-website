@@ -8,8 +8,9 @@ separate from the authenticated Spark and Presales assistants.
 - `components/ChatWidget.tsx` renders the widget outside `/spark/**` and
   `/presales/**`.
 - `hooks/useChat.ts` stores the conversation locally and posts to `/api/chat`.
-- `app/api/chat/route.ts` validates and rate-limits requests, builds the current
-  site context, calls Groq, logs the exchange best-effort, and returns the answer.
+- `app/api/chat/route.ts` delegates to `lib/website/site-chat.ts`, which
+  validates and rate-limits requests, builds context, calls Groq, attempts to
+  log the exchange and returns the answer.
 - `lib/getChatContext.ts` combines canonical `siteData`, Sanity content and recent
   LinkedIn posts. `/api/chat` retrieves relevant Soro articles from the full archive.
 - `lib/services/llmService.ts` is shared with Spark and Presales. Keep product
@@ -31,6 +32,10 @@ The 256 KiB transport cap covers the full existing history and message limits.
 Provider errors log status codes without copying response bodies. The Sanity
 refresh endpoint accepts a Bearer authorization header and keeps the existing
 secret parameter for compatibility. Prefer the header when configuring a hook.
+
+The shared request reader lives in `lib/server/request.ts`. Keep model context,
+prompts and article retrieval in the public site module. Chat retention and access
+review remain low priority. The December release keeps the existing storage policy.
 
 ## Model And Request Budget
 
@@ -172,7 +177,9 @@ The latter uses a temporary copy of the production output, without the data
 cache or project secrets. Browser requests use local fixtures and simulated
 submissions. Failure stops the release. The suite covers English and Turkish,
 navigation, long text, short screens, CookieYes language, forms, history and
-chat retry. On macOS use a matching Playwright Chromium or supply a local
+chat retry. It also checks both protected login forms with JavaScript disabled.
+It intercepts the submission locally and verifies the browser sends the correct
+origin. No real credentials are used in that test. On macOS use a matching Playwright Chromium or supply a local
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH. On Vercel the Linux browser is packaged
 as a development dependency. Never load the fixture preload into the real
 production build or runtime.

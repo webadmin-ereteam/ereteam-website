@@ -45,7 +45,7 @@ lib/spark/              Spark collection, cache and AI query planning
 lib/services/           Shared external service clients
 lib/sanity/             Sanity client, queries and schemas
 prisma/                 Database schema, migrations and seed
-scripts/                Migration and Spark regression scripts
+scripts/                Build checks, browser tests, migrations and Spark tests
 ```
 
 Read the relevant product document before changing a product:
@@ -70,8 +70,7 @@ cp -n .env.local.example .env.local
 Fill .env.local with development credentials only. Prisma CLI loads .env
 or the shell environment. Set DATABASE_URL to an isolated development
 database before running npx prisma migrate deploy, then run npm run dev.
-Production credentials
-belong in Vercel's encrypted environment settings and must never be committed or
+Production credentials belong in Vercel's encrypted environment settings and must never be committed or
 included in handoff archives.
 
 ## Quality Checks
@@ -106,37 +105,45 @@ generation runs automatically through `postinstall`.
 
 ## Deployment
 
-Production is hosted on Vercel. `vercel.json` defines the Spark and expired
-rate-limit cleanup cron schedules.
+The GitHub `main` branch deploys to Vercel. Test locally and release only
+when authorized. Vercel runs `npm run build && npm run check:release`.
+Match the commit to the ready production deployment and confirm that
+`www.ereteam.com` points to it. The schedules in `vercel.json` cover Spark
+refreshes, article archiving, rate-limit cleanup and health checks.
 After changing environment variables, redeploy so serverless functions receive
 the new values.
 
 Minimum smoke checks after deployment:
 
-1. Open the public home page and submit a non-production test chat request.
-2. Sign in to Presales and verify one read-only journey page and admin export.
-3. Sign in to Spark, open the current report and verify an authenticated API call.
-4. Confirm the latest database migration and scheduled Spark refresh status.
+1. Check both languages, a public article and chat with synthetic questions.
+2. Confirm private redirects and API protection. Sign in to Presales and verify
+   one read-only journey page and survey export when the database is available.
+3. Sign in to Spark, inspect the report timestamp, source and `/api/spark/status`.
+   Check the authorized refresh result for database and private backup writes.
+4. Inspect health and archive freshness separately. A backup can keep Spark
+   working while Presales and the article archive still need Neon. After recovery,
+   verify migration status, Presales login and export, archive sync and health.
 
 ## Security And Operations
 
-- Rotate all credentials before handing the repository to another person.
-- Presales admin access is a shared credential; use the account screen's session
-  revocation after personnel changes.
+- Keep shared logins for now. Presales can revoke all sessions from its account
+  screen. Credential rotation is deferred. Never include keys in project notes.
 - Customer Presales URLs are bearer links. Disable a journey link when access is
   no longer required and do not send links through public channels.
 - Presales documents currently inherit link-readable Google Drive permissions.
   Migrating to private files served through token-validated download routes is a
-  high-priority hardening task; changing folder permissions alone would break
+  deferred task. Changing folder permissions alone would break
   existing customer links.
-- Public and authenticated API limits use atomic PostgreSQL buckets shared by all
-  serverless instances. Public chat and lead forms
+- PostgreSQL stores shared request counters. Public chat and lead forms
   can use private Blob limits on database failure. A denial never falls back.
-  When no approved counter is available, the request is refused.
+  Spark login uses private Blob when configured. Presales login requires
+  PostgreSQL. Never bypass an unavailable counter or credential check.
+- The shared session code checks the product audience. Keep `same-origin` on
+  protected pages so native login forms work before JavaScript loads.
 - Presales admin AI sends selected database context to Groq. Review data
   processing, retention and PII minimization requirements before broad adoption.
-- Production uses Next.js 16, React 19, Tailwind 4 and Node.js 24. Dependency
-  advisories must still be reviewed regularly, including development-only tools.
+- Use Node.js 24 locally per `.nvmrc`. Check the deployed runtime separately.
+  Review dependency advisories regularly, including development tools.
 
 The lockfile includes scoped dependency overrides for the Sanity CLI
 configuration parsers, its file matcher and the Google API HTTP client.
