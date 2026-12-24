@@ -439,6 +439,34 @@ async function checkAssistant(page) {
   await page.waitForFunction(() => !localStorage.getItem("ereteam-iq-v1"));
 }
 
+// Exercise a native form POST before React hydrates. Intercept the request
+// before it hits the login counter. Next rejects a missing or null origin.
+async function checkLoginOrigin(context) {
+  const page = await context.newPage();
+  try {
+    page.setDefaultTimeout(10000);
+    await page.route("**/*", route => {
+      const request = route.request();
+      if (new URL(request.url()).origin !== base.origin || request.resourceType() === "script") return route.abort();
+      if (request.method() === "POST") return route.fulfill({ status: 200, body: "ok" });
+      return route.continue();
+    });
+    for (const path of ["/presales/login", "/spark/login"]) {
+      await page.goto(path);
+      if (path === "/presales/login") await page.locator('input[name="username"]').fill("fixture");
+      await page.locator('input[name="password"]').fill("fixture");
+      const submitted = page.waitForRequest(request => request.method() === "POST");
+      await page.locator('input[name="password"]').press('Enter');
+      const request = await submitted;
+      assert.equal(new URL(request.url()).pathname, path);
+      assert.equal(await request.headerValue("origin"), base.origin, path);
+    }
+    console.log("[website] Both native login forms preserve Origin.");
+  } finally {
+    await page.close();
+  }
+}
+
 const browser = await chromium.launch({
   ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}),
   ...(process.env.VERCEL_BROWSER_TEST === "1" && process.platform === "linux" ? await linuxLaunchOptions() : {}),
@@ -450,6 +478,7 @@ try {
     reducedMotion: "reduce", serviceWorkers: "block",
   });
   await context.route("**/*", intercept);
+  await checkLoginOrigin(context);
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
   page.on("pageerror", error => errors.push(error.message));

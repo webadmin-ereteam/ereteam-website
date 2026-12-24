@@ -46,7 +46,7 @@ try {
     const response = await fetch(base + path);
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get("x-frame-options"), "DENY", path);
-    assert.equal(response.headers.get("referrer-policy"), "no-referrer", path);
+    assert.equal(response.headers.get("referrer-policy"), "same-origin", path);
     await response.arrayBuffer();
   }
   for (const path of ["/spark?year=2027", "/presales/admin"]) {

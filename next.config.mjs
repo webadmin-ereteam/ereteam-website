@@ -97,7 +97,9 @@ const nextConfig = {
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
-          { key: "Referrer-Policy", value: "no-referrer" },
+          // Native form submissions need Origin before hydration. Keep
+          // referrers on this site so customer links stay out of external requests.
+          { key: "Referrer-Policy", value: "same-origin" },
           // Keep script restrictions in report-only mode pending embed review.
           {
             key: "Content-Security-Policy-Report-Only",
