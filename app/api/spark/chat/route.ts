@@ -1,7 +1,8 @@
+import { readJson, isForeignWrite } from "@/lib/server/request";
 import { fromArea } from "@/lib/operations/traffic";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { verifySessionToken } from "@/lib/presales/session";
+import { hasSparkSession } from "@/lib/spark/session";
 import { getClientIp, rateLimit } from "@/lib/rateLimit";
 import { sparkContextLimits as limits } from "@/lib/spark/chatContext";
 import { executeSparkChatQuery, sparkChatFilterSchema, SparkChatStageError } from "@/lib/spark/chat";
@@ -28,8 +29,8 @@ const schema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  const session = request.cookies.get("spark_session")?.value;
-  if (!(await verifySessionToken(session, "spark"))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (isForeignWrite(request)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!(await hasSparkSession(request.cookies))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const limit = await rateLimit(`spark-chat:${getClientIp(request)}`, 15, 10 * 60 * 1000);
   if (!limit.allowed) return NextResponse.json(
     { error: limit.unavailable ? "Servis geçici olarak kullanılamıyor." : "Çok fazla sorgu gönderildi. Birkaç dakika sonra tekrar deneyin." },
@@ -37,14 +38,14 @@ export async function POST(request: NextRequest) {
   );
 
   try {
-    const parsed = schema.safeParse(await request.json());
+    const parsed = schema.safeParse(await readJson(request));
     if (!parsed.success) return NextResponse.json({ error: "Geçersiz sorgu." }, { status: 400 });
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) return NextResponse.json({ error: "Sorgu planlayıcısı yapılandırılmamış." }, { status: 503 });
     return NextResponse.json(await fromArea("assistant", () => executeSparkChatQuery(parsed.data.question, apiKey, parsed.data.context)));
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error("Spark chat error:", message);
+    console.error("Spark chat error:", error instanceof SparkChatStageError ? error.stage : "unknown");
     const aiRateLimited = error instanceof SparkChatStageError
       && error.stage === "planner"
       && /rate.?limit|too many requests|429/i.test(message);

@@ -1,3 +1,4 @@
+import { hasBearerToken } from "@/lib/server/secrets";
 import { NextRequest, NextResponse } from "next/server";
 import { runSparkSchedule } from "@/lib/spark/cache";
 
@@ -6,9 +7,8 @@ export const maxDuration = 240;
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET || process.env.SPARK_CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!hasBearerToken(request, process.env.CRON_SECRET || process.env.SPARK_CRON_SECRET)) {
+    return Response.json({ error: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
   try {
     const result = await runSparkSchedule();

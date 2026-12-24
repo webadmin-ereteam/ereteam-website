@@ -1,3 +1,7 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { hasSparkSession } from "@/lib/spark/session";
+import { sparkLoginPath } from "@/lib/spark/sessionPath";
 import { getSparkReport, getBackupReports } from "@/lib/spark/cache";
 import { istanbulParts } from "@/lib/spark/time";
 import Dashboard from "./Dashboard";
@@ -11,6 +15,9 @@ const themeInitScript = `(function(){try{var t=localStorage.getItem("spark-theme
 
 export default async function SparkPage({ searchParams: searchParamsPromise }: { searchParams: Promise<{ year?: string | string[] }> }) {
   const { year: query } = await searchParamsPromise;
+  if (!(await hasSparkSession(await cookies()))) {
+    redirect(sparkLoginPath(typeof query === "string" ? "/spark?year=" + query : "/spark"));
+  }
   const liveYear = istanbulParts(new Date()).year;
   const theme = <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />;
   if (query !== undefined && (Array.isArray(query) || !/^20\d{2}$/.test(query))) return <SparkRecovery reason="invalid" year={liveYear} liveYear={liveYear} />;

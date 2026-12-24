@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createSessionToken, SESSION_COOKIE_NAME, SESSION_MAX_AGE_SECONDS, verifySessionToken } from "@/lib/presales/session";
-
-const SPARK_SESSION_COOKIE = "spark_session";
+import { sessionCookies, sessionOptions } from "@/lib/server/cookies";
+import { createSessionToken, verifySessionToken } from "@/lib/server/session";
 
 export async function proxy(req: NextRequest) {
   if (req.nextUrl.pathname.startsWith("/insights/articles/")) {
@@ -18,18 +17,13 @@ export async function proxy(req: NextRequest) {
   const localizedHeaders = new Headers(req.headers);
   if (isSpark) localizedHeaders.set("x-ereteam-locale", "tr");
   if (req.nextUrl.pathname === "/spark/login") return NextResponse.next({ request: { headers: localizedHeaders } });
-  const token = req.cookies.get(isSpark ? SPARK_SESSION_COOKIE : SESSION_COOKIE_NAME)?.value;
+  const audience = isSpark ? "spark" : "presales";
+  const token = req.cookies.get(sessionCookies[audience])?.value;
 
-  if (await verifySessionToken(token, isSpark ? "spark" : undefined)) {
+  if (await verifySessionToken(token, audience)) {
     const response = isSpark ? NextResponse.next({ request: { headers: localizedHeaders } }) : NextResponse.next();
     if (isSpark) {
-      response.cookies.set(SPARK_SESSION_COOKIE, await createSessionToken(0, "spark"), {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: SESSION_MAX_AGE_SECONDS,
-        path: "/",
-      });
+      response.cookies.set(sessionCookies.spark, await createSessionToken(0, "spark"), sessionOptions);
     }
     return response;
   }

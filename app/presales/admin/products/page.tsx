@@ -1,10 +1,12 @@
-import { prisma } from "@/lib/presales/db";
-import { setProductActive, deleteProduct } from "@/lib/presales/adminActions";
+import { requireAdminPage } from "@/lib/presales/adminSession";
+import { prisma } from "@/lib/server/db";
+import { setProductActive, deleteProduct } from "@/lib/presales/actions/directory";
 import { Badge, Card, PageHeader, buttonSecondaryClass } from "../../_components/ui";
 import { SubmitButton } from "../../_components/SubmitButton";
 import { NewProductForm } from "./NewProductForm";
 
 export default async function ProductsAdminPage() {
+  await requireAdminPage();
   const products = await prisma.product.findMany({ orderBy: { createdAt: "asc" } });
 
   return (

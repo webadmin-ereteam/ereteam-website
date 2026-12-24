@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { uploadCompanyLogoFromUrl } from "@/lib/presales/adminActions";
+import { uploadCompanyLogoFromUrl } from "@/lib/presales/actions/prospects";
 import { inputClass, buttonSecondaryClass } from "../../../../_components/ui";
 import { SubmitButton } from "../../../../_components/SubmitButton";
 

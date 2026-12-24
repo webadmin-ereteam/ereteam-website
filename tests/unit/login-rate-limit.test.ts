@@ -1,66 +1,45 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { verifyDatabaseLogin } from "@/lib/server/loginLimit";
 
-const mocks = vi.hoisted(() => ({
-  peek: vi.fn(),
-  consume: vi.fn(),
-  deleteMany: vi.fn(),
-}));
+const m = vi.hoisted(() => ({ reserve: vi.fn(), clear: vi.fn(), verify: vi.fn() }));
+vi.mock("@/lib/rateLimit", () => ({ consumeRateLimitBucket: m.reserve }));
+vi.mock("@/lib/server/db", () => ({ prisma: { rateLimitBucket: { deleteMany: m.clear } } }));
 
-vi.mock("@/lib/rateLimit", () => ({
-  consumeRateLimitBucket: mocks.consume,
-  peekRateLimitBucket: mocks.peek,
-}));
-
-vi.mock("@/lib/presales/db", () => ({
-  prisma: { rateLimitBucket: { deleteMany: mocks.deleteMany } },
-}));
-
-import { checkLoginLock, recordLoginResult } from "@/lib/presales/loginRateLimit";
-
-describe("login lockout", () => {
+describe("database login limits", () => {
   beforeEach(() => {
-    mocks.peek.mockReset().mockResolvedValue(null);
-    mocks.consume.mockReset().mockResolvedValue({ allowed: false, retryAfterSeconds: 60 });
-    mocks.deleteMany.mockReset().mockResolvedValue({ count: 0 });
+    m.reserve.mockResolvedValue({ allowed: true });
+    m.verify.mockResolvedValue(42);
+    m.clear.mockResolvedValue({ count: 1 });
   });
 
-  it("locks only after the attempt limit is reached", async () => {
-    mocks.peek.mockResolvedValue({ count: 5, expiresAtMs: Date.now() + 5 * 60_000 });
-    await expect(checkLoginLock("presales")).resolves.toEqual({ locked: false });
-
-    mocks.peek.mockResolvedValue({ count: 6, expiresAtMs: Date.now() + 5 * 60_000 });
-    const locked = await checkLoginLock("presales");
-    expect(locked.locked).toBe(true);
-    expect(locked.retryAfterMinutes).toBeGreaterThanOrEqual(1);
+  it("reserves before checking each password and retains failed attempts", async () => {
+    m.verify.mockResolvedValueOnce(null);
+    expect(await verifyDatabaseLogin("presales", m.verify)).toEqual({ status: "invalid" });
+    expect(m.reserve).toHaveBeenCalledWith(expect.anything(), "login-failures:presales", 6, 600_000);
+    expect(m.reserve).toHaveBeenCalledBefore(m.verify);
+    expect(m.clear).not.toHaveBeenCalled();
   });
 
-  it("never consumes an attempt while checking the lock", async () => {
-    await checkLoginLock("spark");
-    expect(mocks.peek).toHaveBeenCalledWith(expect.anything(), "login-failures:spark", 10 * 60 * 1000);
-    expect(mocks.consume).not.toHaveBeenCalled();
+  it("blocks the seventh attempt without testing credentials", async () => {
+    m.reserve.mockResolvedValueOnce({ allowed: false, retryAfterSeconds: 61 });
+    expect(await verifyDatabaseLogin("presales", m.verify)).toEqual({ status: "locked", retryAfterMinutes: 2 });
+    expect(m.verify).not.toHaveBeenCalled();
   });
 
-  it("keeps the two products' lockout counters separate", async () => {
-    await recordLoginResult("spark", false);
-    expect(mocks.consume).toHaveBeenCalledWith(expect.anything(), "login-failures:spark", 6, 10 * 60 * 1000);
-
-    await recordLoginResult("presales", false);
-    expect(mocks.consume).toHaveBeenLastCalledWith(expect.anything(), "login-failures:presales", 6, 10 * 60 * 1000);
+  it.each(["presales", "spark"] as const)("clears only the current %s bucket on success", async audience => {
+    m.verify.mockResolvedValueOnce(0);
+    expect(await verifyDatabaseLogin(audience, m.verify)).toEqual({ status: "authorized", value: 0 });
+    expect(m.clear).toHaveBeenCalledWith({ where: { key: "login-failures:" + audience, windowStart: expect.any(Date) } });
   });
 
-  it("clears only the signing-in product's counter on success", async () => {
-    await recordLoginResult("presales", true);
-    expect(mocks.deleteMany).toHaveBeenCalledWith({ where: { key: "login-failures:presales" } });
-    expect(mocks.consume).not.toHaveBeenCalled();
+  it("refuses new logins if the counter is unavailable", async () => {
+    m.reserve.mockResolvedValueOnce({ allowed: false, unavailable: true });
+    expect(await verifyDatabaseLogin("presales", m.verify)).toEqual({ status: "unavailable" });
+    expect(m.verify).not.toHaveBeenCalled();
   });
 
-  it("fails open when the limiter database is unreachable", async () => {
-    mocks.peek.mockRejectedValue(new Error("offline"));
-    await expect(checkLoginLock("presales")).resolves.toEqual({ locked: false });
-  });
-
-  it("never blocks the login flow when recording fails", async () => {
-    mocks.consume.mockRejectedValue(new Error("offline"));
-    await expect(recordLoginResult("spark", false)).resolves.toBeUndefined();
+  it("does not authorize a login when the reset fails", async () => {
+    m.clear.mockRejectedValueOnce(new Error("offline"));
+    expect(await verifyDatabaseLogin("presales", m.verify)).toEqual({ status: "unavailable" });
   });
 });

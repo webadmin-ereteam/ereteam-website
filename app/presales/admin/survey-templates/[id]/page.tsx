@@ -1,13 +1,15 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { prisma } from "@/lib/presales/db";
-import { renameSurveyTemplate, updateSurveyTemplate } from "@/lib/presales/adminActions";
+import { prisma } from "@/lib/server/db";
+import { renameSurveyTemplate, updateSurveyTemplate } from "@/lib/presales/actions/surveys";
 import { Card, PageHeader, inputClass, labelClass, buttonPrimaryClass, buttonSecondaryClass } from "../../../_components/ui";
 import { SubmitButton } from "../../../_components/SubmitButton";
 import { QuestionListEditor, type QuestionDraft } from "../../../_components/QuestionListEditor";
 
 export default async function SurveyTemplateEditorPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
   const template = await prisma.surveyTemplate.findUnique({
     where: { id },

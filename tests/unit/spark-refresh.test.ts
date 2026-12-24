@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 const m = vi.hoisted(() => ({ auth: vi.fn(), refresh: vi.fn() }));
-vi.mock("@/lib/presales/session", () => ({ verifySessionToken: m.auth }));
+vi.mock("@/lib/server/session", () => ({ verifySessionToken: m.auth }));
 vi.mock("@/lib/spark/cache", () => ({ refreshSparkData: m.refresh }));
 import { POST } from "@/app/api/spark/refresh/route";
 const request = () => new NextRequest("https://example.test/api/spark/refresh", { method: "POST", headers: { cookie: "spark_session=test" } });

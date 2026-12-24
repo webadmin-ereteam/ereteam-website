@@ -1,6 +1,7 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/presales/db";
-import { createSurveyInstance } from "@/lib/presales/adminActions";
+import { prisma } from "@/lib/server/db";
+import { createSurveyInstance } from "@/lib/presales/actions/surveys";
 import { findCurrentStage } from "@/lib/presales/stageProgress";
 import { Card, PageHeader, inputClass, labelClass, buttonPrimaryClass, buttonSecondaryClass } from "../../../../../_components/ui";
 import { SubmitButton } from "../../../../../_components/SubmitButton";
@@ -13,6 +14,7 @@ export default async function NewSurveyPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ stageId?: string; templateId?: string }>;
 }) {
+  await requireAdminPage();
   const [{ id }, resolvedSearchParams] = await Promise.all([params, searchParams]);
   const journey = await prisma.journey.findUnique({ where: { id } });
   if (!journey) notFound();

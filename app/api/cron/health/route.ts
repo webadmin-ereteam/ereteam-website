@@ -1,16 +1,12 @@
-import { timingSafeEqual } from "node:crypto";
+import { hasBearerToken } from "@/lib/server/secrets";
 import { dailyCheck } from "@/lib/operations/health";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 180;
 const headers = { "Cache-Control": "private, no-store" };
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  const token = req.headers.get("authorization");
-  const expected = "Bearer " + secret;
-  if (!secret || !token || Buffer.byteLength(expected) !== Buffer.byteLength(token) ||
-    !timingSafeEqual(Buffer.from(expected), Buffer.from(token))) {
-    return Response.json({ error: "Unauthorized" }, { status: 401, headers });
+  if (!hasBearerToken(req, process.env.CRON_SECRET)) {
+    return Response.json({ error: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
   try {
     const check = await dailyCheck();

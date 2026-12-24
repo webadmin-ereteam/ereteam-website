@@ -4,7 +4,7 @@ import { NextRequest } from "next/server";
 const mocks = vi.hoisted(() => ({
   fresh: vi.fn(), auth: vi.fn(), limit: vi.fn(), catalog: vi.fn(), objects: vi.fn(), read: vi.fn(), owners: vi.fn(), associations: vi.fn(), update: vi.fn(), link: vi.fn(),
 }));
-vi.mock("@/lib/presales/session", () => ({ verifySessionToken: mocks.auth }));
+vi.mock("@/lib/server/session", () => ({ verifySessionToken: mocks.auth }));
 vi.mock("@/lib/rateLimit", () => ({ getClientIp: () => "test", rateLimit: mocks.limit }));
 vi.mock("@/lib/spark/hubspot", async importOriginal => ({
   ...await importOriginal<typeof import("@/lib/spark/hubspot")>(),

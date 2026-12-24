@@ -40,11 +40,14 @@ const SIGNATURE_CHECKS: Record<string, (bytes: Uint8Array) => boolean> = {
   "application/vnd.ms-powerpoint": isOle,
 };
 
+export function matchesFileHeader(type: string, bytes: Uint8Array): boolean {
+  return SIGNATURE_CHECKS[type]?.(bytes) ?? true;
+}
+
 // Reads only the file's first 16 bytes — enough for every signature above —
 // rather than the whole file, so this stays cheap even for a multi-MB upload.
 export async function fileContentMatchesDeclaredType(file: File): Promise<boolean> {
-  const check = SIGNATURE_CHECKS[file.type];
-  if (!check) return true; // no signature defined for this type — nothing to check
+  if (!SIGNATURE_CHECKS[file.type]) return true;
   const header = new Uint8Array(await file.slice(0, 16).arrayBuffer());
-  return check(header);
+  return matchesFileHeader(file.type, header);
 }

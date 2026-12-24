@@ -1,3 +1,4 @@
+import { readJson, isForeignWrite } from "@/lib/server/request";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { buildAdminChatContext } from "@/lib/presales/adminChatContext";
@@ -27,6 +28,7 @@ Kurallar:
 5. Kısa ve öz cevap ver; birden fazla madde varsa "-" ile listele. Gereksiz giriş/kapanış cümlesi kurma.`;
 
 export async function POST(req: NextRequest) {
+  if (isForeignWrite(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   try {
     if (!(await hasCurrentAdminSession())) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -45,7 +47,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "API key not configured" }, { status: 500 });
     }
 
-    const payload = chatRequestSchema.safeParse(await req.json());
+    const payload = chatRequestSchema.safeParse(await readJson(req));
     if (!payload.success) return NextResponse.json({ error: "Geçersiz sohbet isteği." }, { status: 400 });
     const { messages } = payload.data;
 
@@ -66,10 +68,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ content: text });
   } catch (err: unknown) {
-    // Logged in full server-side; the client only ever gets a generic
-    // message — the raw error can carry internal details (a Prisma error,
-    // a Groq API error body) that shouldn't leave the server.
-    console.error("Admin chat API error:", err instanceof Error ? err.message : String(err));
+    console.error("Admin chat API error:", err instanceof Error ? err.name : "unknown");
     return NextResponse.json({ error: "Asistan şu anda yanıt veremiyor." }, { status: 500 });
   }
 }

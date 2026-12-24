@@ -1,3 +1,4 @@
+import { readJson } from "@/lib/server/request";
 import { fromArea } from "@/lib/operations/traffic";
 import { NextRequest, NextResponse } from "next/server";
 import { getChatContext } from "@/lib/getChatContext";
@@ -49,7 +50,7 @@ export async function serveSiteChat(req: NextRequest, probe = false) {
   let logContext: { sessionId: string; page: string; question: string } | null = null;
 
   try {
-    const payload = chatRequestSchema.safeParse(await req.json().catch(() => null));
+    const payload = chatRequestSchema.safeParse(await readJson(req));
     if (!payload.success) return NextResponse.json({ error: "Invalid chat request" }, { status: 400 });
 
     const limit = await websiteLimit(req, "chat");

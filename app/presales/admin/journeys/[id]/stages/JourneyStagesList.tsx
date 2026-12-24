@@ -1,15 +1,8 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import {
-  saveAllJourneyStages,
-  setJourneyStageActive,
-  reorderJourneyStages,
-  completeCurrentStage,
-  forceCompleteCurrentStage,
-  reopenLastCompletedStage,
-  deleteJourneyStage,
-} from "@/lib/presales/adminActions";
+import { saveAllJourneyStages, setJourneyStageActive, reorderJourneyStages, deleteJourneyStage } from "@/lib/presales/actions/journeyStages";
+import { completeCurrentStage, forceCompleteCurrentStage, reopenLastCompletedStage } from "@/lib/presales/actions/journeys";
 import { findCurrentStage } from "@/lib/presales/stageProgress";
 import { Badge, Card, FieldLabel, buttonPrimaryClass, buttonSecondaryClass, inputClass } from "../../../../_components/ui";
 import { SubmitButton } from "../../../../_components/SubmitButton";

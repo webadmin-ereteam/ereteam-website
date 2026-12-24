@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/presales/db";
+import { prisma } from "@/lib/server/db";
 import { uploadFileToDrive } from "@/lib/presales/drive";
 import { notifySalesRep, notifyTechnicalLead } from "@/lib/presales/notify";
 import { buildSurveyExportBuffer, surveyExportFileName } from "@/lib/presales/surveyExcel";
@@ -13,7 +13,7 @@ import {
   parseSurveyAnswers,
   validateSurveyAnswerFiles,
 } from "@/lib/presales/surveyAnswers";
-import { escapeHtml } from "@/lib/presales/escapeHtml";
+import { escapeHtml } from "@/lib/server/escapeHtml";
 import { Prisma } from "@/lib/generated/prisma/client";
 
 type SurveyWithSelections = Prisma.SurveyInstanceGetPayload<{

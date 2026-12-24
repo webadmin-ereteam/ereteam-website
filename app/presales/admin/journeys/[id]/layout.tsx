@@ -1,6 +1,7 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import { notFound } from "next/navigation";
 import { CalendarDays } from "lucide-react";
-import { prisma } from "@/lib/presales/db";
+import { prisma } from "@/lib/server/db";
 import { Badge } from "../../../_components/ui";
 import { isJourneyLinkActive } from "@/lib/presales/journeyLink";
 import { JOURNEY_STATUS_LABELS } from "@/lib/presales/journeyStatus";
@@ -26,6 +27,7 @@ export default async function JourneyLayout({
   children: React.ReactNode;
   params: Promise<{ id: string }>;
 }) {
+  await requireAdminPage();
   const { id } = await params;
   const journey = await prisma.journey.findUnique({
     where: { id },

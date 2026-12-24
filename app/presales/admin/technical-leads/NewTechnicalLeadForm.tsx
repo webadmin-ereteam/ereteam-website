@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { createTechnicalLead } from "@/lib/presales/adminActions";
+import { createTechnicalLead } from "@/lib/presales/actions/directory";
 import { Card, inputClass, labelClass, buttonPrimaryClass, buttonSecondaryClass } from "../../_components/ui";
 import { SubmitButton } from "../../_components/SubmitButton";
 

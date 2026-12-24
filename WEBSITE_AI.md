@@ -24,6 +24,14 @@ claims in retrieved articles, social posts, and conversation history. Describe
 product functions and refer requirement questions to `/contact` without making
 certification or compliance commitments.
 
+## Incoming requests
+
+Chat and lead submissions use a bounded JSON reader before schema validation.
+The 256 KiB transport cap covers the full existing history and message limits.
+Provider errors log status codes without copying response bodies. The Sanity
+refresh endpoint accepts a Bearer authorization header and keeps the existing
+secret parameter for compatibility. Prefer the header when configuring a hook.
+
 ## Model And Request Budget
 
 The default public-site model is Groq `openai/gpt-oss-20b`, overridable with

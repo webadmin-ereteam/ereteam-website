@@ -2,13 +2,9 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
 import { privateBlobForUpdate } from "@/lib/private-blob";
-import { prisma } from "@/lib/presales/db";
-import { consumeRateLimitBucket } from "@/lib/rateLimit";
+import { verifyDatabaseLogin, loginLimit as limit, loginWindowMs as windowMs } from "@/lib/server/loginLimit";
 
-const limit = 6;
-const windowMs = 10 * 60_000;
 const path = "spark/v1/login-limit.json";
-const databaseKey = "login-failures:spark";
 type Counter = { start: number; attempts: string[] };
 type Result = { status: "authorized" | "invalid" | "unavailable" }
   | { status: "locked"; retryAfterMinutes: number };
@@ -75,15 +71,9 @@ export async function verifySparkLogin(verify: () => Promise<boolean>): Promise<
       if (reservation !== "done") return { status: "unavailable" };
       if (!await verify()) return { status: "invalid" };
       if (await changeCounter(start, id, true) !== "done") return { status: "unavailable" };
-    } else {
-      // Environments without a private store keep the existing atomic bucket.
-      const reservation = await consumeRateLimitBucket(prisma, databaseKey, limit, windowMs);
-      if (reservation.unavailable) return { status: "unavailable" };
-      if (!reservation.allowed) return locked(reservation.retryAfterSeconds * 1000);
-      if (!await verify()) return { status: "invalid" };
-      await prisma.rateLimitBucket.deleteMany({ where: { key: databaseKey, windowStart: new Date(start) } });
+      return { status: "authorized" };
     }
-    return { status: "authorized" };
+    return verifyDatabaseLogin("spark", async () => (await verify()) ? true : null);
   } catch {
     return { status: "unavailable" };
   }

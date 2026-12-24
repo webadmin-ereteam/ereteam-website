@@ -10,10 +10,10 @@ const m = vi.hoisted(() => ({
   database: vi.fn(), clear: vi.fn(), verify: vi.fn(), cookie: vi.fn(), createToken: vi.fn(),
 }));
 vi.mock("@vercel/blob", () => ({ BlobNotFoundError: m.Missing, head: m.head, get: m.get, put: m.put }));
-vi.mock("@/lib/presales/db", () => ({ prisma: { rateLimitBucket: { deleteMany: m.clear } } }));
+vi.mock("@/lib/server/db", () => ({ prisma: { rateLimitBucket: { deleteMany: m.clear } } }));
 vi.mock("@/lib/rateLimit", () => ({ consumeRateLimitBucket: m.database }));
-vi.mock("@/lib/presales/passwordHash", () => ({ verifyPassword: m.verify }));
-vi.mock("@/lib/presales/session", () => ({ createSessionToken: m.createToken, SESSION_MAX_AGE_SECONDS: 3600 }));
+vi.mock("@/lib/server/passwordHash", () => ({ verifyPassword: m.verify }));
+vi.mock("@/lib/server/session", () => ({ createSessionToken: m.createToken, SESSION_MAX_AGE_SECONDS: 3600 }));
 vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("next/navigation", () => ({ redirect: (url: string) => { throw new Error(url); } }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ set: m.cookie }) }));

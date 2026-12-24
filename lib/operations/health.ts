@@ -1,7 +1,8 @@
 import "server-only";
 import { NextRequest } from "next/server";
 import { SITE_URL } from "@/lib/seo";
-import { createSessionToken } from "@/lib/presales/session";
+import { sessionCookies } from "@/lib/server/cookies";
+import { createSessionToken } from "@/lib/server/session";
 import { latestDueRefresh, reportDateKey } from "@/lib/spark/time";
 import { serveSiteChat } from "@/lib/website/site-chat";
 import { checkArticleSource } from "@/lib/soro";
@@ -24,7 +25,7 @@ export function inspectSpark(html: string, now: Date): Check["spark"] {
 async function page(path: string, token?: string) {
   const res = await fetch(SITE_URL + path, {
     cache: "no-store", signal: AbortSignal.timeout(28_000), redirect: "error",
-    headers: token ? { Cookie: "spark_session=" + token } : {},
+    headers: token ? { Cookie: sessionCookies.spark + "=" + token } : {},
   });
   if (!res.ok) throw new Error("Page unavailable");
   return res.text();

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { createSalesRep } from "@/lib/presales/adminActions";
+import { createSalesRep } from "@/lib/presales/actions/directory";
 import { Card, inputClass, labelClass, buttonPrimaryClass, buttonSecondaryClass } from "../../_components/ui";
 import { SubmitButton } from "../../_components/SubmitButton";
 

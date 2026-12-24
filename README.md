@@ -10,6 +10,15 @@ one Next.js application:
 The products share deployment infrastructure and selected server utilities, but
 their business logic and documentation must remain separate.
 
+## Architecture
+
+This is a modular monolith. Each product owns its rules, pages and routes.
+Shared server modules handle infrastructure. Dependencies flow from the
+products to that layer. ESLint checks for imports across product boundaries.
+The operations module coordinates health checks across products.
+
+See [the Turkish review and verification report](docs/teknik-inceleme-2026-12-24.md).
+
 ## Technology
 
 - Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4
@@ -27,7 +36,11 @@ their business logic and documentation must remain separate.
 app/                    Pages, Server Components, Server Actions and API routes
 components/             Shared marketing UI
 hooks/                  Public website client hooks
-lib/presales/           Presales domain, auth, Drive and notification services
+lib/server/             Database, cookies, session signatures and request guards
+lib/presales/           Presales domain, admin access, Drive and notifications
+lib/presales/actions/   Admin writes grouped by feature
+lib/operations/         Scheduled checks, status and traffic measurement
+lib/website/            Marketing content, articles and public chat
 lib/spark/              Spark collection, cache and AI query planning
 lib/services/           Shared external service clients
 lib/sanity/             Sanity client, queries and schemas
@@ -49,13 +62,15 @@ Requirements: Node.js 24 LTS, npm and access to the development database and
 external service credentials.
 
 ```bash
-npm install
-cp .env.local.example .env.local
-npx prisma migrate deploy
-npm run dev
+nvm use
+npm ci
+cp -n .env.local.example .env.local
 ```
 
-Fill `.env.local` with development credentials only. Production credentials
+Fill .env.local with development credentials only. Prisma CLI loads .env
+or the shell environment. Set DATABASE_URL to an isolated development
+database before running npx prisma migrate deploy, then run npm run dev.
+Production credentials
 belong in Vercel's encrypted environment settings and must never be committed or
 included in handoff archives.
 
@@ -64,10 +79,11 @@ included in handoff archives.
 Run all available checks before deployment:
 
 ```bash
-npm test
-npm run test:integration # requires an isolated TEST_DATABASE_URL
-npm run lint
+npm run check
+npm run test:integration # requires an isolated, migrated TEST_DATABASE_URL
 npm run build
+npm run check:release
+npm audit
 git diff --check
 ```
 
@@ -114,11 +130,18 @@ Minimum smoke checks after deployment:
   high-priority hardening task; changing folder permissions alone would break
   existing customer links.
 - Public and authenticated API limits use atomic PostgreSQL buckets shared by all
-  serverless instances. A limiter database failure fails closed with HTTP 503.
+  serverless instances. Public chat and lead forms
+  can use private Blob limits on database failure. A denial never falls back.
+  When no approved counter is available, the request is refused.
 - Presales admin AI sends selected database context to Groq. Review data
   processing, retention and PII minimization requirements before broad adoption.
 - Production uses Next.js 16, React 19, Tailwind 4 and Node.js 24. Dependency
   advisories must still be reviewed regularly, including development-only tools.
+
+The lockfile includes scoped dependency overrides for the Sanity CLI
+configuration parsers, its file matcher and the Google API HTTP client.
+Revisit those overrides when updating their parents. Check the Studio CLI
+and Drive integration before removing them.
 
 ## Ownership Boundaries
 

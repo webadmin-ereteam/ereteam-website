@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/presales/db";
+import { prisma } from "@/lib/server/db";
 import { Prisma } from "@/lib/generated/prisma/client";
 
 const MAX_JOURNEYS = 150;

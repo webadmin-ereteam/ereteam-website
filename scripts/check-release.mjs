@@ -42,6 +42,25 @@ try {
     if (i === 59) throw new Error("Isolated Next server failed to start");
     await delay(250);
   }
+  for (const path of ["/spark/login", "/presales/login"]) {
+    const response = await fetch(base + path);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get("x-frame-options"), "DENY", path);
+    assert.equal(response.headers.get("referrer-policy"), "no-referrer", path);
+    await response.arrayBuffer();
+  }
+  for (const path of ["/spark?year=2027", "/presales/admin"]) {
+    const response = await fetch(base + path, { redirect: "manual" });
+    assert.equal(response.status, 307, path);
+    const target = new URL(response.headers.get("location"), base);
+    assert.equal(target.pathname, path.startsWith("/spark") ? "/spark/login" : "/presales/login");
+    assert.equal(target.searchParams.get("next"), path);
+  }
+  for (const path of ["/api/spark/status", "/api/cron/health", "/api/presales/admin/chat"]) {
+    const response = await fetch(base + path, { method: path.endsWith("/chat") ? "POST" : "GET", redirect: "manual" });
+    assert.equal(response.status, 401, path);
+    await response.arrayBuffer();
+  }
   const manifest = JSON.parse(await readFile(join(root, ".next/prerender-manifest.json"), "utf8"));
   for (const path of ["/opengraph-image", "/services/data-cloud-ai", "/services/financial-performance-intelligence",
     "/services/marketing-intelligence", "/use-cases/integrated-budget-planning-forecasting-platform"]) {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/presales/db";
+import { prisma } from "@/lib/server/db";
 import { buildSurveyExportBuffer, surveyExportFileName, contentDispositionHeader } from "@/lib/presales/surveyExcel";
 import { hasCurrentAdminSession } from "@/lib/presales/adminSession";
 

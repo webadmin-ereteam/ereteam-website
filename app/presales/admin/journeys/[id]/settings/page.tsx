@@ -1,21 +1,11 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { ExternalLink } from "lucide-react";
-import { prisma } from "@/lib/presales/db";
-import {
-  assignSalesRep,
-  assignTechnicalLead,
-  assignProduct,
-  toggleProposalRequested,
-  setJourneyOutcome,
-  setJourneyLinkDisabled,
-  setJourneyArchived,
-  uploadCompanyLogo,
-  removeCompanyLogo,
-  setProspectLogoAlign,
-  updateProspectDetails,
-  deleteJourney,
-} from "@/lib/presales/adminActions";
+import { prisma } from "@/lib/server/db";
+import { assignSalesRep, toggleProposalRequested, setJourneyOutcome, setJourneyLinkDisabled, setJourneyArchived, deleteJourney } from "@/lib/presales/actions/journeys";
+import { assignTechnicalLead, assignProduct } from "@/lib/presales/actions/directory";
+import { uploadCompanyLogo, removeCompanyLogo, setProspectLogoAlign, updateProspectDetails } from "@/lib/presales/actions/prospects";
 import { isJourneyLinkActive } from "@/lib/presales/journeyLink";
 import { JOURNEY_STATUSES, JOURNEY_STATUS_LABELS } from "@/lib/presales/journeyStatus";
 import { Badge, Card, inputClass, buttonPrimaryClass, buttonSecondaryClass } from "../../../../_components/ui";
@@ -24,6 +14,7 @@ import { FileSizeInput } from "../../../../_components/FileSizeInput";
 import { LogoUrlForm } from "./LogoUrlForm";
 
 export default async function JourneySettingsTab({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
   const journey = await prisma.journey.findUnique({ where: { id }, include: { prospect: true } });
   if (!journey) notFound();

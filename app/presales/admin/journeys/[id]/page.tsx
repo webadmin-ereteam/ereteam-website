@@ -1,9 +1,10 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Zap, Clock, CheckCircle2, Circle, ArrowRight, FileText, Send, ListChecks, FileSignature } from "lucide-react";
-import { prisma } from "@/lib/presales/db";
+import { prisma } from "@/lib/server/db";
 import { findCurrentStage } from "@/lib/presales/stageProgress";
-import { completeCurrentStage, forceCompleteCurrentStage } from "@/lib/presales/adminActions";
+import { completeCurrentStage, forceCompleteCurrentStage } from "@/lib/presales/actions/journeys";
 import { Badge, Card, buttonPrimaryClass, buttonSecondaryClass } from "../../../_components/ui";
 import { SubmitButton } from "../../../_components/SubmitButton";
 
@@ -63,6 +64,7 @@ function AnswerPreview({
 }
 
 export default async function JourneyOverviewTab({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
   const journey = await prisma.journey.findUnique({
     where: { id },

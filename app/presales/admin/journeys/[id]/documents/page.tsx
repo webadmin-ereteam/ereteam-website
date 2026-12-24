@@ -1,7 +1,8 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import { notFound } from "next/navigation";
 import { FileText, ClipboardCheck, ClipboardList, FileSignature, Video, Upload, File as FileIcon, FileSpreadsheet, Link2 } from "lucide-react";
-import { prisma } from "@/lib/presales/db";
-import { uploadDocument, linkExistingDriveFile } from "@/lib/presales/adminActions";
+import { prisma } from "@/lib/server/db";
+import { uploadDocument, linkExistingDriveFile } from "@/lib/presales/actions/documents";
 import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS } from "@/lib/presales/documentTypes";
 import { Badge, Card, PageHeader, inputClass, labelClass, buttonPrimaryClass, buttonSecondaryClass } from "../../../../_components/ui";
 import { SubmitButton } from "../../../../_components/SubmitButton";
@@ -30,6 +31,7 @@ const DOCUMENT_COLORS: Record<string, string> = {
 };
 
 export default async function JourneyDocumentsPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
   const journey = await prisma.journey.findUnique({
     where: { id },

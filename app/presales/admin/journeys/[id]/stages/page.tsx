@@ -1,11 +1,13 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/presales/db";
-import { createJourneyStage } from "@/lib/presales/adminActions";
+import { prisma } from "@/lib/server/db";
+import { createJourneyStage } from "@/lib/presales/actions/journeyStages";
 import { Card, buttonPrimaryClass, inputClass } from "../../../../_components/ui";
 import { SubmitButton } from "../../../../_components/SubmitButton";
 import { JourneyStagesList } from "./JourneyStagesList";
 
 export default async function JourneyStagesTab({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
   const journey = await prisma.journey.findUnique({
     where: { id },

@@ -1,12 +1,7 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import {
-  saveAllStageDefinitions,
-  setStageActive,
-  reorderStageDefinitions,
-  deleteStageDefinition,
-} from "@/lib/presales/adminActions";
+import { saveAllStageDefinitions, setStageActive, reorderStageDefinitions, deleteStageDefinition } from "@/lib/presales/actions/stageTemplates";
 import { Badge, Card, FieldLabel, inputClass, buttonPrimaryClass, buttonSecondaryClass } from "../../_components/ui";
 import { SubmitButton } from "../../_components/SubmitButton";
 import { DragReorderList } from "../../_components/DragReorderList";

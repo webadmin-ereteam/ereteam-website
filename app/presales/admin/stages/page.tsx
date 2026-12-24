@@ -1,10 +1,12 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import Link from "next/link";
-import { prisma } from "@/lib/presales/db";
-import { createStageTemplate, duplicateStageTemplate, deleteStageTemplate } from "@/lib/presales/adminActions";
+import { prisma } from "@/lib/server/db";
+import { createStageTemplate, duplicateStageTemplate, deleteStageTemplate } from "@/lib/presales/actions/stageTemplates";
 import { Badge, Card, PageHeader, inputClass, labelClass, buttonPrimaryClass, buttonSecondaryClass } from "../../_components/ui";
 import { SubmitButton } from "../../_components/SubmitButton";
 
 export default async function StageTemplatesAdminPage() {
+  await requireAdminPage();
   const templates = await prisma.stageTemplate.findMany({
     include: { _count: { select: { stages: true } } },
     orderBy: { createdAt: "asc" },

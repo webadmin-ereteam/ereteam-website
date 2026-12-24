@@ -9,9 +9,9 @@ import { loginSpark } from "@/lib/spark/sessionActions";
 import { POST } from "@/app/api/spark/chat/route";
 
 const mocks = vi.hoisted(() => ({ lock: vi.fn(), password: vi.fn(), execute: vi.fn() }));
-vi.mock("@/lib/presales/db", () => ({ prisma: { rateLimitBucket: { deleteMany: vi.fn() } } }));
-vi.mock("@/lib/presales/passwordHash", () => ({ verifyPassword: mocks.password }));
-vi.mock("@/lib/presales/session", () => ({ verifySessionToken: async () => true, createSessionToken: async () => "test", SESSION_MAX_AGE_SECONDS: 300 }));
+vi.mock("@/lib/server/db", () => ({ prisma: { rateLimitBucket: { deleteMany: vi.fn() } } }));
+vi.mock("@/lib/server/passwordHash", () => ({ verifyPassword: mocks.password }));
+vi.mock("@/lib/server/session", () => ({ verifySessionToken: async () => true, createSessionToken: async () => "test", SESSION_MAX_AGE_SECONDS: 300 }));
 vi.mock("@/lib/rateLimit", () => ({ consumeRateLimitBucket: mocks.lock, rateLimit: async () => ({ allowed: true }), getClientIp: () => "test" }));
 vi.mock("next/navigation", () => ({ redirect: (url: string) => { throw new Error(url); } }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ set: vi.fn() }) }));

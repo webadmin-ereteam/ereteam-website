@@ -1,10 +1,14 @@
+import { readJson, isForeignWrite } from "@/lib/server/request";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { verifySessionToken } from "@/lib/presales/session";
+import { hasSparkSession } from "@/lib/spark/session";
 import { getClientIp, rateLimit } from "@/lib/rateLimit";
 import type { HygieneReason } from "@/lib/spark/hygieneResults";
-import { editableHygieneProperties } from "@/lib/spark/hygiene";
-import { isReportingYear, istanbulParts, reportDateKey } from "@/lib/spark/time";
+import {
+  associationSchema, conflictReason, dealOnlyProperties, editableCatalog,
+  eligibilityFields, matchesWrittenValue, objectTypes, updateSchema, type Outcome,
+} from "@/lib/spark/hygienePolicy";
+import { isReportingYear, reportDateKey } from "@/lib/spark/time";
 import {
   associateHubSpotInvoiceToDeal,
   fetchHubSpotAssociations,
@@ -13,74 +17,15 @@ import {
   fetchHubSpotOwners,
   fetchHubSpotPropertyCatalog,
   fetchHubSpotStages,
-  hubspotDealState,
-  isHubSpotOpenOrder,
   isIncludedInvoice,
-  parseHubSpotAmount,
   updateHubSpotObjectPropertiesBatch,
   validateInvoiceStatusProperty,
-  type HubSpotObject,
-  type StageMap,
 } from "@/lib/spark/hubspot";
 
 export const dynamic = "force-dynamic";
 
-const SPARK_SESSION_COOKIE = "spark_session";
-const objectTypes = {
-  Deal: "deals",
-  Invoice: "invoices",
-  Order: "orders",
-} as const;
-const dealOnlyProperties = new Set(["closedate", "hubspot_owner_id", "amount"]);
-const reportYear = z.number().int().refine(year => {
-  const current = istanbulParts(new Date()).year;
-  return year === current || year === current + 1;
-});
-const updateSchema = z.object({
-  reportYear,
-  records: z.array(z.object({
-    objectType: z.enum(["Deal", "Invoice", "Order"]),
-    id: z.string().regex(/^\d+$/).max(30),
-    expectedDate: z.string().max(60).nullable().optional(),
-    expectedStatus: z.string().max(200).nullable().optional(),
-  })).min(1).max(50).refine(records =>
-    new Set(records.map(record => record.objectType + record.id)).size === records.length),
-  property: z.enum(editableHygieneProperties),
-  values: z.array(z.string().trim().min(1).max(200)).min(1).max(20),
-  currency: z.string().regex(/^[A-Z]{3}$/).optional(),
-});
-const associationSchema = z.object({
-  reportYear,
-  invoiceId: z.string().regex(/^\d+$/).max(30),
-  dealId: z.string().regex(/^\d+$/).max(30),
-});
-
-async function authorized(request: NextRequest) {
-  return verifySessionToken(request.cookies.get(SPARK_SESSION_COOKIE)?.value, "spark");
-}
-
-function editableCatalog(catalog: Awaited<ReturnType<typeof fetchHubSpotPropertyCatalog>>, objectType: keyof typeof objectTypes, owners = new Map<string, string>()) {
-  return Object.fromEntries(editableHygieneProperties
-    .filter((name) => objectType === "Deal" || !dealOnlyProperties.has(name))
-    .filter((name) => objectType === "Invoice" || name !== "hs_invoice_status")
-    .map((name) => {
-    const property = catalog.find((item) => item.name === name);
-    return [name, {
-      label: name === "closedate" ? "Kapanış tarihi" : name === "hubspot_owner_id" ? "Owner" : name === "amount" ? "Tutar" : property?.label ?? name,
-      kind: name === "closedate" ? "date" : name === "amount" ? "number" : "enum",
-      multiple: property?.fieldType === "checkbox",
-      options: name === "hubspot_owner_id"
-        ? Array.from(owners, ([value, label]) => ({ label, value })).sort((a, b) => a.label.localeCompare(b.label, "tr-TR"))
-        : property?.options
-        ?.filter((option) => !option.hidden)
-        .filter((option) => name !== "hs_invoice_status" || option.value === "paid")
-        .map(({ label, value }) => ({ label, value })) ?? [],
-    }];
-  }));
-}
-
 export async function GET(request: NextRequest) {
-  if (!(await authorized(request))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await hasSparkSession(request.cookies))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const limit = await rateLimit(`spark-hygiene-options:${getClientIp(request)}`, 20, 10 * 60 * 1000);
   if (!limit.allowed) return NextResponse.json(
     { error: limit.unavailable ? "Servis geçici olarak kullanılamıyor." : "Çok fazla istek." },
@@ -120,16 +65,17 @@ export async function GET(request: NextRequest) {
         Order: editableCatalog(orders, "Order"),
       },
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "HubSpot seçenekleri okunamadı." },
+      { error: "HubSpot seçenekleri okunamadı." },
       { status: 503 },
     );
   }
 }
 
 export async function POST(request: NextRequest) {
-  if (!(await authorized(request))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (isForeignWrite(request)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!(await hasSparkSession(request.cookies))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const limit = await rateLimit(`spark-hygiene-association:${getClientIp(request)}`, 40, 10 * 60 * 1000);
   if (!limit.allowed) return NextResponse.json(
     { error: limit.unavailable ? "Servis geçici olarak kullanılamıyor." : "Çok fazla bağlantı isteği." },
@@ -137,7 +83,7 @@ export async function POST(request: NextRequest) {
   );
 
   try {
-    const parsed = associationSchema.safeParse(await request.json());
+    const parsed = associationSchema.safeParse(await readJson(request));
     if (!parsed.success) return NextResponse.json({ error: "Geçersiz Invoice veya Deal." }, { status: 400 });
 
     const { invoiceId, dealId } = parsed.data;
@@ -167,73 +113,17 @@ export async function POST(request: NextRequest) {
       throw new Error("Deal bağlantısı HubSpot'tan doğrulanamadı. Veriyi yenileyip kontrol edin.");
     }
     return NextResponse.json({ ok: true, invoiceId, dealId });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Invoice Deal'e bağlanamadı." },
+      { error: "Invoice Deal'e bağlanamadı." },
       { status: 503 },
     );
   }
 }
 
-type Update = z.infer<typeof updateSchema>;
-type RecordRef = Update["records"][number];
-type Outcome = Pick<RecordRef, "objectType" | "id">;
-
-function conflictReason(change: Update, record: RecordRef, row: HubSpotObject, stages: StageMap, cancelled?: string): HygieneReason | null {
-  const p = row.properties;
-  const { property, reportYear: year } = change;
-  if (record.objectType === "Invoice") {
-    if (!cancelled || !isIncludedInvoice(row, cancelled)) return "excludedInvoice";
-    if (!isReportingYear(p.hs_invoice_date, year)) return "year";
-    if (property === "hs_invoice_status") {
-      if (p.hs_invoice_status === "paid") return "alreadyPaid";
-      return (p.hs_invoice_status ?? null) === record.expectedStatus ? null : "invoiceStatus";
-    }
-  } else if (record.objectType === "Order") {
-    if (!isHubSpotOpenOrder(row, stages)) return "inactiveOrder";
-    if (!isReportingYear(p.hs_processed_date, year)) return "year";
-  } else {
-    if (hubspotDealState(row, stages) !== "open"
-      || (p.hs_is_closed !== "false" && stages.get(p.dealstage ?? "")?.isClosed !== false)) return "inactiveDeal";
-    if (property === "closedate" && !p.closedate) return record.expectedDate === null ? null : "date";
-    if (!isReportingYear(p.closedate, year)) return "year";
-    if (property === "closedate") {
-      const sameOverdueDate = record.expectedDate && Date.parse(p.closedate!) === Date.parse(record.expectedDate)
-        && reportDateKey(new Date(p.closedate!)) < reportDateKey(new Date());
-      return sameOverdueDate ? null : "date";
-    }
-    if (property === "amount") {
-      if (p.deal_currency_code !== change.currency) return "currency";
-      const empty = parseHubSpotAmount(p.amount, "amount") === 0
-        && parseHubSpotAmount(p.amount_in_home_currency, "amount_in_home_currency") === 0;
-      return empty ? null : "amount";
-    }
-  }
-  return (p[property] ?? "").split(";").some(value => value.trim()) ? "changed" : null;
-}
-
-function matchesWrittenValue(change: Update, row: HubSpotObject, value: string, multiple: boolean) {
-  const actual = row.properties[change.property];
-  if (change.property === "amount") {
-    return row.properties.deal_currency_code === change.currency && !!actual?.trim() && Number(actual) === Number(value);
-  }
-  if (change.property === "closedate") {
-    return (actual && /^\d+$/.test(actual) ? Number(actual) : Date.parse(actual ?? "")) === Date.parse(value);
-  }
-  if (!multiple) return actual === value;
-  const tokens = new Set((actual ?? "").split(";").map(item => item.trim()).filter(Boolean));
-  const expected = new Set(change.values);
-  return tokens.size === expected.size && [...expected].every(item => tokens.has(item));
-}
-
-const eligibilityFields = {
-  Deal: ["closedate", "dealstage", "hs_is_closed", "hs_is_closed_won"],
-  Order: ["hs_processed_date", "hs_pipeline_stage"],
-  Invoice: ["hs_invoice_date", "status"],
-};
-
 export async function PATCH(request: NextRequest) {
-  if (!(await authorized(request))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (isForeignWrite(request)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!(await hasSparkSession(request.cookies))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const limit = await rateLimit(`spark-hygiene-write:${getClientIp(request)}`, 40, 10 * 60 * 1000);
   if (!limit.allowed) return NextResponse.json(
     { error: limit.unavailable ? "Servis geçici olarak kullanılamıyor." : "Çok fazla güncelleme isteği." },
@@ -241,7 +131,7 @@ export async function PATCH(request: NextRequest) {
   );
 
   try {
-    const parsed = updateSchema.safeParse(await request.json());
+    const parsed = updateSchema.safeParse(await readJson(request));
     if (!parsed.success) return NextResponse.json({ error: "Geçersiz güncelleme." }, { status: 400 });
 
     const uniqueObjectTypes = Array.from(new Set(parsed.data.records.map((record) => record.objectType)));

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { updateSalesRep, setSalesRepActive, deleteSalesRep } from "@/lib/presales/adminActions";
+import { updateSalesRep, setSalesRepActive, deleteSalesRep } from "@/lib/presales/actions/directory";
 import { Badge, Card, inputClass, labelClass, buttonPrimaryClass, buttonSecondaryClass } from "../../_components/ui";
 import { SubmitButton } from "../../_components/SubmitButton";
 

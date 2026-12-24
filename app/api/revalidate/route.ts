@@ -1,3 +1,4 @@
+import { hasBearerToken, matchesSecret } from "@/lib/server/secrets";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { CHAT_CACHE_TAG } from "@/lib/getChatContext";
@@ -5,9 +6,10 @@ import { LINKEDIN_CACHE_TAG } from "@/lib/linkedin";
 import { SORO_CACHE_TAG } from "@/lib/soro";
 
 export async function POST(req: NextRequest) {
-  const secret = req.nextUrl.searchParams.get("secret");
+  const secret = process.env.REVALIDATE_SECRET;
 
-  if (secret !== process.env.REVALIDATE_SECRET) {
+  // Keep existing Sanity hooks working during migration to a private header.
+  if (!hasBearerToken(req, secret) && !matchesSecret(req.nextUrl.searchParams.get("secret"), secret)) {
     return NextResponse.json({ error: "Invalid secret" }, { status: 401 });
   }
 

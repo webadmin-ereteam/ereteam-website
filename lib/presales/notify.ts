@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { escapeHtml, stripNewlines } from "./escapeHtml";
+import { escapeHtml, stripNewlines } from "@/lib/server/escapeHtml";
 
 const APP_BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 

@@ -1,7 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import {
   Check,
@@ -19,10 +18,10 @@ import {
   Lock,
   FileSignature,
 } from "lucide-react";
-import { prisma } from "@/lib/presales/db";
+import { prisma } from "@/lib/server/db";
 import { findCurrentStage } from "@/lib/presales/stageProgress";
 import { isJourneyLinkActive } from "@/lib/presales/journeyLink";
-import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/presales/session";
+import { hasCurrentAdminSession } from "@/lib/presales/adminSession";
 import { saveSurveyDraft, submitSurveyResponses } from "./actions";
 import { SurveyAnswerForm } from "./SurveyAnswerForm";
 import { SubmitButton } from "../../_components/SubmitButton";
@@ -127,7 +126,7 @@ export default async function CustomerJourneyPage({ params }: { params: Promise<
   // Skipped when the request carries a valid admin session cookie, so an
   // admin previewing the link (the "Müşteri sayfasını aç" button, or just
   // opening it themselves to check) never counts as a customer view.
-  const isAdminPreview = await verifySessionToken((await cookies()).get(SESSION_COOKIE_NAME)?.value);
+  const isAdminPreview = await hasCurrentAdminSession();
   if (!isAdminPreview) {
     try {
       await prisma.journey.update({

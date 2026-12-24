@@ -1,11 +1,13 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import Link from "next/link";
-import { prisma } from "@/lib/presales/db";
-import { createProspectAndJourney } from "@/lib/presales/adminActions";
+import { prisma } from "@/lib/server/db";
+import { createProspectAndJourney } from "@/lib/presales/actions/journeys";
 import { Card, PageHeader, inputClass, labelClass, buttonPrimaryClass } from "../../../_components/ui";
 import { SubmitButton } from "../../../_components/SubmitButton";
 import { FileSizeInput } from "../../../_components/FileSizeInput";
 
 export default async function NewProspectPage() {
+  await requireAdminPage();
   const salesReps = await prisma.salesRep.findMany({ where: { isActive: true }, orderBy: { name: "asc" } });
   const technicalLeads = await prisma.technicalLead.findMany({ where: { isActive: true }, orderBy: { name: "asc" } });
   const products = await prisma.product.findMany({ where: { isActive: true }, orderBy: { name: "asc" } });

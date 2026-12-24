@@ -1,6 +1,6 @@
 import { measured } from "@/lib/operations/traffic";
 import { Prisma } from "@/lib/generated/prisma/client";
-import { prisma } from "@/lib/presales/db";
+import { prisma } from "@/lib/server/db";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { collectSparkReports } from "./collector";

@@ -1,9 +1,11 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import { getAdminUsername } from "@/lib/presales/auth";
-import { updateAdminCredentials, revokeAllSessions } from "@/lib/presales/adminActions";
+import { updateAdminCredentials, revokeAllSessions } from "@/lib/presales/actions/account";
 import { Card, PageHeader, inputClass, labelClass, buttonPrimaryClass, buttonSecondaryClass } from "../../_components/ui";
 import { SubmitButton } from "../../_components/SubmitButton";
 
 export default async function AdminAccountPage() {
+  await requireAdminPage();
   const username = await getAdminUsername();
 
   return (

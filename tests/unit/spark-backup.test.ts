@@ -9,7 +9,7 @@ const m = vi.hoisted(() => ({
   Missing: class extends Error {}, head: vi.fn(), get: vi.fn(), put: vi.fn(), query: vi.fn(), release: vi.fn(), tx: vi.fn(), read: vi.fn(), fetch: vi.fn(),
 }));
 vi.mock("@vercel/blob", () => ({ BlobNotFoundError: m.Missing, head: m.head, get: m.get, put: m.put }));
-vi.mock("@/lib/presales/db", () => ({
+vi.mock("@/lib/server/db", () => ({
   prisma: { $queryRaw: m.query, $executeRaw: m.release, $transaction: m.tx, sparkDashboardSnapshot: { findMany: m.read } },
 }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn, revalidateTag: vi.fn() }));

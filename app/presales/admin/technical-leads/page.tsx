@@ -1,9 +1,11 @@
-import { prisma } from "@/lib/presales/db";
+import { requireAdminPage } from "@/lib/presales/adminSession";
+import { prisma } from "@/lib/server/db";
 import { Card, PageHeader } from "../../_components/ui";
 import { TechnicalLeadRow } from "./TechnicalLeadRow";
 import { NewTechnicalLeadForm } from "./NewTechnicalLeadForm";
 
 export default async function TechnicalLeadsAdminPage() {
+  await requireAdminPage();
   const technicalLeads = await prisma.technicalLead.findMany({ orderBy: { createdAt: "asc" } });
 
   return (

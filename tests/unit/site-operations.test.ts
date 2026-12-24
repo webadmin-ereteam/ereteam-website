@@ -10,7 +10,7 @@ import { estimate } from "@/lib/operations/traffic";
 const mock = vi.hoisted(() => ({
   chat: vi.fn(), source: vi.fn(), fetch: vi.fn(), write: vi.fn(), usage: vi.fn(), verify: vi.fn(),
 }));
-vi.mock("@/lib/presales/session", () => ({ verifySessionToken: mock.verify, createSessionToken: async () => "internal" }));
+vi.mock("@/lib/server/session", () => ({ verifySessionToken: mock.verify, createSessionToken: async () => "internal" }));
 vi.mock("@/lib/website/site-chat", () => ({ serveSiteChat: mock.chat }));
 vi.mock("@/lib/soro", () => ({ checkArticleSource: mock.source }));
 vi.mock("@/lib/operations/state", async importOriginal => ({

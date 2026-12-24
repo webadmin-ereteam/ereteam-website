@@ -2,8 +2,7 @@ import { google } from "googleapis";
 import { Readable } from "node:stream";
 import { DOCUMENT_TYPE_FOLDER } from "./documentTypes";
 import { ssrfSafeFetch } from "./ssrfGuard";
-
-const ALLOWED_LOGO_MIME_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+import { LogoInputError, readLogo } from "./logo";
 
 function getDriveClient() {
   const rawKey = process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
@@ -282,54 +281,27 @@ export async function uploadLogoFromUrl(params: {
   try {
     parsed = new URL(params.sourceUrl);
   } catch {
-    throw new Error("Geçerli bir link değil.");
+    throw new LogoInputError("Geçerli bir link değil.");
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new Error("Sadece http(s) linkleri desteklenir.");
+    throw new LogoInputError("Sadece http(s) linkleri desteklenir.");
   }
 
-  // A raw fetch() failure (DNS lookup failed, connection refused, TLS error,
-  // timeout — anything network-level) throws a bare `TypeError: fetch
-  // failed`, not a clean Error a user should ever see directly: left
-  // uncaught, it crashes the whole Server Action into Next's generic
-  // "Application error" screen instead of a message that says what actually
-  // went wrong. AbortSignal.timeout so a server that never responds doesn't
-  // hang the request indefinitely either.
-  let res: Response;
+  let logo: Awaited<ReturnType<typeof readLogo>>;
+  let fileName: string;
   try {
-    res = await ssrfSafeFetch(parsed, { signal: AbortSignal.timeout(10_000) });
+    const res = await ssrfSafeFetch(parsed, { signal: AbortSignal.timeout(10_000) });
+    logo = await readLogo(res, params.maxBytes);
+    fileName = decodeURIComponent(parsed.pathname.split("/").pop() || "logo") || "logo";
   } catch (err) {
-    if (err instanceof Error && (err.message === "Bu adrese erişilemiyor." || err.message === "Adres çözümlenemedi.")) {
-      throw err;
-    }
-    const timedOut = err instanceof Error && err.name === "TimeoutError";
-    throw new Error(
-      timedOut
+    if (err instanceof LogoInputError) throw err;
+    throw new LogoInputError(
+      err instanceof Error && err.name === "TimeoutError"
         ? "Link zaman aşımına uğradı — sunucu yanıt vermedi. Dosya olarak yüklemeyi deneyebilirsin."
         : "Link'ten görsel alınamadı — adresi kontrol et ya da dosya olarak yükle."
     );
   }
-  if (!res.ok) {
-    throw new Error(`Link'ten dosya alınamadı (HTTP ${res.status}).`);
-  }
-
-  const contentType = (res.headers.get("content-type") ?? "").split(";", 1)[0].trim().toLowerCase();
-  if (!ALLOWED_LOGO_MIME_TYPES.includes(contentType)) {
-    throw new Error("Link PNG, JPG, WebP veya GIF görseline işaret etmeli.");
-  }
-
-  const contentLength = Number(res.headers.get("content-length") ?? "0");
-  if (contentLength > params.maxBytes) {
-    throw new Error("Görsel çok büyük.");
-  }
-
-  const buffer = Buffer.from(await res.arrayBuffer());
-  if (buffer.byteLength > params.maxBytes) {
-    throw new Error("Görsel çok büyük.");
-  }
-
-  const fileName = decodeURIComponent(parsed.pathname.split("/").pop() || "logo") || "logo";
-  return uploadLogoBufferToDrive({ buffer, mimeType: contentType, fileName });
+  return uploadLogoBufferToDrive({ ...logo, fileName });
 }
 
 // Moves a file to Drive's trash (recoverable there, not a hard delete) — used

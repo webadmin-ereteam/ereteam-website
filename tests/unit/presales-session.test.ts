@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createSessionToken, getSessionPayload, verifySessionToken } from "@/lib/presales/session";
+import { createSessionToken, getSessionPayload, verifySessionToken } from "@/lib/server/session";
 
 describe("signed sessions", () => {
   beforeEach(() => {
@@ -14,8 +14,8 @@ describe("signed sessions", () => {
   });
 
   it("rejects tampered tokens", async () => {
-    const token = await createSessionToken(1234);
+    const token = await createSessionToken(1234, "presales");
     const [payload, signature] = token.split(".");
-    await expect(verifySessionToken(`${payload}x.${signature}`)).resolves.toBe(false);
+    await expect(verifySessionToken(`${payload}x.${signature}`, "presales")).resolves.toBe(false);
   });
 });

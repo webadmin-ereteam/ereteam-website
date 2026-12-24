@@ -4,7 +4,7 @@ import { PATCH } from "@/app/api/spark/hygiene/route";
 import { resultRows } from "@/lib/spark/hygieneResults";
 
 const mocks = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn() }));
-vi.mock("@/lib/presales/session", () => ({ verifySessionToken: async () => true }));
+vi.mock("@/lib/server/session", () => ({ verifySessionToken: async () => true }));
 vi.mock("@/lib/rateLimit", () => ({ getClientIp: () => "test", rateLimit: async () => ({ allowed: true }) }));
 vi.mock("@/lib/spark/hubspot", async importOriginal => ({
   ...await importOriginal<typeof import("@/lib/spark/hubspot")>(),

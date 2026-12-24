@@ -1,13 +1,15 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { prisma } from "@/lib/presales/db";
-import { upsertStageDefinition, renameStageTemplate } from "@/lib/presales/adminActions";
+import { prisma } from "@/lib/server/db";
+import { upsertStageDefinition, renameStageTemplate } from "@/lib/presales/actions/stageTemplates";
 import { Card, PageHeader, inputClass, labelClass, buttonPrimaryClass, buttonSecondaryClass } from "../../../_components/ui";
 import { SubmitButton } from "../../../_components/SubmitButton";
 import { StageDefinitionsList } from "../StageDefinitionsList";
 
 export default async function StageTemplateEditorPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
   const template = await prisma.stageTemplate.findUnique({
     where: { id },

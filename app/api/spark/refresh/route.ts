@@ -1,18 +1,18 @@
+import { isForeignWrite } from "@/lib/server/request";
 import { NextRequest, NextResponse } from "next/server";
-import { verifySessionToken } from "@/lib/presales/session";
+import { hasSparkSession } from "@/lib/spark/session";
 import { refreshSparkData } from "@/lib/spark/cache";
 
 export const maxDuration = 240;
 export const dynamic = "force-dynamic";
 
-const SPARK_SESSION_COOKIE = "spark_session";
 let refreshInFlight: Promise<
   Awaited<ReturnType<typeof refreshSparkData>>
 > | null = null;
 
 export async function POST(request: NextRequest) {
-  const session = request.cookies.get(SPARK_SESSION_COOKIE)?.value;
-  if (!(await verifySessionToken(session, "spark"))) {
+  if (isForeignWrite(request)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!(await hasSparkSession(request.cookies))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

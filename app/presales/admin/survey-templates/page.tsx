@@ -1,10 +1,12 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import Link from "next/link";
-import { prisma } from "@/lib/presales/db";
-import { createSurveyTemplate, duplicateSurveyTemplate, deleteSurveyTemplate } from "@/lib/presales/adminActions";
+import { prisma } from "@/lib/server/db";
+import { createSurveyTemplate, duplicateSurveyTemplate, deleteSurveyTemplate } from "@/lib/presales/actions/surveys";
 import { Badge, Card, PageHeader, inputClass, labelClass, buttonPrimaryClass, buttonSecondaryClass } from "../../_components/ui";
 import { SubmitButton } from "../../_components/SubmitButton";
 
 export default async function SurveyTemplatesAdminPage() {
+  await requireAdminPage();
   const templates = await prisma.surveyTemplate.findMany({
     include: { _count: { select: { items: true } } },
     orderBy: { createdAt: "desc" },

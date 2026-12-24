@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, FileText, Download } from "lucide-react";
-import { prisma } from "@/lib/presales/db";
+import { prisma } from "@/lib/server/db";
 import { decodeOptions } from "@/lib/presales/surveyOptions";
 import { isJourneyLinkActive } from "@/lib/presales/journeyLink";
 

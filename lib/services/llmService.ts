@@ -58,7 +58,7 @@ export async function generateChatResponse(
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    console.error("LLM API error:", JSON.stringify(data));
+    console.error("LLM API error:", res.status);
     const retryAfter = Number(res.headers.get("retry-after"));
     throw new LlmApiError(
       data.error?.message || "LLM error",

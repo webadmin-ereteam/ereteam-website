@@ -4,12 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarDays, Check, Copy, ExternalLink, Eye, FileCheck2, FileSignature, Link2, Package, UserCog, UserRound, XCircle, Zap } from "lucide-react";
-import {
-  bulkAssignSalesRep,
-  bulkSetJourneyArchived,
-  bulkSetJourneyLinkDisabled,
-  bulkSetJourneyStatus,
-} from "@/lib/presales/adminActions";
+import { bulkAssignSalesRep, bulkSetJourneyArchived, bulkSetJourneyLinkDisabled, bulkSetJourneyStatus } from "@/lib/presales/actions/journeys";
 import { JOURNEY_STATUSES, JOURNEY_STATUS_LABELS } from "@/lib/presales/journeyStatus";
 import { Card, buttonSecondaryClass, inputClass } from "../_components/ui";
 

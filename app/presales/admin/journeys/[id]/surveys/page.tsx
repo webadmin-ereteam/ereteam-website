@@ -1,7 +1,8 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/presales/db";
-import { sendSurveyInstance, deleteSurveyInstance } from "@/lib/presales/adminActions";
+import { prisma } from "@/lib/server/db";
+import { sendSurveyInstance, deleteSurveyInstance } from "@/lib/presales/actions/surveys";
 import { Badge, Card, buttonPrimaryClass, buttonSecondaryClass } from "../../../../_components/ui";
 import { SubmitButton } from "../../../../_components/SubmitButton";
 
@@ -12,6 +13,7 @@ const SURVEY_STATUS_BADGE: Record<string, "gray" | "amber" | "green"> = {
 };
 
 export default async function JourneySurveysTab({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
   const journey = await prisma.journey.findUnique({
     where: { id },

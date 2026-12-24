@@ -43,7 +43,9 @@ export default async function AdminLoginPage({
             <label className={labelClass}>Şifre</label>
             <input name="password" type="password" required className={`${inputClass} w-full`} />
           </div>
-          {searchParams.error === "locked" ? (
+          {searchParams.error === "unavailable" ? (
+            <p className="text-sm text-red-600">Giriş geçici olarak kullanılamıyor. Lütfen biraz sonra tekrar dene.</p>
+          ) : searchParams.error === "locked" ? (
             <p className="text-sm text-red-600">
               Çok fazla başarısız deneme yapıldı. Yaklaşık {searchParams.retry ?? "birkaç"} dakika sonra
               tekrar dene.

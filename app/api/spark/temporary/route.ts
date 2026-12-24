@@ -1,6 +1,7 @@
+import { isForeignWrite } from "@/lib/server/request";
 import { gzipSync } from "node:zlib";
 import type { NextRequest } from "next/server";
-import { verifySessionToken } from "@/lib/presales/session";
+import { hasSparkSession } from "@/lib/spark/session";
 import { readSparkIndex } from "@/lib/spark/cache";
 import { collectSparkReports } from "@/lib/spark/collector";
 import { reportDateKey } from "@/lib/spark/time";
@@ -26,8 +27,8 @@ async function collect() {
 }
 
 export async function POST(request: NextRequest) {
-  const session = request.cookies.get("spark_session")?.value;
-  if (!(await verifySessionToken(session, "spark"))) return fail(401, "Oturum süresi doldu.");
+  if (isForeignWrite(request)) return fail(403, "Geçersiz istek.");
+  if (!(await hasSparkSession(request.cookies))) return fail(401, "Oturum süresi doldu.");
   if (request.headers.get("X-Spark-Report") !== "temporary") return fail(403, "Geçersiz istek.");
 
   // A healthy store must use the usual persisted snapshots and distributed refresh lease.

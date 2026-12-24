@@ -52,7 +52,7 @@ admin UI without a deploy.
 | **Postgres on Neon** (hosted, not local) | Prospects need a real link that works from any machine — this can't be stuck on one laptop. Same SQL dialect as the eventual AWS target. |
 | **Prisma ORM 7** (driver adapters, `prisma-client` generator) | Typed queries/migrations; the schema reshapes often (stages, questions) so migrations matter. |
 | **Google Drive** for file storage | Reuses existing Workspace infra so staff can browse uploads directly. **Configured** — credentials live in `.env.local` (`GOOGLE_SERVICE_ACCOUNT_KEY`, base64-encoded service account JSON; `GOOGLE_DRIVE_ROOT_FOLDER_ID`, a Shared Drive id). The first upload for a journey auto-creates its folder under that root, named identically to `Journey.name` ("Firma - Ürün - Tarih"); every later upload for that journey reuses the same folder. Inside it, documents are further sorted into type-named subfolders — see "Document types & Drive folder structure" below. |
-| **Signed session cookie** via `middleware.ts` | One shared username/password for the small internal team, entered on a real login page (`/presales/login`) instead of the browser's native Basic-Auth prompt — see "Admin login" below. Upgradeable to per-staff auth later without a schema change. |
+| **Signed session cookie** via `proxy.ts` | One shared username/password for the small internal team, entered on a real login page (`/presales/login`) instead of the browser's native Basic-Auth prompt — see "Admin login" below. Upgradeable to per-staff auth later without a schema change. |
 | **Groq (`openai/gpt-oss-20b`)** | Shared through `lib/services/llmService.ts` with the marketing site's chat widget. |
 | **Gmail SMTP** (`nodemailer`) for sales-rep notifications | Resend (already used for the marketing site's lead form) needs a verified sending domain before it'll deliver to real inboxes — see "Email delivery" below. Gmail SMTP as a real Workspace mailbox + app password works today with no domain verification step. |
 | **SheetJS (`xlsx`, installed from SheetJS's own CDN, not the stale npm package)** | Client-side Excel generation/parsing for bulk question import and the sample-template download; server-side reuse for the survey-answer export/archive. |
@@ -141,7 +141,7 @@ documents with real foreign keys), which fits Postgres, not schemaless documents
   Stages always progress **strictly in order**: only the single derived "current"
   stage (`lib/presales/stageProgress.ts` — the first stage, in order, that isn't
   completed/skipped) can be advanced, via `completeCurrentStage` in
-  `lib/presales/adminActions.ts`, which also refuses to advance past a stage that
+  `lib/presales/actions/`, which also refuses to advance past a stage that
   still has a survey sent-but-not-answered. There is no free-form status picker
   and no way to activate a later stage while earlier ones are open — a case that
   genuinely needs a different flow is built that way directly (reorder or hide
@@ -224,9 +224,9 @@ uploads everything or nothing — never leaves an orphaned partial upload in Dri
 ```
 prisma/schema.prisma, prisma/migrations/**, prisma/seed.ts, prisma.config.ts
 
-lib/presales/db.ts               Prisma client singleton
-lib/presales/auth.ts             getEffectiveAdminCredentials() — used by the login page + account settings page
-lib/presales/session.ts          signs/verifies the admin session cookie (Web Crypto, no DB access — middleware-safe)
+lib/server/db.ts               Prisma client singleton
+lib/presales/auth.ts             verifyAdminPassword() and getAdminUsername() — used by the login page + account settings page
+lib/server/session.ts          signs/verifies the admin session cookie (Web Crypto, no DB access — middleware-safe)
 lib/presales/sessionActions.ts   loginAdmin / logoutAdmin Server Actions
 lib/presales/tokens.ts           no-login access token generation
 lib/presales/drive.ts            Google Drive upload wrapper (creates/reuses the journey folder + type subfolders);
@@ -237,7 +237,7 @@ lib/presales/drive.ts            Google Drive upload wrapper (creates/reuses the
                                   handle linking an already-existing Drive file instead of uploading one (see below)
 lib/presales/documentTypes.ts    Document type list/labels + their Drive subfolder names
 lib/presales/notify.ts           Gmail SMTP email to sales rep on customer actions
-lib/presales/adminActions.ts     all admin Server Actions (create/update/reorder/assign/...)
+lib/presales/actions/     all admin Server Actions (create/update/reorder/assign/...)
 lib/presales/adminChatContext.ts builds a text dump of the DB for the admin chatbot
 lib/presales/stageProgress.ts    derives the single "current" stage from ordered stage list
 lib/presales/journeyLink.ts      derives whether the customer link is effectively active
@@ -250,7 +250,7 @@ lib/presales/dateRangePresets.ts DATE_RANGE_PRESETS + resolveDateRangePreset() �
 lib/presales/formatDate.ts       formatDisplayDate() — shared "-" fallback for null dates
 lib/generated/prisma/**          generated Prisma client (gitignored, regenerate with `npx prisma generate`)
 
-middleware.ts                    session-cookie gate for /presales/admin/** and /api/presales/admin/**
+proxy.ts                    session-cookie gate for /presales/admin/** and /api/presales/admin/**
 
 app/presales/login/page.tsx      admin login form (posts to loginAdmin)
 app/presales/_components/**      shared UI atoms, QuestionListEditor, DragReorderList, SubmitButton, FileSizeInput
@@ -437,7 +437,7 @@ first. Same fix applied to sales reps/technical leads/products, which had the
 same gap.
 
 **Company logo** (`uploadCompanyLogo`/`removeCompanyLogo` in
-`lib/presales/adminActions.ts`, `uploadLogoToDrive()`/`trashDriveFile()` in
+`lib/presales/actions/`, `uploadLogoToDrive()`/`trashDriveFile()` in
 `lib/presales/drive.ts`): an optional image, settable either right on "Yeni
 Prospect" alongside the rest of the intake info, or later from a journey's
 Ayarlar tab, where "Kaldır" removes it again (clears `Prospect.logoDriveFileId`/
@@ -660,7 +660,7 @@ multi-select journeys and, from the bulk-action bar that appears, change
 Durum, reassign Satışçı, toggle Müşteri Linki, or archive/unarchive — all in
 one call across the whole selection (`bulkSetJourneyStatus`/
 `bulkAssignSalesRep`/`bulkSetJourneyLinkDisabled`/`bulkSetJourneyArchived` in
-`lib/presales/adminActions.ts`); each bulk action flashes a "✓ N journey's..."
+`lib/presales/actions/`); each bulk action flashes a "✓ N journey's..."
 confirmation line in the bulk bar once it actually finishes, not just a
 generic "Uygulanıyor..." spinner. Reassigning a sales rep (single or bulk)
 also revalidates the customer's own page (`/presales/j/[token]`), so the
@@ -842,54 +842,23 @@ notification failure must never block their submission).
 
 ## Admin login
 
-A real login page at `/presales/login` (not the browser's native Basic-Auth
-prompt — that was the original v1 gate and the UX was rough: no branding, no
-logout, credentials cached indefinitely by the browser). How it works:
-
-- **Login** (`loginAdmin` in `lib/presales/sessionActions.ts`): first checks
-  `checkLoginLock()` (`lib/presales/loginRateLimit.ts`) — if the shared login
-  is currently locked out from repeated failures, it redirects straight back
-  with `?error=locked&retry=<minutes>` without even checking the password.
-  Otherwise it checks the submitted username/password via
-  `verifyAdminPassword()` (`lib/presales/auth.ts` — reads the singleton
-  `AdminCredential` DB row, or falls back to `ADMIN_BASIC_USER`/
-  `ADMIN_BASIC_PASS` if that row doesn't exist yet), records the result
-  (`recordLoginResult`), and on success signs a session token
-  (`lib/presales/session.ts`) and sets it as an HttpOnly cookie
-  (`presales_admin_session`, 7-day expiry), then redirects to wherever the
-  visitor was headed (`?next=`). On failure it redirects back with `?error=1`.
-- **Password storage** (`lib/presales/passwordHash.ts`): `AdminCredential.password`
-  is a scrypt hash (`<16-byte salt hex>:<64-byte key hex>`), never the raw
-  value, compared with `crypto.timingSafeEqual`. `verifyPassword()` detects
-  the hash format and falls back to a constant-time *direct* compare for two
-  cases that can't be hashed: a DB row saved before hashing existed, and the
-  `ADMIN_BASIC_PASS` env-var fallback (there's nowhere durable to keep a salt
-  for a value re-read fresh from the environment on every call).
-- **Rate limiting** (`lib/presales/loginRateLimit.ts`, singleton
-  `AdminLoginAttempt` row): 6 consecutive failures locks the shared login for
-  10 minutes. Global, not per-IP/per-user — there's exactly one shared login
-  for the whole team, so one counter is enough and needed no new
-  infrastructure (Redis/Upstash) beyond the Postgres already used everywhere
-  else. A success resets the counter; a lock that already expired doesn't
-  carry its old count into the next attempt.
-- **Gate** (`middleware.ts`): only ever checks that cookie's signature and
-  expiry (`verifySessionToken`) — no DB call at all. This is why it can run
-  in the Edge Runtime with zero special-casing: the token is signed with
-  HMAC-SHA256 via Web Crypto (`crypto.subtle`, available in both Edge and
-  Node), keyed by `ADMIN_SESSION_SECRET`. Missing/invalid/expired cookie →
-  redirect to `/presales/login?next=<original path>` for page requests, or a
-  plain 401 JSON for `/api/presales/admin/**` requests.
-- **Logout** (`logoutAdmin`): clears the cookie, redirects to the login page.
-  A "Çıkış Yap" button lives at the bottom of `AdminNav.tsx`.
-- **Changing the login** (`/presales/admin/account`): shows the current
-  username (never the password — there's nothing to show anymore once it's
-  hashed) and lets you change either. The password field is optional: left
-  blank, the existing hash is untouched, so changing just the username
-  doesn't force a password reset too. Saving writes to the same
-  `AdminCredential` row, effective immediately (no redeploy). This does
-  **not** invalidate already-issued session cookies (they're signed
-  independently of the password) — change `ADMIN_SESSION_SECRET` instead if
-  you need to force every open session to log out at once.
+- The login action reserves one of six attempts in the current ten-minute
+  PostgreSQL window before checking credentials. The Presales counter is
+  independent. A failed counter or credential read pauses new logins.
+- The database credential uses scrypt. Environment credentials apply only when
+  the query succeeds and finds no row. A successful login signs the exact
+  credential version read for password verification and resets the counter.
+- The HttpOnly cookie lasts seven days. New cookies carry the Presales audience.
+  Older unscoped cookies remain valid until expiry if the credential version
+  matches. Cookies issued for another product are rejected.
+- The proxy handles early redirects. Every admin page, action and private API
+  also checks the current database version. Pages share this read within a
+  render. Changing the login or revoking all sessions changes the version.
+  Normal logout removes only the current browser cookie.
+- Server Actions live in lib/presales/actions, grouped by feature. Journey
+  creation writes the prospect and ordered stages together. Stage and survey
+  edits must match their parent. Remote logo requests pin validated addresses
+  for each redirect, limit the decoded stream and check the file signature.
 
 ## Security hardening (from a full review — see git log around this section)
 
@@ -900,7 +869,7 @@ A full pass turned up a handful of gaps beyond login (covered above). Fixed:
   restricts scripts/styles/fonts, so nothing here risks breaking the
   marketing site's third-party embeds like HubSpot or CookieYes).
   `X-Frame-Options: DENY` + `Content-Security-Policy: frame-ancestors 'none'`
-  scoped specifically to `/presales/:path*` — both the admin login and the
+  on `/presales/:path*` — both the admin login and the
   no-login customer survey link take sensitive input (a password, or real
   business answers) that clickjacking via an invisible iframe overlay could
   target. `poweredByHeader: false` drops the `X-Powered-By: Next.js` header.
@@ -972,13 +941,8 @@ four Low findings. All fixed:
   internal address doesn't slip through either. Verified against
   `127.0.0.1`, `169.254.169.254`, `localhost`, `10.0.0.5`, `192.168.1.1`,
   and `::1` (all rejected) and a real external image URL (still works).
-  **Known residual gap, accepted as reasonable for an admin-only, login-gated
-  feature**: no protection against DNS rebinding — the address is validated
-  at check-time, but `fetch()` re-resolves the hostname itself when it
-  actually connects, leaving a narrow TOCTOU window. Closing that fully
-  would mean pinning the validated IP for the actual TCP connection via a
-  custom `undici` dispatcher, judged more complexity than this surface
-  currently warrants.
+  The December update pins the reviewed addresses on the connection itself
+  and validates the destination again after each redirect.
 - **Unrestricted file upload (MIME spoofing), Medium**
   (`app/presales/j/[token]/actions.ts`, customer survey file answers): the
   MIME allowlist checked `file.type`, which is client-supplied and
@@ -996,7 +960,7 @@ four Low findings. All fixed:
   `err.message` straight to the client — any unhandled exception (a Prisma
   error, a Groq API error body) went out verbatim. Now logged server-side
   only; the client gets a fixed generic message.
-- **No server-side session revocation, Low** (`lib/presales/session.ts`,
+- **No server-side session revocation, Low** (`lib/server/session.ts`,
   `AdminCredential.sessionEpoch`): the session token was a bare
   `{exp}` HMAC payload with no reference to anything revocable — a stolen
   token stayed valid for its full 7-day life regardless of logout, and
@@ -1006,7 +970,7 @@ four Low findings. All fixed:
   change in `updateAdminCredentials`, or explicitly via the new
   `revokeAllSessions` action / "Tüm Cihazlardan Çıkış Yap" button on the
   account page); every token now embeds the epoch active when it was
-  issued. `middleware.ts` is untouched and still does its fast, DB-free
+  issued. `proxy.ts` is untouched and still does its fast, DB-free
   signature+expiry check in the Edge Runtime (`verifySessionToken` — this
   is also *why* the epoch can't be checked there: Prisma's `pg` adapter
   needs a raw TCP socket, unavailable in Edge). The epoch check instead
@@ -1106,7 +1070,7 @@ but two people editing the *same* record within the same few seconds can clash:
 - **Drag-and-drop reorder**: if two people reorder the same stage/question list at
   the same time, the last write wins; the other person's browser shows the old
   order until they reload. No data loss, just a stale view.
-- **Document upload race**: `uploadDocument` (`lib/presales/adminActions.ts`) only
+- **Document upload race**: `uploadDocument` (`lib/presales/actions/`) only
   creates a journey's Drive folder if `journey.driveFolderId` is still null at the
   time of upload, then writes the new folder id back. Two *simultaneous* first
   uploads to the same journey can each see `null`, each create their own Drive

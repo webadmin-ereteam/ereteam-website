@@ -1,7 +1,7 @@
 import "server-only";
 
 import { measured } from "@/lib/operations/traffic";
-import { prisma } from "@/lib/presales/db";
+import { prisma } from "@/lib/server/db";
 
 export type RateLimitResult = {
   allowed: boolean;
@@ -38,10 +38,11 @@ export async function consumeRateLimitBucket(
 
   try {
     const query = database.$queryRaw<Array<{ count: number; expiresAtMs: number }>>`
-      WITH bounds AS (
+      WITH instant AS (SELECT clock_timestamp() AS now), bounds AS (
         SELECT
-          to_timestamp(floor(extract(epoch FROM clock_timestamp()) * 1000 / ${windowMs}) * ${windowMs} / 1000.0) AT TIME ZONE 'UTC' AS "windowStart",
-          to_timestamp((floor(extract(epoch FROM clock_timestamp()) * 1000 / ${windowMs}) * ${windowMs} + ${windowMs}) / 1000.0) AT TIME ZONE 'UTC' AS "expiresAt"
+          to_timestamp(floor(extract(epoch FROM instant.now) * 1000 / ${windowMs}) * ${windowMs} / 1000.0) AT TIME ZONE 'UTC' AS "windowStart",
+          to_timestamp((floor(extract(epoch FROM instant.now) * 1000 / ${windowMs}) * ${windowMs} + ${windowMs}) / 1000.0) AT TIME ZONE 'UTC' AS "expiresAt"
+        FROM instant
       )
       INSERT INTO "RateLimitBucket" ("key", "windowStart", "count", "expiresAt")
       SELECT ${key}, "windowStart", 1, "expiresAt" FROM bounds
@@ -60,7 +61,7 @@ export async function consumeRateLimitBucket(
     const retryAfterSeconds = Math.max(1, Math.ceil((bucket.expiresAtMs - Date.now()) / 1000));
     return { allowed: bucket.count <= limit, retryAfterSeconds };
   } catch (error) {
-    console.error("Distributed rate limiter unavailable:", error instanceof Error ? error.message : String(error));
+    console.error("Distributed rate limiter unavailable:", error instanceof Error ? error.name : "unknown");
     return { allowed: false, retryAfterSeconds: 60, unavailable: true };
   }
 }

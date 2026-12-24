@@ -1,7 +1,8 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, FileText, Download } from "lucide-react";
-import { prisma } from "@/lib/presales/db";
+import { prisma } from "@/lib/server/db";
 import { Badge, Card, PageHeader, buttonSecondaryClass } from "../../../../../_components/ui";
 import { decodeOptions } from "@/lib/presales/surveyOptions";
 
@@ -16,6 +17,7 @@ export default async function SurveyResultsPage({
 }: {
   params: Promise<{ id: string; surveyId: string }>;
 }) {
+  await requireAdminPage();
   const { id, surveyId } = await params;
   const survey = await prisma.surveyInstance.findFirst({
     where: { id: surveyId, journeyId: id },

@@ -1,7 +1,8 @@
+import { readJson } from "@/lib/server/request";
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
-import { escapeHtml, stripNewlines } from "@/lib/presales/escapeHtml";
+import { escapeHtml, stripNewlines } from "@/lib/server/escapeHtml";
 import { websiteLimit } from "@/lib/website/request-limit";
 
 const leadSchema = z.object({
@@ -15,7 +16,7 @@ const leadSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
-    const payload = leadSchema.safeParse(await req.json().catch(() => null));
+    const payload = leadSchema.safeParse(await readJson(req));
     if (!payload.success) return NextResponse.json({ error: "Invalid lead details" }, { status: 400 });
 
     const limit = await websiteLimit(req, "lead");

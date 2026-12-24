@@ -6,7 +6,7 @@ import { Card, buttonPrimaryClass } from "./_components/ui";
 
 // Without this boundary, any thrown error anywhere under /presales — most
 // commonly a Server Action's validation throw (`throw new Error("...")`,
-// used throughout adminActions.ts) — fell through to Next's built-in default
+// used throughout lib/presales/actions) — fell through to Next's built-in default
 // error UI: a bare "Application error: a server-side exception has occurred
 // (see the server logs for more information)" with nothing actionable for
 // whoever's actually looking at the screen. This shows the real message

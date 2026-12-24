@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ query: vi.fn(), release: vi.fn(), tx: vi.fn(), read: vi.fn(), collect: vi.fn(), invalidate: vi.fn(), write: vi.fn() }));
-vi.mock("@/lib/presales/db", () => ({ prisma: { $queryRaw: m.query, $executeRaw: m.release, $transaction: m.tx, sparkDashboardSnapshot: { findUnique: m.read } } }));
+vi.mock("@/lib/server/db", () => ({ prisma: { $queryRaw: m.query, $executeRaw: m.release, $transaction: m.tx, sparkDashboardSnapshot: { findUnique: m.read } } }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn, revalidateTag: m.invalidate }));
 vi.mock("@/lib/spark/collector", () => ({ collectSparkReports: m.collect }));
 import { refreshSparkData } from "@/lib/spark/cache";

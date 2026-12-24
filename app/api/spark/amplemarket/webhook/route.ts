@@ -1,24 +1,26 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { matchesSecret } from "@/lib/server/secrets";
+import { readJson } from "@/lib/server/request";
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/presales/db";
+import { prisma } from "@/lib/server/db";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { amplemarketOwnerEmail } from "@/lib/spark/amplemarketEvent";
 
 export const dynamic = "force-dynamic";
 
-const safeEqual = (a: string, b: string) => {
-  const left = Buffer.from(a); const right = Buffer.from(b);
-  return left.length === right.length && timingSafeEqual(left, right);
-};
 const string = (value: unknown) => typeof value === "string" ? value : undefined;
 const object = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 
 export async function POST(request: NextRequest) {
   const configured = process.env.AMPLEMARKET_WEBHOOK_SECRET || process.env.SPARK_CRON_SECRET;
   const supplied = request.nextUrl.searchParams.get("key") || request.headers.get("x-spark-webhook-secret") || "";
-  if (!configured || !safeEqual(supplied, configured)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!matchesSecret(supplied, configured)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const payload = await request.json() as Record<string, unknown>;
+  const input = await readJson(request, 4 * 1024 * 1024);
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return NextResponse.json({ error: "Invalid event" }, { status: 400 });
+  }
+  const payload = object(input);
   const emailMessage = object(payload.email_message);
   const stage = object(payload.sequence_stage);
   const sequence = object(payload.sequence);

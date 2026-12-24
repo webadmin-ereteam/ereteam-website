@@ -126,6 +126,12 @@ tokens carry a `spark` audience claim and Spark routes reject tokens without it,
 Presales session cookie replayed as `spark_session` never grants Spark access. The
 Spark login preserves the full `?year=` return target across session expiry.
 
+The dashboard checks its own session before accessing a report or backup.
+Every private API uses the same Spark session guard. Browser writes from
+other origins are rejected before processing. The CRM rules for interpreting
+and verifying changes live in lib/spark/hygienePolicy.ts. The route retains
+the HTTP contract and calls HubSpot only after validation.
+
 Spark allows six failed attempts per shared ten-minute window. Production uses
 the private `spark/v1/login-limit.json` counter throughout Neon outages and
 recovery. Conditional writes reserve an attempt before password verification.

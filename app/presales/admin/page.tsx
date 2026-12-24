@@ -1,6 +1,7 @@
+import { requireAdminPage } from "@/lib/presales/adminSession";
 import Link from "next/link";
 import { Users, Clock, CheckCircle2, XCircle, Zap, Plus, Search } from "lucide-react";
-import { prisma } from "@/lib/presales/db";
+import { prisma } from "@/lib/server/db";
 import { findCurrentStage } from "@/lib/presales/stageProgress";
 import { isJourneyLinkActive } from "@/lib/presales/journeyLink";
 import { JOURNEY_STATUSES, JOURNEY_STATUS_LABELS } from "@/lib/presales/journeyStatus";
@@ -75,6 +76,7 @@ export default async function AdminDashboardPage({
     createdDate?: string;
   }>;
 }) {
+  await requireAdminPage();
   const searchParams = await searchParamsPromise;
   const [journeys, salesReps, technicalLeads, products] = await Promise.all([
     prisma.journey.findMany({
