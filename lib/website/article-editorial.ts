@@ -21,29 +21,82 @@ const turkishSubheadings = new Map([
   ["AI Data Quality Validation Hangi Sorunu Çözer?", "Yapay Zekâ Destekli Veri Kalitesi Doğrulaması Hangi Sorunu Çözer?"],
 ]);
 
-function localizeHeadings(article: WebsiteArticle): WebsiteArticle {
+// These five December posts keep their canonical slugs across RSS revisions.
+// Edit only the reviewed wording, leaving later source corrections in place.
+const decemberEdits = new Map<string, (text: string) => string>([
+  ["financial-data-reconciliation-automation-nasil-kurulur", text => text
+    .replace(/Financial data reconciliation automation nasıl kurulur\?/gi, "Finansal Veri Mutabakatı Nasıl Otomatikleştirilir?")
+    .replace(/Financial data reconciliation automation için gerekli veri temeli/gi, "Finansal mutabakatı otomatikleştirmek için hangi veriler gerekir?")
+    .replace(/Financial data reconciliation automation/gi, "Finansal veri mutabakatı otomasyonu")
+    .replace(", bu farkları yalnızca daha hızlı eşleştirmek için değil; hangi verinin neden farklılaştığını, kimin incelemesi gerektiğini ve finansal rapora hangi kaynağın gireceğini görünür kılmak için kurulmalıdır.", " kayıtları hızlıca eşleştirmeli, farkın nedenini, kimlerin inceleme yapması gerektiğini ve finansal raporda hangi kaynağın kullanılacağını göstermelidir.")
+    .replace(/FP(?:&amp;|&)A süreçleri/g, "finansal planlama ve analiz süreçleri")
+    .replace(/FP(?:&amp;|&)A ekipleri/g, "Finansal planlama ve analiz ekipleri")
+    .replace(/standardizasyon/g, "standartlaştırma")],
+  ["best-data-lineage-tools-icin-secim-kriterleri", text => text
+    .replace(/Best data lineage tools İçin Seçim Kriterleri/gi, "Veri Soy Ağacı Araçları Nasıl Seçilir?")
+    .replace(/Best data lineage tools neyi çözmelidir\?/gi, "Veri Soy Ağacı Araçları Hangi Sorunları Çözmeli?")
+    .replace(/Best data lineage tools/gi, "Veri soy ağacı araçları")
+    .replace(" arayışının gerçek nedeni budur: daha fazla metadata toplamak değil, veriyle ilgili bir soruyu operasyonel olarak yanıtlayabilmektir.", " ekiplerin bu soruları yanıtlamak için ihtiyaç duyduğu bilgileri bir araya getirir.")
+    .replace(/\bmetadata\b/gi, "üst veri")
+    .replace(/\blakehouse\b/gi, "veri gölü ve veri ambarını birleştiren mimariler")
+    .replace("Bir demo sırasında", "Ürün tanıtımında")
+    .replace("iş zekası", "iş zekâsı")],
+  ["golden-record-nedir-kurumsal-veri-rehberi", text => text
+    .replace(/Golden record nedir\? Kurumsal Veri Rehberi/gi, "Altın Kayıt Nedir? Kurumsal Veri Rehberi")
+    .replace(/Golden record['’]un/gi, "Altın kaydın")
+    .replace(/golden record['’]a/gi, "altın kayda")
+    .replace(/golden record['’]u/gi, "altın kaydı")
+    .replace("golden record yalnızca", "altın kayıt oluşturmak yalnızca")
+    .replace("Golden record verisinin", "Altın kaydın")
+    .replace(/golden record/gi, term => term.startsWith("G") ? "Altın kayıt" : "altın kayıt")
+    .replace("sağkalım veya öncelik kurallarıdır", "çelişen değerlerden hangisinin korunacağını belirleyen öncelik kurallarıdır")
+    .replace("standardize etme", "standartlaştırma")],
+  ["pharmaceutical-product-mapping-guide-nasil-kurulur", text => text
+    .replace(/Pharmaceutical product mapping guide nasıl kurulur\?/gi, "İlaç Sektöründe Ürün Verileri Nasıl Eşleştirilir?")
+    .replace(/Pharmaceutical product mapping guide: Doğru kapsamı belirlemek/gi, "İlaç verilerini eşleştirirken kapsam nasıl belirlenir?")
+    .replace(/pharmaceutical product mapping guide/gi, "ürün eşleştirme rehberi")
+    .replace("basit metin standardizasyonuyla", "metni standartlaştırarak")
+    .replace("Standardizasyon katmanı", "Standartlaştırma katmanı")
+    .replace("ürün ve müşteri verisi eşleme ile standardizasyonu destekleyen yetenekler", "ürün ve müşteri verilerinin eşleştirilmesini ve standartlaştırılmasını destekleyen araçlar")],
+  ["best-ai-governance-frameworks-nasil-secilir", text => text
+    .replace(/Best AI governance frameworks nasıl seçilir\?/gi, "Yapay Zekâ Yönetişim Çerçevesi Nasıl Seçilir?")
+    .replace(/Best AI governance frameworks: Tek Bir Kazanan Yok/gi, "Yapay Zekâ Yönetişiminde Her Kuruma Uyan Tek Bir Çerçeve Yok")
+    .replace(/Best AI governance frameworks/gi, "Kurumunuza uygun bir yapay zekâ yönetişim çerçevesi")
+    .replace(" arayışının asıl konusu tek bir standart seçmek değil, yapay zekayı iş süreçlerinde denetlenebilir ve yönetilebilir hale getirecek çalışma modelini kurmaktır.", " seçerken yapay zekânın iş süreçlerinde nasıl denetleneceğini ve yönetileceğini belirleyin.")
+    .replace(/NIST AI Risk Management Framework/g, "NIST Yapay Zekâ Risk Yönetimi Çerçevesi (NIST AI RMF)")
+    .replace(/rolling forecast/gi, "kayan tahmin")
+    .replace("insan eskalasyonu", "gerektiğinde kararın yetkili kişiye aktarılması")
+    .replace(/zeka/g, "zekâ").replace(/Zeka/g, "Zekâ")],
+]);
+
+function localizeTurkishArticle(article: WebsiteArticle): WebsiteArticle {
   if (article.language !== "tr") return article;
+  const edit = decemberEdits.get(article.slug);
   const operationalPlanning = article.slug === "operational-driver-based-planning-nasil-kurulur"
     && article.title === "Operational Driver Based Planning Nasıl Kurulur?";
-  const title = operationalPlanning
+  const title = edit ? edit(article.title) : operationalPlanning
     ? "Operasyonel Etkenlere Dayalı Planlama Nasıl Kurulur?"
     : turkishTitles.get(article.title) ?? article.title;
-  const content = article.content.replace(/<(h[23])>([^<]+)<\/\1>/g, (original, tag, text) => {
-    const replacement = turkishSubheadings.get(text);
-    return replacement ? `<${tag}>${replacement}</${tag}>` : original;
-  });
-  if (title === article.title && content === article.content) return article;
-  const editedAt = operationalPlanning ? "2026-12-23T19:04:00.000Z" : "2026-12-22T13:19:00.000Z";
+  const excerpt = edit ? edit(article.excerpt.replace(/ Financial data reconciliation$/i, "")) : article.excerpt;
+  // The source is sanitized. Only edit text nodes, never URLs or other attributes.
+  const content = edit
+    ? article.content.replace(/<[^>]*>|[^<]+/g, part => part.startsWith("<") ? part : edit(part))
+    : article.content.replace(/<(h[23])>([^<]+)<\/\1>/g, (original, tag, text) => {
+      const replacement = turkishSubheadings.get(text);
+      return replacement ? `<${tag}>${replacement}</${tag}>` : original;
+    });
+  if (title === article.title && excerpt === article.excerpt && content === article.content) return article;
+  const editedAt = edit ? "2026-12-28T07:38:00.000Z" : operationalPlanning ? "2026-12-23T19:04:00.000Z" : "2026-12-22T13:19:00.000Z";
   return {
-    ...article, title, content,
+    ...article, title, excerpt, content,
     plainContent: content === article.content ? article.plainContent : articleText(content),
     modifiedAt: article.modifiedAt && article.modifiedAt > editedAt ? article.modifiedAt : editedAt,
-    shareVersion: articleVersion(title, article.excerpt, content, article.image, article.publishedAt),
+    shareVersion: articleVersion(title, excerpt, content, article.image, article.publishedAt),
   };
 }
 
 export function publicArticles(articles: WebsiteArticle[]) {
-  return articles.map((a) => ({ ...a, language: a.language || detectArticleLanguage(a.plainContent) })).filter((a) => !articleRedirects[a.slug]).map(localizeHeadings).map((a) => {
+  return articles.map((a) => ({ ...a, language: a.language || detectArticleLanguage(a.plainContent) })).filter((a) => !articleRedirects[a.slug]).map(localizeTurkishArticle).map((a) => {
     const tr = a.language === "tr";
     const ibmComparison = a.slug === "ibm-planning-analytics-vs-anaplan-compared";
     const href = ibmComparison || /ibm|tm1|anaplan/i.test(a.title) ? "/services/financial-performance-intelligence#ibm-planning-analytics" : "/services/financial-performance-intelligence#budget-planning";

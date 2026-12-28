@@ -9,6 +9,7 @@ export function searchText(value: string): string {
     .replace(/\bkalite\w*/g, "quality").replace(/\byonetisim\w*/g, "governance")
     .replace(/\bbutce\w*/g, "budget").replace(/\bplanlama\w*/g, "planning")
     .replace(/\btahmin\w*/g, "forecast").replace(/\bpersonel\b/g, "workforce")
+    .replace(/\bsoy agaci\b/g, "lineage").replace(/\baltin kayit\b/g, "golden record")
     .replace(/\bmutabakat\w*/g, "reconciliation")
     .replace(/\bbudget(?:ing|s)\b/g, "budget").replace(/\bforecast(?:ing|s)\b/g, "forecast");
 }

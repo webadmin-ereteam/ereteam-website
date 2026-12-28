@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { normalizeArticles, mergeArticles, sourceAlias, detectArticleLanguage } from "@/lib/website/article-model";
+import { articleMatchesTopic, articleSearchScore } from "@/lib/website/content-search";
 import { articleTopic } from "@/lib/website/expertise-links";
 import { publicArticles } from "@/lib/website/article-editorial";
 const item = { guid: "first", title: "Planning model", link: "https://ereteam.com/planning-model", pubDate: "Thu, 10 Dec 2026 01:20:39 GMT", content: '<img src="https://example.com/image.png" alt="finance team working on data"><p>A planning model connects assumptions with business decisions and gives finance a common view of the forecast across departments.</p>' };
@@ -53,6 +54,44 @@ describe("public website article durability and URLs", () => {
     expect(publicArticles([revised])[0]).toMatchObject({ title: revised.title, modifiedAt: revised.modifiedAt });
     const english = { ...source, language: "en" as const };
     expect(publicArticles([english])[0]).toEqual(english);
+  });
+  it.each([
+    ["Financial Data Reconciliation Automation Nasıl Kurulur?", "Financial data reconciliation automation", "Finansal Veri Mutabakatı Nasıl Otomatikleştirilir?", "observability"],
+    ["Best Data Lineage Tools İçin Seçim Kriterleri", "Best data lineage tools", "Veri Soy Ağacı Araçları Nasıl Seçilir?", "observability"],
+    ["Golden Record Nedir? Kurumsal Veri Rehberi", "Golden record", "Altın Kayıt Nedir? Kurumsal Veri Rehberi", "master-data"],
+    ["Pharmaceutical Product Mapping Guide Nasıl Kurulur?", "pharmaceutical product mapping guide", "İlaç Sektöründe Ürün Verileri Nasıl Eşleştirilir?", "data-ai"],
+    ["Best AI Governance Frameworks Nasıl Seçilir?", "Best AI governance frameworks", "Yapay Zekâ Yönetişim Çerçevesi Nasıl Seçilir?", "data-ai"],
+  ])("keeps Turkish edits on repeated syncs of %s", (title, term, localized, topic) => {
+    const link = '<a href="https://ereteam.com/data-lineage" title="' + term + '">Kaynak</a>';
+    const content = '<p>Bir kurum için veri ve bir örnek ile ilgili açıklama. <strong>' + term + '</strong></p><h2>' + term + '</h2>' + link;
+    const row = { ...item, title, content };
+    const first = normalizeArticles([row]);
+    const [visible] = publicArticles(first);
+    expect(visible.title).toBe(localized);
+    expect(articleTopic(visible.title)).toBe(topic);
+    expect(visible.plainContent).not.toContain(term);
+    expect(visible.excerpt).not.toContain(term);
+    expect(visible.content).toContain('title="' + term + '"');
+    expect(visible.shareVersion).not.toBe(first[0].shareVersion);
+    expect(first[0].content).toContain('<strong>' + term + '</strong>');
+    expect(publicArticles(normalizeArticles([row], first))[0]).toEqual(visible);
+
+    const updated = normalizeArticles([{ ...row, title: "Güncel başlık", content: content + "<p>Yeni bilgi</p>" }], first);
+    const [revised] = publicArticles(updated);
+    expect(revised).toMatchObject({ title: "Güncel başlık", slug: visible.slug });
+    expect(revised.plainContent).toContain("Yeni bilgi");
+    expect(revised.plainContent).not.toContain(term);
+    expect(publicArticles([{ ...first[0], slug: "yeni-makale", publishedAt: "2027-01-01T00:00:00Z" }])[0].title).toBe(title);
+  });
+  it("inflects altın kayıt in Turkish and keeps lineage articles discoverable", () => {
+    const [gold, lineage] = publicArticles(normalizeArticles([
+      { title: "Golden Record Nedir? Kurumsal Veri Rehberi", content: "<p>Golden record'un değeri ve golden record'a yazılan bir veri için bir örnek ile golden record’u açıklayalım.</p>" },
+      { title: "Best Data Lineage Tools İçin Seçim Kriterleri", content: "<p>Bir kurum için veri ve bir örnek ile ilgili açıklama.</p>" },
+    ]));
+    expect(gold.plainContent).toBe("Altın kaydın değeri ve altın kayda yazılan bir veri için bir örnek ile altın kaydı açıklayalım.");
+    expect(articleMatchesTopic(lineage, "observability")).toBe(true);
+    expect(articleSearchScore(lineage, "data lineage")).toBeGreaterThan(0);
+    expect(articleSearchScore(gold, "golden record")).toBeGreaterThan(0);
   });
   it("uses stable unique suffixes for colliding titles", () => {
     const all = normalizeArticles([item, { ...item, guid: "second", link: "https://ereteam.com/second" }]);

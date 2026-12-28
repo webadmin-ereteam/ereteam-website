@@ -6,9 +6,9 @@ export type ArticleTopic = "finance" | "observability" | "master-data" | "maturi
 
 /** Match the article's stated subject, not incidental words in its body. */
 export function articleTopic(title: string): ArticleTopic {
-  if (/\b(mdm|master data|golden record|record matching)\b|ana veri/i.test(title)) return "master-data";
+  if (/\b(mdm|master data|golden record|record matching)\b|ana veri|altın kayıt/i.test(title)) return "master-data";
   if (/\b(maturity|ai readiness|analytics capability)\b|olgunluk/i.test(title)) return "maturity";
-  if (/\b(observability|data quality|data governance|data lineage|data reliability|data reconciliation|data freshness)\b|veri (kalitesi|yönetişimi|mutabakatı)|gözlemlenebilirli/i.test(title)) return "observability";
+  if (/\b(observability|data quality|data governance|data lineage|data reliability|data reconciliation|data freshness)\b|veri (kalitesi|yönetişimi|mutabakatı|soy ağacı)|gözlemlenebilirli/i.test(title)) return "observability";
   if (financeArticle(title)) return "finance";
   if (/\b(marketing|campaign|customer analytics|customer lifetime|churn|promotion)\b|pazarlama/i.test(title)) return "marketing";
   return "data-ai";

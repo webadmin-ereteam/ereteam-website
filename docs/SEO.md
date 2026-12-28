@@ -111,6 +111,11 @@ links and vendor sources. The two English supplements are applied by canonical
 slug after each feed read, independently of changes to the headline. They
 stay outside the stored source body. The 100 bundled records produce 98 canonical articles.
 
+For the five Turkish posts published 24–28 December 2026, `article-editorial.ts`
+applies reviewed terminology to titles, summaries and visible text on each read.
+These edits are tied to the original canonical slugs, never to the latest five
+positions. Soro retains its source records and new January posts need no rule.
+
 The article index has 12 server-rendered cards per page. Pagination has its own
 canonical; topic filters are noindex/follow. All canonical article URLs remain in
 the sitemap. Article descriptions use meaningful summary/body text, not a short
