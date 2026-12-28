@@ -9,6 +9,7 @@ import { sessionCookies, sessionOptions } from "@/lib/server/cookies";
 import { createSessionToken } from "@/lib/server/session";
 
 export async function loginSpark(formData: FormData) {
+  if (!(formData instanceof FormData)) redirect(sparkLoginPath("/spark", "1"));
   const password = String(formData.get("password") ?? "").trim();
   const next = sparkReturnPath(formData.get("next"));
   const storedPassword = process.env.SPARK_PASSWORD?.trim();

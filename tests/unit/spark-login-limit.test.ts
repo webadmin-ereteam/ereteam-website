@@ -180,3 +180,10 @@ it("shows a temporary outage separately from invalid credentials and keeps the s
   expect(await render("locked", "3")).toContain("3 dakika");
   expect(await render("locked", "9999")).not.toContain("9999");
 });
+
+it.each([undefined, null, {}, { get: "invalid" }])("rejects malformed login input before authentication (%#)", async (input) => {
+  await expect(loginSpark(input as unknown as FormData)).rejects.toThrow(sparkLoginPath("/spark", "1"));
+  expect(m.verify).not.toHaveBeenCalled();
+  expect(m.createToken).not.toHaveBeenCalled();
+  expect(m.cookie).not.toHaveBeenCalled();
+});
