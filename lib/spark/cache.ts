@@ -5,6 +5,7 @@ import { revalidateTag, unstable_cache } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { collectSparkReports } from "./collector";
 import { istanbulParts } from "./time";
+import { applyAnnualTarget } from "./budget";
 import { backupEnabled, readBackup, saveBackup } from "./backup";
 import type { SparkReports, SparkSnapshot } from "./types";
 
@@ -69,17 +70,17 @@ export async function getSparkReport(requestedYear?: number, now = new Date()) {
   if (!availableYears.includes(year)) return null;
   const snapshot = await readSparkSnapshot(year === currentYear ? CURRENT_SNAPSHOT_ID : annualSnapshotId(year));
   if (snapshotYear(snapshot) !== year) throw new Error("Spark rapor yılı değişti.");
-  return { snapshot, availableYears, liveYear, year };
+  return { snapshot: applyAnnualTarget(snapshot, now), availableYears, liveYear, year };
 }
 
 export async function getSparkData(year?: number) {
-  if (year == null) return readSparkSnapshot(CURRENT_SNAPSHOT_ID);
+  if (year == null) return applyAnnualTarget(await readSparkSnapshot(CURRENT_SNAPSHOT_ID));
   if (!Number.isInteger(year) || year < 2000 || year > 2100) throw new Error("Geçersiz rapor yılı.");
   try {
-    return await readSparkSnapshot(annualSnapshotId(year));
+    return applyAnnualTarget(await readSparkSnapshot(annualSnapshotId(year)));
   } catch (error) {
     const current = await readSparkSnapshot(CURRENT_SNAPSHOT_ID);
-    if (snapshotYear(current) === year) return current;
+    if (snapshotYear(current) === year) return applyAnnualTarget(current);
     throw error;
   }
 }
@@ -159,7 +160,7 @@ export async function getBackupReports() {
   return {
     forYear(year: number) {
       const snapshot = reports.find(s => snapshotYear(s) === year);
-      return snapshot ? { snapshot, availableYears } : null;
+      return snapshot ? { snapshot: applyAnnualTarget(snapshot), availableYears } : null;
     },
   };
 }

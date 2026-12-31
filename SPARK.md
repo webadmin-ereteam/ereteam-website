@@ -34,7 +34,7 @@ later HubSpot corrections for prior years. No separate year-end export is needed
 ## Sources
 
 - HubSpot API: deals, invoices, orders, associations, owners and drill-down links
-- Vercel environment: reporting-year `Lisans + Servis` annual target
+- Vercel environment: reporting-year company annual target (explicit total, or legacy `Lisans + Servis` sum)
 
 The executive overview omits the technical weighted-forecast and Invoice-status
 explanation banner; the underlying financial rules remain documented below.
@@ -364,9 +364,8 @@ HUBSPOT_ACCESS_TOKEN=
 SPARK_PASSWORD=
 SPARK_LICENSE_TARGET_2026=1846145
 SPARK_SERVICE_TARGET_2026=4029926
-# Add these values and redeploy before the first 2027 refresh:
-SPARK_LICENSE_TARGET_2027=
-SPARK_SERVICE_TARGET_2027=
+# Management-approved company total; no license/service split is implied:
+SPARK_ANNUAL_TARGET_2027=5000000
 CRON_SECRET=
 AMPLEMARKET_WEBHOOK_SECRET=
 ```
@@ -381,11 +380,17 @@ Spark has its own `SPARK_PASSWORD` and `spark_session` cookie; Presales
 credentials do not grant Spark access. Secrets must only be stored in Vercel.
 `CRON_SECRET` is the standard name Vercel uses to attach the cron Authorization
 header. `SPARK_CRON_SECRET` is legacy and can be removed.
-Before each year rollover, define both `SPARK_LICENSE_TARGET_<nextYear>` and
-`SPARK_SERVICE_TARGET_<nextYear>` in Vercel and redeploy. For the 2026 → 2027
-rollover, the 2027 values are intentionally deferred until management supplies them;
-do not copy or infer the 2026 targets. If either value is absent, the new year's
-snapshot records a budget-source error and uses target `0` until configuration is fixed.
+`SPARK_ANNUAL_TARGET_<year>` is the preferred company-wide USD total and takes
+precedence over the legacy license/service sum. Management approved 2027 at
+5,000,000 USD. Production sets only `SPARK_ANNUAL_TARGET_2027=5000000`; no
+license/service, country, or owner allocation is inferred. Other years retain their
+existing configuration. Redeploy after changing a target. Current/planning snapshot
+reads (including backup and chatbot reads) project an explicit total outside the
+snapshot cache, updating only target and budget-source health, without refreshing
+CRM data or changing snapshot timestamps. Historical archives remain frozen.
+Normal collection persists the same configured total on its next scheduled/manual
+refresh. Without an explicit total, both legacy component variables are required;
+missing/invalid configuration remains a budget-source error, never a guessed target.
 
 ## HubSpot field contract
 
@@ -485,7 +490,7 @@ References: [API migration](https://developers.hubspot.com/docs/api-reference/le
 - Deal business type: `dealtype = newbusiness|existingbusiness`
 - Ereteam expertise: `ereteam_domain` with `Data, Cloud & AI (DC&AI)`, `Enterprise Planning (EP)`, and `Intelligent MarTech (IM)`
 - New Business: `dealtype = newbusiness` and Closed Won
-- Annual target: `SPARK_LICENSE_TARGET_<year>` + `SPARK_SERVICE_TARGET_<year>`
+- Annual target: explicit `SPARK_ANNUAL_TARGET_<year>`; otherwise `SPARK_LICENSE_TARGET_<year>` + `SPARK_SERVICE_TARGET_<year>`
 
 The technical order-date property name is never rendered in the UI.
 
