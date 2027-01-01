@@ -1,5 +1,6 @@
 import { articleText, articleVersion, detectArticleLanguage, type WebsiteArticle } from "./article-model";
 import { articleRedirects, financeArticle } from "./planning";
+import { turkishArticleCopy } from "./turkish-article-copy";
 
 // Match only reviewed headings so future source edits and the archived originals stay intact.
 const turkishTitles = new Map([
@@ -69,24 +70,36 @@ const decemberEdits = new Map<string, (text: string) => string>([
     .replace(/zeka/g, "zekâ").replace(/Zeka/g, "Zekâ")],
 ]);
 
+function editTextNodes(content: string, edit: (text: string) => string) {
+  // Only edit visible text in the sanitized source, never URLs or attributes.
+  return content.replace(/<[^>]*>|[^<]+/g, part => part.startsWith("<") ? part : edit(part));
+}
+
 function localizeTurkishArticle(article: WebsiteArticle): WebsiteArticle {
   if (article.language !== "tr") return article;
   const edit = decemberEdits.get(article.slug);
   const operationalPlanning = article.slug === "operational-driver-based-planning-nasil-kurulur"
     && article.title === "Operational Driver Based Planning Nasıl Kurulur?";
-  const title = edit ? edit(article.title) : operationalPlanning
+  const previousTitle = edit ? edit(article.title) : operationalPlanning
     ? "Operasyonel Etkenlere Dayalı Planlama Nasıl Kurulur?"
     : turkishTitles.get(article.title) ?? article.title;
-  const excerpt = edit ? edit(article.excerpt.replace(/ Financial data reconciliation$/i, "")) : article.excerpt;
-  // The source is sanitized. Only edit text nodes, never URLs or other attributes.
-  const content = edit
-    ? article.content.replace(/<[^>]*>|[^<]+/g, part => part.startsWith("<") ? part : edit(part))
+  const previousExcerpt = edit ? edit(article.excerpt.replace(/ Financial data reconciliation$/i, "")) : article.excerpt;
+  const previousContent = edit
+    ? editTextNodes(article.content, edit)
     : article.content.replace(/<(h[23])>([^<]+)<\/\1>/g, (original, tag, text) => {
       const replacement = turkishSubheadings.get(text);
       return replacement ? `<${tag}>${replacement}</${tag}>` : original;
     });
+  const review = turkishArticleCopy.get(article.slug);
+  const title = review?.title?.[0] === previousTitle ? review.title[1] : previousTitle;
+  const excerpt = review?.excerpt[0] === previousExcerpt ? review.excerpt[1] : previousExcerpt;
+  const content = review ? editTextNodes(previousContent, part =>
+    review.text.reduce((text, [from, to]) => text.replaceAll(from, () => to), part)) : previousContent;
   if (title === article.title && excerpt === article.excerpt && content === article.content) return article;
-  const editedAt = edit ? "2026-12-28T07:38:00.000Z" : operationalPlanning ? "2026-12-23T19:04:00.000Z" : "2026-12-22T13:19:00.000Z";
+  const revised = title !== previousTitle || excerpt !== previousExcerpt || content !== previousContent;
+  const editedAt = revised ? "2027-01-01T19:41:00.000Z"
+    : edit ? "2026-12-28T07:38:00.000Z"
+    : operationalPlanning ? "2026-12-23T19:04:00.000Z" : "2026-12-22T13:19:00.000Z";
   return {
     ...article, title, excerpt, content,
     plainContent: content === article.content ? article.plainContent : articleText(content),

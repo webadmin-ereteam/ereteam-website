@@ -3,6 +3,7 @@ import { normalizeArticles, mergeArticles, sourceAlias, detectArticleLanguage } 
 import { articleMatchesTopic, articleSearchScore } from "@/lib/website/content-search";
 import { articleTopic } from "@/lib/website/expertise-links";
 import { publicArticles } from "@/lib/website/article-editorial";
+import { turkishArticleCopy } from "@/lib/website/turkish-article-copy";
 const item = { guid: "first", title: "Planning model", link: "https://ereteam.com/planning-model", pubDate: "Thu, 10 Dec 2026 01:20:39 GMT", content: '<img src="https://example.com/image.png" alt="finance team working on data"><p>A planning model connects assumptions with business decisions and gives finance a common view of the forecast across departments.</p>' };
 describe("public website article durability and URLs", () => {
   it("preserves identity, slug and old aliases when an upstream title or link changes", () => {
@@ -82,6 +83,29 @@ describe("public website article durability and URLs", () => {
     expect(revised.plainContent).toContain("Yeni bilgi");
     expect(revised.plainContent).not.toContain(term);
     expect(publicArticles([{ ...first[0], slug: "yeni-makale", publishedAt: "2027-01-01T00:00:00Z" }])[0].title).toBe(title);
+  });
+  it.each([...turkishArticleCopy])("keeps the reviewed copy for %s across feed and archive reads", (slug, review) => {
+    const title = review.title?.[0] ?? "Makale";
+    const link = '<a href="https://ereteam.com/rolling-forecast" title="rolling forecast">IBM Planning Analytics</a>';
+    const content = '<p>Bir örnek ile bir şirket için veri ve planlama.</p>' +
+      review.text.map(([from]) => '<strong>' + from + '</strong>').join("") + link;
+    const row = { ...item, title, content };
+    const [raw] = normalizeArticles([row]);
+    const [stored] = normalizeArticles([row], [{ ...raw, slug }]);
+    const source = { ...stored, excerpt: review.excerpt[0] };
+    const [visible] = publicArticles([source]);
+    expect(visible).toMatchObject({ slug, title: review.title?.[1] ?? title, excerpt: review.excerpt[1],
+      author: source.author, publishedAt: source.publishedAt, id: source.id });
+    expect(visible.content).toContain(raw.content.slice(raw.content.indexOf("<a ")));
+    for (const [, to] of review.text) expect(visible.content).toContain('<strong>' + to + '</strong>');
+    expect(visible.shareVersion).not.toBe(source.shareVersion);
+    expect(source.content).toBe(raw.content);
+    const [again] = normalizeArticles([row], [source]);
+    expect(publicArticles([{ ...again, excerpt: source.excerpt }])[0]).toEqual(visible);
+    const clean = { ...source, title: "Yeni başlık", excerpt: "Yeni özet", content: "<p>Yeni içerik</p>", plainContent: "Yeni içerik" };
+    expect(publicArticles([clean])[0]).toEqual(clean);
+    const english = { ...source, title: "An English article", language: "en" as const };
+    expect(publicArticles([english])[0]).toEqual(english);
   });
   it("inflects altın kayıt in Turkish and keeps lineage articles discoverable", () => {
     const [gold, lineage] = publicArticles(normalizeArticles([
