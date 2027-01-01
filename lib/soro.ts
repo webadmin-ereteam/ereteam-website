@@ -29,19 +29,53 @@ function header(article: WebsiteArticle): ArticleHeader {
 }
 
 const seedHeaders = bundled.map(header);
-let index: { headers: ArticleHeader[]; expires: number } | undefined;
+const indexWindow = 30 * 60_000;
+type Feed = { digest?: string; items: ReturnType<typeof prepareArticles> };
+let index: { headers: ArticleHeader[]; expires: number; digest?: string } | undefined;
 // Edited and archive-only articles may be absent from the live RSS window.
 const archivedBodies = new Map<string, WebsiteArticle>();
 let retryAfter = 0;
 let feedRetryAfter = 0;
 
-// The archive index has its own lifetime, independent of the live feed.
-async function archiveIndex(sync: boolean) {
-  if (!sync && index && Date.now() < index.expires) return index.headers;
+async function readIndex() {
+  return (await readArticleHeaders(seedHeaders)).map(a => ({ ...a, aliases: [...a.aliases].sort() }));
+}
+
+// Share public headers only for the exact RSS revision, deployment and half-hour.
+// A new worker cannot extend a previous worker's window. Never cache a read
+// that still needs to persist a new or changed feed item.
+async function sharedIndex(feed: Feed, bucket: number) {
+  const deployment = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_URL;
+  if (!feed.digest || !deployment || process.env.VERCEL_ENV !== "production") return readIndex();
+  let local: ReturnType<typeof readIndex> | undefined;
+  const shared = unstable_cache(async () => {
+    local = readIndex();
+    const headers = await local;
+    const known = new Map(headers.map(h => [h.id, h]));
+    if (reconcileArticles(feed.items, headers).some(a => !isDeepStrictEqual(known.get(a.id), header(a)))) {
+      // Even a null result would be cached and prevent the next worker from
+      // sharing the index after this request finishes saving the new article.
+      throw new Error("Article index needs reconciliation");
+    }
+    return headers;
+  }, ["soro-public-index-v1", deployment, feed.digest, String(bucket)], { revalidate: indexWindow / 1000 });
+  try {
+    return await shared();
+  } catch {
+    // Reuse the actual read if cache storage failed, including any DB failure.
+  }
+  return local ?? readIndex();
+}
+
+async function archiveIndex(sync: boolean, feed: Feed) {
+  const now = Date.now();
+  if (!sync && index && index.digest === feed.digest && now < index.expires) return index.headers;
   if (!sync && Date.now() < retryAfter) return undefined;
   try {
-    const headers = (await measured("list", readArticleHeaders())).map(a => ({ ...a, aliases: [...a.aliases].sort() }));
-    index = { headers, expires: Date.now() + 300_000 };
+    const bucket = Math.floor(now / indexWindow);
+    const headers = sync ? await readIndex() : await sharedIndex(feed, bucket);
+    const expires = feed.digest ? (bucket + 1) * indexWindow : now + 300_000;
+    index = { headers, expires, digest: feed.digest };
     retryAfter = 0;
     return headers;
   } catch {
@@ -93,7 +127,7 @@ async function prepareFeed(bytes: Buffer, digest: string) {
   return local ?? parse();
 }
 
-async function fetchFeed() {
+async function fetchFeed(): Promise<Feed> {
   if (Date.now() < feedRetryAfter) throw new Error("Feed retry pending");
   const url = new URL(process.env.SORO_RSS_URL || "https://app.trysoro.com/api/rss/0cfffdcd-4a36-41c8-a6d7-160ab20e98bf");
   url.searchParams.set("ereteam_refresh", String(Math.floor(Date.now() / 60_000)));
@@ -105,19 +139,18 @@ async function fetchFeed() {
   }
   const bytes = Buffer.from(await response.arrayBuffer());
   const digest = feedDigest(bytes);
-  if (prepared?.digest === digest) return prepared.items;
+  if (prepared?.digest === digest) return prepared;
   const items = await prepareFeed(bytes, digest);
-  if (items.length) prepared = { digest, items };
-  return items;
+  if (!items.length) return { items };
+  return prepared = { digest, items };
 }
 
 async function loadCatalog(sync: boolean) {
-  const [persisted, items] = await Promise.all([
-    archiveIndex(sync), fetchFeed().catch(() => []),
+  const feed = await fetchFeed().catch(() => ({ items: [] }));
+  const { items } = feed;
+  const [persisted, saved] = await Promise.all([
+    archiveIndex(sync, feed), readArticleChanges(sync || !items.length),
   ]);
-  // Another instance can receive a publication right before a feed outage.
-  // In that case even a recent empty local copy can hide a published URL.
-  const saved = await readArticleChanges(sync || !items.length);
   const database = persisted ?? index?.headers ?? [];
   const known = new Map(database.map(a => [a.id, a]));
   const recovery = saved.filter(row => {

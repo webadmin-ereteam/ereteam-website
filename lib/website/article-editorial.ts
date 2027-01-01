@@ -75,8 +75,26 @@ function editTextNodes(content: string, edit: (text: string) => string) {
   return content.replace(/<[^>]*>|[^<]+/g, part => part.startsWith("<") ? part : edit(part));
 }
 
+// Reuse only reviewed public copy. A new feed can carry different aliases,
+// attribution or timestamps even when all visible text remains identical.
+type Copy = Pick<WebsiteArticle, "title" | "excerpt" | "content" | "plainContent">;
+const reviewed = new Map<string, { source: Copy; copy: Copy; editedAt: string }>();
+
+function applyCopy(article: WebsiteArticle, copy: Copy, editedAt: string): WebsiteArticle {
+  return {
+    ...article, ...copy,
+    modifiedAt: article.modifiedAt && article.modifiedAt > editedAt ? article.modifiedAt : editedAt,
+    shareVersion: articleVersion(copy.title, copy.excerpt, copy.content, article.image, article.publishedAt),
+  };
+}
+
 function localizeTurkishArticle(article: WebsiteArticle): WebsiteArticle {
   if (article.language !== "tr") return article;
+  const cached = reviewed.get(article.slug);
+  if (cached && cached.source.content === article.content && cached.source.plainContent === article.plainContent
+    && cached.source.title === article.title && cached.source.excerpt === article.excerpt) {
+    return applyCopy(article, cached.copy, cached.editedAt);
+  }
   const edit = decemberEdits.get(article.slug);
   const operationalPlanning = article.slug === "operational-driver-based-planning-nasil-kurulur"
     && article.title === "Operational Driver Based Planning Nasıl Kurulur?";
@@ -100,12 +118,14 @@ function localizeTurkishArticle(article: WebsiteArticle): WebsiteArticle {
   const editedAt = revised ? "2027-01-01T19:41:00.000Z"
     : edit ? "2026-12-28T07:38:00.000Z"
     : operationalPlanning ? "2026-12-23T19:04:00.000Z" : "2026-12-22T13:19:00.000Z";
-  return {
-    ...article, title, excerpt, content,
-    plainContent: content === article.content ? article.plainContent : articleText(content),
-    modifiedAt: article.modifiedAt && article.modifiedAt > editedAt ? article.modifiedAt : editedAt,
-    shareVersion: articleVersion(title, excerpt, content, article.image, article.publishedAt),
-  };
+  const plainContent = content === article.content ? article.plainContent : articleText(content);
+  const copy = { title, excerpt, content, plainContent };
+  if (article.content.length + article.plainContent.length < 64_000) {
+    const source = { title: article.title, excerpt: article.excerpt, content: article.content, plainContent: article.plainContent };
+    reviewed.set(article.slug, { source, copy, editedAt });
+    if (reviewed.size > 32) reviewed.delete(reviewed.keys().next().value!);
+  }
+  return applyCopy(article, copy, editedAt);
 }
 
 export function publicArticles(articles: WebsiteArticle[]) {

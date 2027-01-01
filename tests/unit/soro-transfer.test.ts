@@ -44,12 +44,62 @@ it("checks RSS on every sequential request without re-writing unchanged posts", 
   const { getSoroArticle } = await import("@/lib/soro");
   expect((await getSoroArticle("fresh"))?.title).toBe("Fresh");
   expect(store.persistArticles).not.toHaveBeenCalled();
+  expect(store.readArticleHeaders).toHaveBeenCalledTimes(1);
   remote.mockImplementationOnce(async () => rss("New"));
   expect((await getSoroArticle("new"))?.title).toBe("New");
   expect(remote).toHaveBeenCalledTimes(2);
-  expect(store.readArticleHeaders).toHaveBeenCalledTimes(1);
+  expect(store.readArticleHeaders).toHaveBeenCalledTimes(2); // a different feed bypasses the index
   expect(store.persistArticles).toHaveBeenCalledTimes(1);
   expect(store.readArticleBodies).not.toHaveBeenCalled();
+});
+it("shares only a synchronized public index until the half-hour boundary and bypasses it on cron, changes and outages", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2027-01-01T10:01:00Z"));
+  vi.stubEnv("VERCEL_ENV", "production");
+  vi.stubEnv("VERCEL_DEPLOYMENT_ID", "index-test");
+  vi.stubEnv("BLOB_READ_WRITE_TOKEN", "");
+  const entries = new Map<string, unknown>();
+  let offline = false;
+  vi.doMock("next/cache", () => ({
+    unstable_cache: (compute: () => Promise<unknown>, keys: string[]) => async () => {
+      if (offline) throw new Error("cache offline");
+      const key = keys.join(":");
+      if (!entries.has(key)) entries.set(key, await compute());
+      return entries.get(key);
+    },
+  }));
+  const fresh = normalizeArticles([{ guid: "Fresh", title: "Fresh", description: "Feed content" }]);
+  store.readArticleHeaders.mockResolvedValue(headers(fresh));
+  const cold = async () => {
+    vi.resetModules();
+    return import("@/lib/soro");
+  };
+  try {
+    await (await cold()).getSoroArticle("fresh");
+    vi.setSystemTime(new Date("2027-01-01T10:29:59Z"));
+    const lib = await cold();
+    expect((await lib.getSoroArticle("fresh"))?.title).toBe("Fresh");
+    expect(store.readArticleHeaders).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(new Date("2027-01-01T10:30:00Z"));
+    await lib.getSoroArticle("fresh");
+    expect(store.readArticleHeaders).toHaveBeenCalledTimes(2);
+    await lib.syncArticleArchive();
+    expect(store.readArticleHeaders).toHaveBeenCalledTimes(3);
+    remote.mockImplementationOnce(async () => rss("New"));
+    expect((await lib.getSoroArticle("new"))?.title).toBe("New");
+    expect(store.readArticleHeaders).toHaveBeenCalledTimes(4);
+    remote.mockImplementationOnce(async () => rss("New"));
+    await (await cold()).getSoroArticle("new");
+    expect(store.readArticleHeaders).toHaveBeenCalledTimes(5);
+    offline = true;
+    expect((await (await cold()).getSoroArticle("fresh"))?.title).toBe("Fresh");
+    expect(store.readArticleHeaders).toHaveBeenCalledTimes(6);
+    expect(remote).toHaveBeenCalledTimes(7);
+  } finally {
+    vi.useRealTimers();
+    vi.doUnmock("next/cache");
+    vi.unstubAllEnvs();
+  }
 });
 it("uses the bundled archive and fresh feed during outages, but never marks a failed sync successful", async () => {
   store.readArticleHeaders.mockRejectedValue(new Error("offline"));

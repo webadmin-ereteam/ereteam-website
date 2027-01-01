@@ -6,6 +6,19 @@ import { publicArticles } from "@/lib/website/article-editorial";
 import { turkishArticleCopy } from "@/lib/website/turkish-article-copy";
 const item = { guid: "first", title: "Planning model", link: "https://ereteam.com/planning-model", pubDate: "Thu, 10 Dec 2026 01:20:39 GMT", content: '<img src="https://example.com/image.png" alt="finance team working on data"><p>A planning model connects assumptions with business decisions and gives finance a common view of the forecast across departments.</p>' };
 describe("public website article durability and URLs", () => {
+  it("reuses only identical public wording and keeps fresh attribution, dates, images and links", () => {
+    const title = "MDM Software Ne Zaman İş Değeri Yaratır?";
+    const content = "<p>MDM software ile bir örnek ve bir planlama modeli için veri.</p>";
+    const [source] = normalizeArticles([{ ...item, title, content }]);
+    const [first] = publicArticles([source]);
+    const update = { author: "New author", aliases: ["new-link"], modifiedAt: "2027-02-01T00:00:00.000Z", image: "https://example.com/new.jpg" };
+    const [next] = publicArticles([{ ...source, ...update }]);
+    expect(next).toMatchObject({ ...update, title: first.title, content: first.content });
+    expect(next.shareVersion).not.toBe(first.shareVersion);
+    const [edited] = publicArticles([{ ...source, content: content + "<p>Yeni içerik.</p>" }]);
+    expect(edited.plainContent).toContain("Yeni içerik.");
+    expect(publicArticles([{ ...source, language: "en" }])[0].content).toBe(content);
+  });
   it("preserves identity, slug and old aliases when an upstream title or link changes", () => {
     const first = normalizeArticles([item]);
     const next = normalizeArticles([{ ...item, title: "A new title", link: "https://ereteam.com/new-address" }], first);

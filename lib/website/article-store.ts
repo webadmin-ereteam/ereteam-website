@@ -1,15 +1,30 @@
 import "server-only";
-import { websiteDatabase as database } from "@/lib/operations/traffic";
+import { websiteDatabase as database, measured } from "@/lib/operations/traffic";
 import type { ArticleHeader, WebsiteArticle } from "./article-model";
 
-export async function readArticleHeaders(): Promise<ArticleHeader[]> {
+type CompactHeader = Omit<ArticleHeader, "title" | "excerpt" | "image" | "publishedAt">;
+
+export async function readArticleHeaders(bundled: readonly ArticleHeader[] = []): Promise<ArticleHeader[]> {
   const pool = database();
   if (!pool) throw new Error("Article archive unavailable");
-  // Keep the two large body fields in Postgres. A slug lookup never needs the other bodies.
-  const result = await pool.query<{ header: ArticleHeader }>(
-    `SELECT payload - 'content' - 'plainContent' AS header FROM "WebsiteArticle"`,
-  );
-  return result.rows.map((row) => row.header);
+  // articleVersion covers these four fields and the HTML. Always fetch the
+  // canonical slug, aliases, author and other independently editable metadata.
+  const known = new Map(bundled.map(a => [a.id, a]));
+  const versions = Object.fromEntries(bundled.map(a => [a.id, a.shareVersion]));
+  const headers = await measured("list", pool.query<{ header: CompactHeader | ArticleHeader }>(
+    `SELECT CASE WHEN ($1::jsonb ->> id) = (payload ->> 'shareVersion')
+       THEN payload - ARRAY['content','plainContent','title','excerpt','image','publishedAt']
+       ELSE payload - ARRAY['content','plainContent']
+     END AS header FROM "WebsiteArticle"`, [JSON.stringify(versions)],
+  ).then(result => result.rows.map(row => row.header)));
+  return headers.map(header => {
+    if ("title" in header) return header;
+    const match = known.get(header.id);
+    if (!match || match.shareVersion !== header.shareVersion) throw new Error("Article version mismatch");
+    const { title, excerpt, image, publishedAt } = match;
+    return { ...header, title, excerpt, ...(image !== undefined && { image }),
+      ...(publishedAt !== undefined && { publishedAt }) };
+  });
 }
 
 export async function readArticleBodies(ids: string[]): Promise<WebsiteArticle[]> {

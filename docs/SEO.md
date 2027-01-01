@@ -59,9 +59,9 @@ page shares the result between metadata and body within one render.
 After a successful fetch, compare a SHA-256 digest of the response bytes,
 excluding only the channel build timestamp. Each worker keeps one parsed and
 sanitized result in memory. Cold workers can also reuse that transformation
-from the Next.js Data Cache keyed by deployment and digest. Only compressed
-prepared data is shared. The fetch, catalog, archive lookup and page response
-remain uncached. A changed story uses a different digest immediately. If the
+from the Next.js Data Cache keyed by deployment and digest. The live fetch,
+assembled catalog and page response remain uncached. A changed story uses a
+different digest immediately. If the
 shared cache is unavailable, parse the live bytes locally.
 Always reconcile against the current archive for slugs, aliases and dates.
 A failed or empty feed still triggers recovery and cannot pass a source check.
@@ -80,8 +80,19 @@ article, the detail page offers a retry. Normal unknown URLs still return 404
 when the sources are available.
 
 To bound Neon transfer, PostgreSQL projects article headers without HTML or plain
-text. A server process can reuse this index for five minutes. The live RSS remains
-uncached. Detail requests resolve a single slug, while legacy aliases use headers.
+text. When an ID and share version match the bundle, the server restores the
+title, excerpt, image and publication date locally. PostgreSQL still supplies
+aliases, attribution, modification dates and other independent fields. Transfer
+estimates count the compact result before restoration.
+
+Production workers share a public header index for the same deployment, feed
+digest and fixed 30-minute UTC window when incoming records already match the
+archive. Direct database edits can take up to 30 minutes to appear. A new feed
+digest bypasses that entry. Empty or failed feeds bypass the shared index and
+use the five-minute local recovery window. Scheduled sync reads PostgreSQL
+directly. The 32-entry in-process Turkish copy cache only reuses identical
+source text for the same slug and reapplies current metadata.
+Detail requests resolve a single slug, while legacy aliases use headers.
 Article lists, search, feeds and chat use the fresh RSS and matching bundled
 bodies. Only absent or edited bodies use a targeted ID query. A process can
 reuse up to 256 such bodies while their share versions match. Only changes and
