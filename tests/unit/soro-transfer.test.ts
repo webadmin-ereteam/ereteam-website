@@ -173,3 +173,28 @@ it("shares only prepared articles with cold workers and bypasses a failed cache"
     vi.unstubAllEnvs();
   }
 });
+
+it("shares an identical body query across concurrent lists from one catalog", async () => {
+  const { getSoroArticles } = await import("@/lib/soro");
+  const [first, second] = await Promise.all([getSoroArticles(), getSoroArticles()]);
+  expect(first.some(a => a.slug === "alpha")).toBe(true);
+  expect(first).toEqual(second);
+  expect(store.readArticleBodies).toHaveBeenCalledTimes(1);
+});
+
+it("isolates catalogs and ordered IDs and releases completed or failed queries", async () => {
+  const { catalogBodyReader } = await import("@/lib/website/catalog-bodies");
+  const backend = vi.fn(async () => initial);
+  const read = catalogBodyReader(backend);
+  const other = catalogBodyReader(backend);
+  const first = read(["a", "b"]);
+  expect(read(["a", "b"])).toBe(first);
+  await Promise.all([first, read(["b", "a"]), read(["a"]), other(["a", "b"])]);
+  expect(backend).toHaveBeenCalledTimes(4);
+  backend.mockRejectedValueOnce(new Error("offline"));
+  const failure = read(["a", "b"]);
+  expect(read(["a", "b"])).toBe(failure);
+  await expect(failure).rejects.toThrow("offline");
+  await expect(read(["a", "b"])).resolves.toEqual(initial);
+  expect(backend).toHaveBeenCalledTimes(6);
+});

@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from "node:util";
 import Parser from "rss-parser";
 import { unstable_cache } from "next/cache";
 import { gzipSync, gunzipSync } from "node:zlib";
+import { catalogBodyReader } from "@/lib/website/catalog-bodies";
 import { publicArticles } from "@/lib/website/article-editorial";
 import { articleRedirects } from "@/lib/website/planning";
 import archive from "@/content/soro/archive.json";
@@ -166,6 +167,7 @@ async function loadCatalog(sync: boolean) {
     }
   }
   return {
+    readBodies: catalogBodyReader(ids => measured("list", readArticleBodies(ids))),
     headers, feed: new Map([...recovery, ...incoming].map(a => [a.id, a])),
     unavailable: !incoming.length && !persisted, latestIncoming: incoming.find(a => !articleRedirects[a.slug]),
   };
@@ -190,7 +192,7 @@ async function articlesFor(source: Awaited<ReturnType<typeof catalog>>, slug?: s
   });
   if (missing.length && Date.now() >= retryAfter) {
     try {
-      for (const a of await measured("list", readArticleBodies(missing.map(a => a.id)))) {
+      for (const a of await source.readBodies(missing.map(a => a.id))) {
         bodies.set(a.id, a);
         archivedBodies.set(a.id, a);
         if (archivedBodies.size > 256) archivedBodies.delete(archivedBodies.keys().next().value!);
