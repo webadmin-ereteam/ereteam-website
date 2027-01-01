@@ -86,8 +86,8 @@ aliases, attribution, modification dates and other independent fields. Transfer
 estimates count the compact result before restoration.
 
 Production workers share a public header index for the same deployment, feed
-digest and fixed 30-minute UTC window when incoming records already match the
-archive. Direct database edits can take up to 30 minutes to appear. A new feed
+digest and fixed two-hour UTC window when incoming records already match the
+archive. Direct database edits can take up to two hours to appear. A new feed
 digest bypasses that entry. Empty or failed feeds bypass the shared index and
 use the five-minute local recovery window. Scheduled sync reads PostgreSQL
 directly. The 32-entry in-process Turkish copy cache only reuses identical

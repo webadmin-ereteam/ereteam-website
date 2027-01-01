@@ -29,7 +29,7 @@ function header(article: WebsiteArticle): ArticleHeader {
 }
 
 const seedHeaders = bundled.map(header);
-const indexWindow = 30 * 60_000;
+const indexWindow = 2 * 60 * 60_000;
 type Feed = { digest?: string; items: ReturnType<typeof prepareArticles> };
 let index: { headers: ArticleHeader[]; expires: number; digest?: string } | undefined;
 // Edited and archive-only articles may be absent from the live RSS window.
@@ -41,7 +41,7 @@ async function readIndex() {
   return (await readArticleHeaders(seedHeaders)).map(a => ({ ...a, aliases: [...a.aliases].sort() }));
 }
 
-// Share public headers only for the exact RSS revision, deployment and half-hour.
+// Share public headers only for the exact RSS revision, deployment and two-hour window.
 // A new worker cannot extend a previous worker's window. Never cache a read
 // that still needs to persist a new or changed feed item.
 async function sharedIndex(feed: Feed, bucket: number) {

@@ -52,7 +52,7 @@ it("checks RSS on every sequential request without re-writing unchanged posts", 
   expect(store.persistArticles).toHaveBeenCalledTimes(1);
   expect(store.readArticleBodies).not.toHaveBeenCalled();
 });
-it("shares only a synchronized public index until the half-hour boundary and bypasses it on cron, changes and outages", async () => {
+it("shares a synchronized public index for a fixed two-hour window and bypasses it on cron, changes and outages", async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2027-01-01T10:01:00Z"));
   vi.stubEnv("VERCEL_ENV", "production");
@@ -76,11 +76,11 @@ it("shares only a synchronized public index until the half-hour boundary and byp
   };
   try {
     await (await cold()).getSoroArticle("fresh");
-    vi.setSystemTime(new Date("2027-01-01T10:29:59Z"));
+    vi.setSystemTime(new Date("2027-01-01T11:59:59Z"));
     const lib = await cold();
     expect((await lib.getSoroArticle("fresh"))?.title).toBe("Fresh");
     expect(store.readArticleHeaders).toHaveBeenCalledTimes(1);
-    vi.setSystemTime(new Date("2027-01-01T10:30:00Z"));
+    vi.setSystemTime(new Date("2027-01-01T12:00:00Z"));
     await lib.getSoroArticle("fresh");
     expect(store.readArticleHeaders).toHaveBeenCalledTimes(2);
     await lib.syncArticleArchive();
